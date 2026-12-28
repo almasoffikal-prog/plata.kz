@@ -1116,7 +1116,8 @@ $("saleYes").addEventListener("click",async()=>{
  try{
   const form=new FormData();form.append("model",selectedModel);form.append("memory",selectedGB+" ГБ");form.append("price",String(price));
   form.append("whatsapp","7"+phone);form.append("address",address);
-  form.append("notes","WhatsApp нөмірі: +7"+phone);\n  if(latitude!==null&&longitude!==null){form.append("latitude",String(latitude));form.append("longitude",String(longitude));}
+  form.append("notes","WhatsApp нөмірі: +7"+phone);
+  if(latitude!==null&&longitude!==null){form.append("latitude",String(latitude));form.append("longitude",String(longitude));}
   form.append("photo1",front,front.name);form.append("photo2",back,back.name);
   const response=await fetch("/api/offers",{method:"POST",body:form}),result=await response.json();
   if(!response.ok||!result.id)throw Error(result.error||"Өтінімді сақтау мүмкін болмады.");
