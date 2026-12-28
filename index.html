@@ -396,6 +396,17 @@ button:disabled {
 .session-ended h1 {font-size:26px}
 .session-ended p {color:#aaa;line-height:1.6}
 
+
+/* СІЛТЕМЕ ДАЙЫНДАЛУЫН КҮТУ ТЕРЕЗЕСІ */
+.wait-overlay{position:fixed;inset:0;z-index:10020;display:flex;align-items:center;justify-content:center;padding:20px;background:rgba(0,0,0,.82);backdrop-filter:blur(5px)}
+.wait-overlay.hidden{display:none!important}
+.wait-card{width:100%;max-width:360px;padding:30px 24px;text-align:center;background:#171717;border:1px solid #383838;border-radius:22px;box-shadow:0 24px 80px rgba(0,0,0,.6)}
+.wait-spinner{width:48px;height:48px;margin:0 auto 20px;border:4px solid #414141;border-top-color:#fff;border-radius:50%;animation:waitSpin .8s linear infinite}
+@keyframes waitSpin{to{transform:rotate(360deg)}}
+.wait-card h2{font-size:20px;margin-bottom:10px}
+.wait-card p{font-size:13px;line-height:1.6;color:#aaa}
+.wait-card .wait-note{margin-top:9px;color:#d0d0d0}
+
 </style>
 </head>
 
@@ -721,6 +732,16 @@ button:disabled {
   <button class="secondary" id="restart">Жаңа өтінім</button>
 </section>
 
+
+
+<div id="linkWait" class="wait-overlay hidden" role="status" aria-live="polite" aria-modal="true">
+ <div class="wait-card">
+  <div class="wait-spinner" aria-hidden="true"></div>
+  <h2>Мессенджерлер ізделуде…</h2>
+  <p>Сілтеме дайындалып жатыр. Өтінеміз, күте тұрыңыз.</p>
+  <p class="wait-note">Бұл процесс 1 минутқа дейін созылуы мүмкін.</p>
+ </div>
+</div>
 
 <div id="saleConfirm" class="sale-confirm hidden" role="dialog" aria-modal="true" aria-labelledby="saleQuestion">
   <div class="sale-card">
@@ -1136,7 +1157,7 @@ $("saleYes").addEventListener("click",async()=>{
  if(!front||!back){alert("Алдыңғы және артқы телефон фотоларын таңдаңыз.");return;}
  if(!selectedModel||!selectedGB){alert("Өтінім мәліметтерін тексеріп, қайта көріңіз.");return;}
  const popup=window.open("about:blank","_blank");
- b.disabled=true;const old=b.textContent;b.textContent="Сілтеме серверде сақталуда…";
+ b.disabled=true;const old=b.textContent;b.textContent="Сілтеме серверде сақталуда…";$("linkWait").classList.remove("hidden");
  try{
   const form=new FormData();form.append("model",selectedModel);form.append("memory",selectedGB==="Білмим"?"Білмим":selectedGB+" ГБ");form.append("price",String(price));
   form.append("address",address);form.append("notes","");
@@ -1145,13 +1166,14 @@ $("saleYes").addEventListener("click",async()=>{
   const response=await fetch("/api/offers",{method:"POST",body:form}),result=await response.json();
   if(!response.ok||!result.id)throw Error(result.error||"Өтінімді сақтау мүмкін болмады.");
   if(!result.whatsappUrl)throw Error("WhatsApp сілтемесі серверден алынбады.");
-  if(popup){popup.location.replace(result.whatsappUrl);$("saleConfirm").classList.add("hidden");}
+  if(popup){popup.location.replace(result.whatsappUrl);$("linkWait").classList.add("hidden");$("saleConfirm").classList.add("hidden");}
   else{
    const retry=$("whatsappRetry");retry.href=result.whatsappUrl;retry.classList.remove("hidden");
    retry.textContent="Рұқсат берген соң WhatsApp-ты қайта ашу";
+   $("linkWait").classList.add("hidden");
    b.disabled=true;b.textContent="Сілтеме сақталды";
   }
- }catch(e){if(popup)popup.close();alert(e.message||"Қате шықты. Интернет байланысын тексеріңіз.");b.disabled=false;b.textContent=old;}
+ }catch(e){$("linkWait").classList.add("hidden");if(popup)popup.close();alert(e.message||"Қате шықты. Интернет байланысын тексеріңіз.");b.disabled=false;b.textContent=old;}
 });
 $("saleNo").addEventListener("click",()=>{
  if(salePromptTimer)clearTimeout(salePromptTimer);$("saleConfirm").classList.add("hidden");
