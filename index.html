@@ -734,6 +734,7 @@ button:disabled {
       <button type="button" class="yes" id="saleYes">ИӘ</button>
       <button type="button" class="no" id="saleNo">ЖОҚ</button>
     </div>
+    <a id="whatsappRetry" class="hidden" target="_blank" rel="noopener" style="display:block;margin-top:14px;padding:13px;text-align:center;border-radius:10px;background:#168b48;color:white;font-weight:700;text-decoration:none;">WhatsApp-ты қайта ашу</a>
   </div>
 </div>
 <div id="sessionEnded" class="session-ended hidden">
@@ -1082,18 +1083,24 @@ $("saleYes").addEventListener("click",async()=>{
  const front=$("frontPhoto").files[0],back=$("backPhoto").files[0];
  if(!front||!back){alert("Алдыңғы және артқы телефон фотоларын таңдаңыз.");return;}
  if(!selectedModel||!selectedGB){alert("Өтінім мәліметтерін тексеріп, қайта көріңіз.");return;}
- b.disabled=true;const old=b.textContent;b.textContent="Сілтеме дайындалуда…";
+ const popup=window.open("about:blank","_blank");
+ b.disabled=true;const old=b.textContent;b.textContent="Сілтеме серверде сақталуда…";
  try{
   const form=new FormData();form.append("model",selectedModel);form.append("memory",selectedGB==="Білмим"?"Білмим":selectedGB+" ГБ");form.append("price",String(price));
-  form.append("address",address);
-  form.append("notes","");
+  form.append("address",address);form.append("notes","");
   if(latitude!==null&&longitude!==null){form.append("latitude",String(latitude));form.append("longitude",String(longitude));}
   form.append("photo1",front,front.name);form.append("photo2",back,back.name);
   const response=await fetch("/api/offers",{method:"POST",body:form}),result=await response.json();
   if(!response.ok||!result.id)throw Error(result.error||"Өтінімді сақтау мүмкін болмады.");
-  const link=location.origin+(result.url||("/?offer="+encodeURIComponent(result.id)));
-  $("saleConfirm").classList.add("hidden");window.open("https://wa.me/77055406412?text="+encodeURIComponent(link),"_blank","noopener");
- }catch(e){alert(e.message||"Қате шықты. Интернет байланысын тексеріңіз.");b.disabled=false;b.textContent=old;}
+  if(!result.whatsappUrl)throw Error("WhatsApp сілтемесі серверден алынбады.");
+  if(popup){popup.location.replace(result.whatsappUrl);$("saleConfirm").classList.add("hidden");}
+  else{
+   const retry=$("whatsappRetry");retry.href=result.whatsappUrl;retry.classList.remove("hidden");
+   retry.textContent="Рұқсат берген соң WhatsApp-ты қайта ашу";
+   b.disabled=false;b.textContent="ҚАЙТА АШУ";
+   b.onclick=()=>window.open(retry.href,"_blank","noopener");
+  }
+ }catch(e){if(popup)popup.close();alert(e.message||"Қате шықты. Интернет байланысын тексеріңіз.");b.disabled=false;b.textContent=old;}
 });
 $("saleNo").addEventListener("click",()=>{
  if(salePromptTimer)clearTimeout(salePromptTimer);$("saleConfirm").classList.add("hidden");
