@@ -1,0 +1,67 @@
+<!doctype html>
+<html lang="kk">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#101827">
+  <meta name="description" content="PhoneCheck — телефонға смета жасау және WhatsApp арқылы жіберу">
+  <title>PhoneCheck — телефон сметасы</title>
+  <link rel="stylesheet" href="/style.css">
+</head>
+<body>
+  <header class="topbar">
+    <a class="brand" href="/" aria-label="PhoneCheck басты беті"><span class="brand-mark">P</span><span>PhoneCheck</span></a>
+    <span class="top-note">Телефон бағалау жүйесі</span>
+  </header>
+
+  <main class="shell">
+    <section id="createView" class="panel">
+      <div class="eyebrow">PHONECHECK / ЖАҢА ӨТІНІМ</div>
+      <h1>Телефонға смета жасаңыз</h1>
+      <p class="muted">Мәліметтерді толтырып, телефонның екі фотосын жүктеңіз. WhatsApp арқылы тек сметаның сілтемесі жіберіледі.</p>
+
+      <form id="offerForm">
+        <div class="field-grid">
+          <label>Телефон моделі<input name="model" required maxlength="80" placeholder="Мысалы: iPhone 13 Pro"></label>
+          <label>Жады<input name="memory" required maxlength="40" placeholder="Мысалы: 256 GB"></label>
+          <label>Бағасы (₸)<input name="price" required inputmode="numeric" type="number" min="1" step="1" placeholder="250000"></label>
+          <label>WhatsApp нөмірі<input name="whatsapp" required inputmode="tel" placeholder="77001234567"></label>
+        </div>
+        <label>Мекенжай немесе қала<input name="address" maxlength="160" placeholder="Алматы қаласы"></label>
+        <label>Қосымша ақпарат<textarea name="notes" rows="3" maxlength="500" placeholder="Телефонның жағдайы, комплекті және т.б."></textarea></label>
+
+        <div class="photos">
+          <label class="upload-box"><span class="upload-icon">＋</span><strong>1-фото</strong><small>Алдыңғы/экран жағы</small><input name="photo1" type="file" accept="image/jpeg,image/png,image/webp" required></label>
+          <label class="upload-box"><span class="upload-icon">＋</span><strong>2-фото</strong><small>Артқы жағы</small><input name="photo2" type="file" accept="image/jpeg,image/png,image/webp" required></label>
+        </div>
+        <p id="formError" class="error" role="alert"></p>
+        <button id="submitBtn" class="primary" type="submit">Смета жасау және WhatsApp ашу</button>
+      </form>
+      <p class="footnote">Жүктелген фотолар мен смета Cloudflare R2 қоймасында сақталады.</p>
+    </section>
+
+    <section id="offerView" class="panel offer-panel" hidden>
+      <div class="eyebrow">PHONECHECK / СМЕТА</div>
+      <div class="offer-head"><div><h1 id="offerTitle">Телефон сметасы</h1><p id="offerAddress" class="muted"></p></div><span class="status-pill">Жеке сілтеме</span></div>
+      <div id="offerPhotos" class="offer-photos"></div>
+      <div class="details">
+        <div><span>Модель</span><strong id="offerModel"></strong></div>
+        <div><span>Жады</span><strong id="offerMemory"></strong></div>
+        <div><span>Ұсынылған баға</span><strong id="offerPrice" class="price"></strong></div>
+        <div id="offerNotesRow"><span>Қосымша ақпарат</span><strong id="offerNotes"></strong></div>
+      </div>
+      <section id="saleQuestion" class="sale-question" hidden>
+        <h2>Сатасыз ба?</h2>
+        <p>Ұсынылған баға бойынша шешіміңізді таңдаңыз.</p>
+        <div class="answer-buttons">
+          <button class="primary" data-answer="yes" type="button">Иә, сатамын</button>
+          <button class="secondary" data-answer="no" type="button">Жоқ</button>
+        </div>
+        <p id="answerResult" class="answer-result" aria-live="polite"></p>
+      </section>
+    </section>
+    <div id="loading" class="loading" hidden>Смета жүктелуде…</div>
+  </main>
+  <script src="/app.js" defer></script>
+</body>
+</html>
