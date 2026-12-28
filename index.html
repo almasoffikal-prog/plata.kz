@@ -808,7 +808,7 @@ document.addEventListener("keydown",event=>{if(event.key==="Escape")$("photoLigh
   if(!response.ok)throw Error(offer.error||"Өтінім табылмады.");
   $("sharedOfferModel").textContent=offer.model||"Көрсетілмеген";
   $("sharedOfferMemory").textContent=offer.memory||"Көрсетілмеген";
-  $("sharedOfferPrice").textContent=Number(offer.price||0).toLocaleString("kk-KZ")+" ₸";
+  $("sharedOfferPrice").textContent=Number(offer.price||0)>0?Number(offer.price).toLocaleString("kk-KZ")+" ₸":"Тексеруден кейін";
   $("sharedOfferAddress").textContent=offer.address||"Мекенжай көрсетілмеген";
   const hasCoords=Number.isFinite(Number(offer.latitude))&&Number.isFinite(Number(offer.longitude))&&offer.latitude!==null&&offer.longitude!==null;
   $("sharedOfferMaps").classList.toggle("hidden",!hasCoords);
