@@ -825,7 +825,82 @@ const prices = {
   256: 4000
 };
 
+
 const $ = id => document.getElementById(id);
+
+// ЖЕКЕ ӨТІНІМ СІЛТЕМЕСІН АШУ
+(async function loadSharedOffer() {
+  const offerId = new URLSearchParams(location.search).get("offer");
+  if (!offerId) return;
+
+  document.querySelector(".app").classList.add("hidden");
+  $("sharedOfferPage").classList.remove("hidden");
+  $("sharedOfferError").textContent = "Өтінім мәліметтері жүктеліп жатыр...";
+
+  try {
+    const response = await fetch("/api/offers/" + encodeURIComponent(offerId), {
+      cache: "no-store"
+    });
+    const offer = await response.json();
+    if (!response.ok) throw new Error(offer.error || "Өтінім табылмады.");
+
+    $("sharedOfferModel").textContent = offer.model || "Көрсетілмеген";
+    $("sharedOfferMemory").textContent = offer.memory || "Көрсетілмеген";
+    $("sharedOfferPrice").textContent = Number(offer.price || 0).toLocaleString("kk-KZ") + " ₸";
+    $("sharedOfferAddress").textContent = offer.address || "";
+    $("sharedOfferNotes").textContent = offer.notes || "";
+    $("sharedOfferNotesRow").classList.toggle("hidden", !offer.notes);
+
+    const photos = $("sharedOfferPhotos");
+    photos.replaceChildren();
+    [1, 2].forEach(number => {
+      const img = document.createElement("img");
+      img.src = "/api/offers/" + encodeURIComponent(offerId) + "/photo/" + number;
+      img.alt = number === 1 ? "Телефонның алдыңғы фотосы" : "Телефонның артқы фотосы";
+      img.loading = "lazy";
+      img.style.cssText = "width:100%;height:190px;object-fit:contain;background:#080808;border-radius:12px;";
+      photos.appendChild(img);
+    });
+
+    $("sharedOfferError").textContent = "";
+    $("sharedOfferQuestion").classList.remove("hidden");
+
+    if (offer.answer && offer.answer.value) {
+      $("sharedOfferAnswer").textContent = offer.answer.value === "yes"
+        ? "Жауап: сатуға келісілді."
+        : "Жауап: сатудан бас тартылды.";
+      $("sharedOfferYes").disabled = true;
+      $("sharedOfferNo").disabled = true;
+    }
+  } catch (error) {
+    $("sharedOfferError").textContent = error.message || "Өтінімді жүктеу мүмкін болмады.";
+  }
+
+  async function sendOfferAnswer(answer) {
+    $("sharedOfferYes").disabled = true;
+    $("sharedOfferNo").disabled = true;
+    try {
+      const response = await fetch("/api/offers/" + encodeURIComponent(offerId) + "/answer", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ answer })
+      });
+      const result = await response.json();
+      if (!response.ok) throw new Error(result.error || "Жауапты сақтау мүмкін болмады.");
+      $("sharedOfferAnswer").textContent = answer === "yes"
+        ? "Жауабыңыз сақталды: сатуға келісілді."
+        : "Жауабыңыз сақталды: сатудан бас тартылды.";
+    } catch (error) {
+      $("sharedOfferAnswer").textContent = error.message || "Қате шықты.";
+      $("sharedOfferYes").disabled = false;
+      $("sharedOfferNo").disabled = false;
+    }
+  }
+
+  $("sharedOfferYes").addEventListener("click", () => sendOfferAnswer("yes"));
+  $("sharedOfferNo").addEventListener("click", () => sendOfferAnswer("no"));
+})();
+
 
 let selectedModel = "";
 let selectedGB = "";
