@@ -25,7 +25,7 @@ async function createOffer(request, env) {
   const address = String(form.get("address") || "").trim().slice(0, 160);
   const notes = String(form.get("notes") || "").trim().slice(0, 500);
   const whatsapp = String(form.get("whatsapp") || "").replace(/\D/g, "");
-  const price = Number(form.get("price"));
+  const price = Number(form.get("price"));\n  const latitude = Number(form.get("latitude"));\n  const longitude = Number(form.get("longitude"));\n  const hasLocation = form.get("latitude") !== null && form.get("longitude") !== null && Number.isFinite(latitude) && Number.isFinite(longitude) && Math.abs(latitude) <= 90 && Math.abs(longitude) <= 180;
   const photos = [form.get("photo1"), form.get("photo2")];
 
   if (!model || !memory || !Number.isSafeInteger(price) || price < 1)
@@ -50,7 +50,7 @@ async function createOffer(request, env) {
       });
       keys.push(key);
     }
-    const offer = { id, model, memory, price, whatsapp, address, notes, photos: keys, createdAt: new Date().toISOString(), answer: null };
+    const offer = { id, model, memory, price, whatsapp, address, notes, latitude: hasLocation ? latitude : null, longitude: hasLocation ? longitude : null, photos: keys, createdAt: new Date().toISOString(), answer: null };
     await env.PHONECHECK_R2.put("offers/" + id + "/offer.json", JSON.stringify(offer), {
       httpMetadata: { contentType: "application/json; charset=utf-8" }
     });
@@ -66,7 +66,7 @@ async function getOffer(id, env) {
   const object = await env.PHONECHECK_R2.get("offers/" + id + "/offer.json");
   if (!object) return json({ error: "Смета табылмады немесе сілтеме жарамсыз." }, 404);
   const offer = await object.json();
-  return json({ id: offer.id, model: offer.model, memory: offer.memory, price: offer.price, address: offer.address, notes: offer.notes, createdAt: offer.createdAt, answer: offer.answer });
+  return json({ id: offer.id, model: offer.model, memory: offer.memory, price: offer.price, address: offer.address, notes: offer.notes, locationUrl: Number.isFinite(offer.latitude) && Number.isFinite(offer.longitude) ? "https://www.google.com/maps?q=" + offer.latitude + "," + offer.longitude : null, createdAt: offer.createdAt });
 }
 
 async function getPhoto(id, num, env) {
