@@ -14,6 +14,76 @@ function validId(id) {
   return /^[0-9a-f-]{36}$/i.test(id);
 }
 
+
+async function createShortLink(id, env) {
+  for (let attempt = 0; attempt < 8; attempt++) {
+    const bytes = crypto.getRandomValues(new Uint8Array(6));
+    const code = btoa(String.fromCharCode(...bytes)).replace(/\\+/g, "-").replace(/\\//g, "_").replace(/=+$/g, "");
+    const key = "short/" + code + ".json";
+    if (await env.PHONECHECK_R2.get(key)) continue;
+    await env.PHONECHECK_R2.put(key, JSON.stringify({ id }), {
+      httpMetadata: { contentType: "application/json; charset=utf-8" }
+    });
+    return code;
+  }
+  throw new Error("Қысқа сілтеме жасау мүмкін болмады.");
+}
+
+async function resolveShortLink(code, env) {
+  if (!/^[A-Za-z0-9_-]{8}$/.test(code)) return null;
+  const object = await env.PHONECHECK_R2.get("short/" + code + ".json");
+  if (!object) return null;
+  const value = await object.json();
+  return validId(value.id) ? value.id : null;
+}
+
+function escapeHtml(value) {
+  return String(value ?? "").replace(/[&<>"']/g, ch => ({
+    "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;"
+  })[ch]);
+}
+
+async function offerPreview(request, code, id, env) {
+  const object = await env.PHONECHECK_R2.get("offers/" + id + "/offer.json");
+  if (!object) return new Response("Өтінім табылмады.", { status: 404 });
+  const offer = await object.json();
+  const origin = new URL(request.url).origin;
+  const title = "Жаңа клиент";
+  const description = [offer.model, offer.memory, Number(offer.price).toLocaleString("kk-KZ") + " ₸"].filter(Boolean).join(" · ");
+  const canonical = origin + "/o/" + code;
+  const image = origin + "/preview.jpg";
+  const html = `<!doctype html><html lang="kk"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>${escapeHtml(title)}</title>
+<meta property="og:type" content="website">
+<meta property="og:title" content="${escapeHtml(title)}">
+<meta property="og:description" content="${escapeHtml(description)}">
+<meta property="og:url" content="${escapeHtml(canonical)}">
+<meta property="og:image" content="${escapeHtml(image)}">
+<meta property="og:image:width" content="300"><meta property="og:image:height" content="300">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="${escapeHtml(title)}">
+<meta name="twitter:description" content="${escapeHtml(description)}">
+<meta name="twitter:image" content="${escapeHtml(image)}">
+</head><body><p>${escapeHtml(title)}</p><p>${escapeHtml(description)}</p></body></html>`;
+  return new Response(html, { headers: { "Content-Type": "text/html; charset=utf-8", "Cache-Control": "public, max-age=300" } });
+}
+
+async function servePreviewImage() {
+  const url = "https://raw.githubusercontent.com/almasoffikal-prog/plata.kz/main/new-client-preview.jpg.b64";
+  const response = await fetch(url);
+  if (!response.ok) return new Response("Preview image unavailable", { status: 503 });
+  const encoded = (await response.text()).trim();
+  const binary = atob(encoded);
+  const bytes = new Uint8Array(binary.length);
+  for (let i = 0; i < binary.length; i++) bytes[i] = binary.charCodeAt(i);
+  return new Response(bytes, { headers: {
+    "Content-Type": "image/jpeg",
+    "Content-Length": String(bytes.length),
+    "Cache-Control": "public, max-age=86400, immutable",
+    "X-Content-Type-Options": "nosniff"
+  }});
+}
+
 async function createOffer(request, env) {
   if (!env.PHONECHECK_R2) return json({ error: "R2 қоймасы қосылмаған." }, 503);
   let form;
@@ -57,7 +127,8 @@ async function createOffer(request, env) {
     await env.PHONECHECK_R2.put("offers/" + id + "/offer.json", JSON.stringify(offer), {
       httpMetadata: { contentType: "application/json; charset=utf-8" }
     });
-    return json({ id });
+    const shortId = await createShortLink(id, env);
+    return json({ id, shortId, url: "/o/" + shortId });
   } catch {
     await Promise.all(keys.map((key) => env.PHONECHECK_R2.delete(key).catch(() => {})));
     return json({ error: "Сметаны сақтау кезінде сервер қатесі шықты." }, 500);
@@ -108,8 +179,31 @@ export default {
   async fetch(request, env) {
     const url = new URL(request.url);
     const parts = url.pathname.split("/").filter(Boolean);
+
+    if (url.pathname === "/preview.jpg" && request.method === "GET") return servePreviewImage();
+    if (parts[0] === "o" && parts.length === 2 && request.method === "GET") {
+      const code = parts[1];
+      const id = await resolveShortLink(code, env);
+      if (!id) return new Response("Қысқа сілтеме табылмады.", { status: 404 });
+      const ua = request.headers.get("user-agent") || "";
+      if (/WhatsApp|facebookexternalhit|Facebot|Twitterbot|LinkedInBot|TelegramBot/i.test(ua)) {
+        return offerPreview(request, code, id, env);
+      }
+      const rewritten = new URL(request.url);
+      rewritten.pathname = "/";
+      rewritten.search = "";
+      rewritten.searchParams.set("offer", id);
+      return env.ASSETS.fetch(new Request(rewritten.toString(), request));
+    }
+
     if (url.pathname === "/api/offers" && request.method === "POST") return createOffer(request, env);
     if (url.pathname === "/api/offers" && request.method === "GET") return json({ service: "PhoneCheck API", status: "ok" });
+    if (parts[0] === "api" && parts[1] === "offers" && parts[2] && parts[3] === "short" && request.method === "POST") {
+      const id = parts[2];
+      if (!validId(id) || !await env.PHONECHECK_R2.get("offers/" + id + "/offer.json")) return json({ error: "Өтінім табылмады." }, 404);
+      const shortId = await createShortLink(id, env);
+      return json({ shortId, url: "/o/" + shortId });
+    }
     if (parts[0] === "api" && parts[1] === "offers" && parts[2]) {
       const id = parts[2];
       if (parts.length === 3 && request.method === "GET") return getOffer(id, env);
