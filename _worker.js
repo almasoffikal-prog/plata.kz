@@ -69,7 +69,7 @@ async function getOffer(id, env) {
   const object = await env.PHONECHECK_R2.get("offers/" + id + "/offer.json");
   if (!object) return json({ error: "Смета табылмады немесе сілтеме жарамсыз." }, 404);
   const offer = await object.json();
-  return json({ id: offer.id, model: offer.model, memory: offer.memory, price: offer.price, address: offer.address, notes: offer.notes, locationUrl: Number.isFinite(offer.latitude) && Number.isFinite(offer.longitude) ? "https://www.google.com/maps?q=" + offer.latitude + "," + offer.longitude : null, createdAt: offer.createdAt });
+  return json({ id: offer.id, model: offer.model, memory: offer.memory, price: offer.price, address: offer.address, notes: offer.notes, latitude: Number.isFinite(offer.latitude) ? offer.latitude : null, longitude: Number.isFinite(offer.longitude) ? offer.longitude : null, locationUrl: Number.isFinite(offer.latitude) && Number.isFinite(offer.longitude) ? "https://www.google.com/maps?q=" + offer.latitude + "," + offer.longitude : null, createdAt: offer.createdAt });
 }
 
 async function getPhoto(id, num, env) {
