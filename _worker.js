@@ -198,7 +198,7 @@ export default {
 
     if (url.pathname === "/api/offers" && request.method === "POST") return createOffer(request, env);
     if (url.pathname === "/api/offers" && request.method === "GET") return json({ service: "PhoneCheck API", status: "ok" });
-    if (parts[0] === "api" && parts[1] === "offers" && parts[2] && parts[3] === "short" && request.method === "POST") {
+    if (parts[0] === "api" && parts[1] === "offers" && parts[2] && parts[3] === "short" && ["GET", "POST"].includes(request.method)) {
       const id = parts[2];
       if (!validId(id) || !await env.PHONECHECK_R2.get("offers/" + id + "/offer.json")) return json({ error: "Өтінім табылмады." }, 404);
       const shortId = await createShortLink(id, env);
