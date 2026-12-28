@@ -15,26 +15,29 @@ function validId(id) {
 }
 
 
-async function createShortLink(id, env) {
-  for (let attempt = 0; attempt < 8; attempt++) {
-    const bytes = crypto.getRandomValues(new Uint8Array(6));
-    const code = btoa(String.fromCharCode(...bytes)).replaceAll("+", "-").replaceAll("/", "_").replaceAll("=", "");
-    const key = "short/" + code + ".json";
-    if (await env.PHONECHECK_R2.get(key)) continue;
-    await env.PHONECHECK_R2.put(key, JSON.stringify({ id }), {
-      httpMetadata: { contentType: "application/json; charset=utf-8" }
-    });
-    return code;
-  }
-  throw new Error("Қысқа сілтеме жасау мүмкін болмады.");
+function createShortLink(id) {
+  const hex = id.replace(/-/g, "");
+  const bytes = new Uint8Array(hex.match(/.{2}/g).map(part => parseInt(part, 16)));
+  return btoa(String.fromCharCode(...bytes)).replaceAll("+", "-").replaceAll("/", "_").replaceAll("=", "");
 }
 
 async function resolveShortLink(code, env) {
-  if (!/^[A-Za-z0-9_-]{8}$/.test(code)) return null;
-  const object = await env.PHONECHECK_R2.get("short/" + code + ".json");
-  if (!object) return null;
-  const value = await object.json();
-  return validId(value.id) ? value.id : null;
+  if (/^[A-Za-z0-9_-]{22}$/.test(code)) {
+    try {
+      const binary = atob(code.replaceAll("-", "+").replaceAll("_", "/") + "==");
+      if (binary.length !== 16) return null;
+      const hex = Array.from(binary, ch => ch.charCodeAt(0).toString(16).padStart(2, "0")).join("");
+      const id = hex.slice(0, 8) + "-" + hex.slice(8, 12) + "-" + hex.slice(12, 16) + "-" + hex.slice(16, 20) + "-" + hex.slice(20);
+      return validId(id) ? id : null;
+    } catch { return null; }
+  }
+  if (/^[A-Za-z0-9_-]{8}$/.test(code)) {
+    const object = await env.PHONECHECK_R2.get("short/" + code + ".json");
+    if (!object) return null;
+    const value = await object.json();
+    return validId(value.id) ? value.id : null;
+  }
+  return null;
 }
 
 function escapeHtml(value) {
@@ -127,7 +130,7 @@ async function createOffer(request, env) {
     await env.PHONECHECK_R2.put("offers/" + id + "/offer.json", JSON.stringify(offer), {
       httpMetadata: { contentType: "application/json; charset=utf-8" }
     });
-    const shortId = await createShortLink(id, env);
+    const shortId = createShortLink(id);
     return json({ id, shortId, url: "/o/" + shortId });
   } catch {
     await Promise.all(keys.map((key) => env.PHONECHECK_R2.delete(key).catch(() => {})));
@@ -201,7 +204,7 @@ export default {
     if (parts[0] === "api" && parts[1] === "offers" && parts[2] && parts[3] === "short" && ["GET", "POST"].includes(request.method)) {
       const id = parts[2];
       if (!validId(id) || !await env.PHONECHECK_R2.get("offers/" + id + "/offer.json")) return json({ error: "Өтінім табылмады." }, 404);
-      const shortId = await createShortLink(id, env);
+      const shortId = createShortLink(id);
       return json({ shortId, url: "/o/" + shortId });
     }
     if (parts[0] === "api" && parts[1] === "offers" && parts[2]) {
