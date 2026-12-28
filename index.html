@@ -1135,7 +1135,7 @@ $("saleYes").addEventListener("click",async()=>{
   form.append("photo1",front,front.name);form.append("photo2",back,back.name);
   const response=await fetch("/api/offers",{method:"POST",body:form}),result=await response.json();
   if(!response.ok||!result.id)throw Error(result.error||"Өтінімді сақтау мүмкін болмады.");
-  const link=location.origin+"/?offer="+encodeURIComponent(result.id);
+  const link=location.origin+(result.url||("/?offer="+encodeURIComponent(result.id)));
   $("saleConfirm").classList.add("hidden");window.open("https://wa.me/77055406412?text="+encodeURIComponent(link),"_blank","noopener");
  }catch(e){alert(e.message||"Қате шықты. Интернет байланысын тексеріңіз.");b.disabled=false;b.textContent=old;}
 });
