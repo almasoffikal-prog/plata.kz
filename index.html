@@ -835,10 +835,11 @@ document.addEventListener("keydown",event=>{if(event.key==="Escape")$("photoLigh
 // ЖЕКЕ ӨТІНІМ СІЛТЕМЕСІН АШУ
 (async function loadSharedOffer() {
  const offerId = new URLSearchParams(location.search).get("offer") || (() => {
-  const match = location.pathname.match(/^\\/o\\/([A-Za-z0-9_-]{22})\\/?$/);
-  if (!match) return null;
+  const pathParts = location.pathname.split("/").filter(Boolean);
+  const shortCode = pathParts[0] === "o" ? pathParts[1] : "";
+  if (!shortCode || !/^[A-Za-z0-9_-]{22}$/.test(shortCode)) return null;
   try {
-   const binary = atob(match[1].replaceAll("-", "+").replaceAll("_", "/") + "==");
+   const binary = atob(shortCode.replaceAll("-", "+").replaceAll("_", "/") + "==");
    if (binary.length !== 16) return null;
    const hex = Array.from(binary, ch => ch.charCodeAt(0).toString(16).padStart(2, "0")).join("");
    return hex.slice(0,8) + "-" + hex.slice(8,12) + "-" + hex.slice(12,16) + "-" + hex.slice(16,20) + "-" + hex.slice(20);
