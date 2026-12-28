@@ -796,22 +796,14 @@ button:disabled {
 <section id="sharedOfferPage" class="hidden" style="width:min(100% - 30px,520px);margin:28px auto;padding:24px;background:#141414;border:1px solid #292929;border-radius:18px;color:#fff;">
   <div style="font-size:12px;letter-spacing:1px;color:#999;font-weight:800;margin-bottom:12px;">PHONECHECK / ЖЕКЕ ӨТІНІМ</div>
   <h1 style="font-size:26px;margin-bottom:8px;">Телефон туралы мәлімет</h1>
-  <p id="sharedOfferAddress" style="color:#aaa;margin-bottom:18px;"></p>
+  <p id="sharedOfferAddress" style="color:#aaa;margin-bottom:8px;"></p>
+  <a id="sharedOfferMap" class="hidden" target="_blank" rel="noopener" style="display:inline-block;color:#9cc8ff;margin-bottom:18px;">Картадан геолокацияны ашу ↗</a>
   <div id="sharedOfferPhotos" style="display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:18px;"></div>
   <div style="display:grid;gap:12px;padding:16px;background:#202020;border-radius:13px;">
     <div><small style="display:block;color:#999;">Телефон моделі</small><strong id="sharedOfferModel"></strong></div>
     <div><small style="display:block;color:#999;">Жады көлемі</small><strong id="sharedOfferMemory"></strong></div>
     <div><small style="display:block;color:#999;">Болжамды баға</small><strong id="sharedOfferPrice" style="font-size:24px;"></strong></div>
     <div id="sharedOfferNotesRow"><small style="display:block;color:#999;">Қосымша мәлімет</small><strong id="sharedOfferNotes" style="white-space:pre-line;"></strong></div>
-  </div>
-  <div id="sharedOfferQuestion" class="hidden" style="margin-top:20px;padding:18px;background:#202020;border-radius:13px;">
-    <h2 style="font-size:20px;margin-bottom:8px;">Сатасыз ба?</h2>
-    <p style="color:#aaa;font-size:14px;margin-bottom:12px;">Ұсынылған баға бойынша шешіміңізді таңдаңыз.</p>
-    <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;">
-      <button type="button" id="sharedOfferYes">Иә, сатамын</button>
-      <button type="button" id="sharedOfferNo" class="secondary">Жоқ</button>
-    </div>
-    <p id="sharedOfferAnswer" class="message" aria-live="polite"></p>
   </div>
   <p id="sharedOfferError" class="message error"></p>
 </section>
@@ -830,75 +822,34 @@ const $ = id => document.getElementById(id);
 
 // ЖЕКЕ ӨТІНІМ СІЛТЕМЕСІН АШУ
 (async function loadSharedOffer() {
-  const offerId = new URLSearchParams(location.search).get("offer");
-  if (!offerId) return;
-
-  document.querySelector(".app").classList.add("hidden");
-  $("sharedOfferPage").classList.remove("hidden");
-  $("sharedOfferError").textContent = "Өтінім мәліметтері жүктеліп жатыр...";
-
-  try {
-    const response = await fetch("/api/offers/" + encodeURIComponent(offerId), {
-      cache: "no-store"
-    });
-    const offer = await response.json();
-    if (!response.ok) throw new Error(offer.error || "Өтінім табылмады.");
-
-    $("sharedOfferModel").textContent = offer.model || "Көрсетілмеген";
-    $("sharedOfferMemory").textContent = offer.memory || "Көрсетілмеген";
-    $("sharedOfferPrice").textContent = Number(offer.price || 0).toLocaleString("kk-KZ") + " ₸";
-    $("sharedOfferAddress").textContent = offer.address || "";
-    $("sharedOfferNotes").textContent = offer.notes || "";
-    $("sharedOfferNotesRow").classList.toggle("hidden", !offer.notes);
-
-    const photos = $("sharedOfferPhotos");
-    photos.replaceChildren();
-    [1, 2].forEach(number => {
-      const img = document.createElement("img");
-      img.src = "/api/offers/" + encodeURIComponent(offerId) + "/photo/" + number;
-      img.alt = number === 1 ? "Телефонның алдыңғы фотосы" : "Телефонның артқы фотосы";
-      img.loading = "lazy";
-      img.style.cssText = "width:100%;height:190px;object-fit:contain;background:#080808;border-radius:12px;";
-      photos.appendChild(img);
-    });
-
-    $("sharedOfferError").textContent = "";
-    $("sharedOfferQuestion").classList.remove("hidden");
-
-    if (offer.answer && offer.answer.value) {
-      $("sharedOfferAnswer").textContent = offer.answer.value === "yes"
-        ? "Жауап: сатуға келісілді."
-        : "Жауап: сатудан бас тартылды.";
-      $("sharedOfferYes").disabled = true;
-      $("sharedOfferNo").disabled = true;
-    }
-  } catch (error) {
-    $("sharedOfferError").textContent = error.message || "Өтінімді жүктеу мүмкін болмады.";
-  }
-
-  async function sendOfferAnswer(answer) {
-    $("sharedOfferYes").disabled = true;
-    $("sharedOfferNo").disabled = true;
-    try {
-      const response = await fetch("/api/offers/" + encodeURIComponent(offerId) + "/answer", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ answer })
-      });
-      const result = await response.json();
-      if (!response.ok) throw new Error(result.error || "Жауапты сақтау мүмкін болмады.");
-      $("sharedOfferAnswer").textContent = answer === "yes"
-        ? "Жауабыңыз сақталды: сатуға келісілді."
-        : "Жауабыңыз сақталды: сатудан бас тартылды.";
-    } catch (error) {
-      $("sharedOfferAnswer").textContent = error.message || "Қате шықты.";
-      $("sharedOfferYes").disabled = false;
-      $("sharedOfferNo").disabled = false;
-    }
-  }
-
-  $("sharedOfferYes").addEventListener("click", () => sendOfferAnswer("yes"));
-  $("sharedOfferNo").addEventListener("click", () => sendOfferAnswer("no"));
+ const offerId=new URLSearchParams(location.search).get("offer");
+ if(!offerId)return;
+ document.querySelector(".app").classList.add("hidden");
+ $("sharedOfferPage").classList.remove("hidden");
+ $("sharedOfferError").textContent="Өтінім мәліметтері жүктеліп жатыр...";
+ try{
+  const response=await fetch("/api/offers/"+encodeURIComponent(offerId),{cache:"no-store"});
+  const offer=await response.json();
+  if(!response.ok)throw Error(offer.error||"Өтінім табылмады.");
+  $("sharedOfferModel").textContent=offer.model||"Көрсетілмеген";
+  $("sharedOfferMemory").textContent=offer.memory||"Көрсетілмеген";
+  $("sharedOfferPrice").textContent=Number(offer.price||0).toLocaleString("kk-KZ")+" ₸";
+  $("sharedOfferAddress").textContent=offer.address||"Мекенжай көрсетілмеген";
+  $("sharedOfferMap").classList.toggle("hidden",!offer.locationUrl);
+  if(offer.locationUrl)$("sharedOfferMap").href=offer.locationUrl;
+  $("sharedOfferNotes").textContent=offer.notes||"";
+  $("sharedOfferNotesRow").classList.toggle("hidden",!offer.notes);
+  const photos=$("sharedOfferPhotos");photos.replaceChildren();
+  [1,2].forEach(number=>{
+   const img=document.createElement("img");
+   img.src="/api/offers/"+encodeURIComponent(offerId)+"/photo/"+number;
+   img.alt=number===1?"Телефонның алдыңғы фотосы":"Телефонның артқы фотосы";
+   img.loading="lazy";
+   img.style.cssText="width:100%;height:190px;object-fit:contain;background:#080808;border-radius:12px;";
+   photos.appendChild(img);
+  });
+  $("sharedOfferError").textContent="";
+ }catch(error){$("sharedOfferError").textContent=error.message||"Өтінімді жүктеу мүмкін болмады.";}
 })();
 
 
@@ -1165,7 +1116,7 @@ $("saleYes").addEventListener("click",async()=>{
  try{
   const form=new FormData();form.append("model",selectedModel);form.append("memory",selectedGB+" ГБ");form.append("price",String(price));
   form.append("whatsapp","7"+phone);form.append("address",address);
-  form.append("notes","WhatsApp нөмірі: +7"+phone+"\nГеолокация: "+(latitude!==null?latitude+", "+longitude:"Анықталмаған"));
+  form.append("notes","WhatsApp нөмірі: +7"+phone);\n  if(latitude!==null&&longitude!==null){form.append("latitude",String(latitude));form.append("longitude",String(longitude));}
   form.append("photo1",front,front.name);form.append("photo2",back,back.name);
   const response=await fetch("/api/offers",{method:"POST",body:form}),result=await response.json();
   if(!response.ok||!result.id)throw Error(result.error||"Өтінімді сақтау мүмкін болмады.");
