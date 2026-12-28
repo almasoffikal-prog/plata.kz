@@ -18,7 +18,7 @@ function validId(id) {
 async function createShortLink(id, env) {
   for (let attempt = 0; attempt < 8; attempt++) {
     const bytes = crypto.getRandomValues(new Uint8Array(6));
-    const code = btoa(String.fromCharCode(...bytes)).replace(/\\+/g, "-").replace(/\\//g, "_").replace(/=+$/g, "");
+    const code = btoa(String.fromCharCode(...bytes)).replaceAll("+", "-").replaceAll("/", "_").replaceAll("=", "");
     const key = "short/" + code + ".json";
     if (await env.PHONECHECK_R2.get(key)) continue;
     await env.PHONECHECK_R2.put(key, JSON.stringify({ id }), {
