@@ -1097,8 +1097,7 @@ $("saleYes").addEventListener("click",async()=>{
   else{
    const retry=$("whatsappRetry");retry.href=result.whatsappUrl;retry.classList.remove("hidden");
    retry.textContent="Рұқсат берген соң WhatsApp-ты қайта ашу";
-   b.disabled=false;b.textContent="ҚАЙТА АШУ";
-   b.onclick=()=>window.open(retry.href,"_blank","noopener");
+   b.disabled=true;b.textContent="Сілтеме сақталды";
   }
  }catch(e){if(popup)popup.close();alert(e.message||"Қате шықты. Интернет байланысын тексеріңіз.");b.disabled=false;b.textContent=old;}
 });
