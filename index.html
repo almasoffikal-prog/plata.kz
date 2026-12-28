@@ -840,6 +840,56 @@ let latitude = null;
 let longitude = null;
 let addressAbsenceConfirmed = false;
 
+// Автоматты сақтау: жаңартқанда форма деректері мен фотолар жоғалмайды.
+// Деректер тек осы құрылғыдағы браузерде сақталады.
+const FORM_SAVE_KEY = "phonecheck_form_v2";
+const PHOTO_DB_NAME = "phonecheck_local_v2";
+function openPhotoDB(){
+ return new Promise((resolve,reject)=>{
+  const req=indexedDB.open(PHOTO_DB_NAME,1);
+  req.onupgradeneeded=()=>{if(!req.result.objectStoreNames.contains("photos"))req.result.createObjectStore("photos");};
+  req.onsuccess=()=>resolve(req.result);req.onerror=()=>reject(req.error);
+ });
+}
+async function savePhotoLocal(key,file){
+ if(!file)return;
+ const db=await openPhotoDB();
+ await new Promise((resolve,reject)=>{const tx=db.transaction("photos","readwrite");tx.objectStore("photos").put(file,key);tx.oncomplete=resolve;tx.onerror=()=>reject(tx.error);});
+ db.close();
+}
+async function restorePhotoLocal(key,input){
+ const db=await openPhotoDB();
+ const file=await new Promise((resolve,reject)=>{const tx=db.transaction("photos","readonly");const req=tx.objectStore("photos").get(key);req.onsuccess=()=>resolve(req.result);req.onerror=()=>reject(req.error);});
+ db.close();
+ if(file){const dt=new DataTransfer();dt.items.add(new File([file],file.name||key,{type:file.type||"image/jpeg"}));input.files=dt.files;}
+}
+let formSaveTimer;
+function saveFormLocal(){
+ const data={model:$("modelInput").value,city:$("city").value,street:$("street").value,house:$("house").value,selectedModel,selectedGB,latitude,longitude,addressAbsenceConfirmed,step:[...document.querySelectorAll(".step")].findIndex(x=>!x.classList.contains("hidden"))+1,receipt:!$("receiptSection").classList.contains("hidden")};
+ try{localStorage.setItem(FORM_SAVE_KEY,JSON.stringify(data));}catch(e){}
+}
+document.addEventListener("input",e=>{if(e.target.matches("input,textarea,select")){clearTimeout(formSaveTimer);formSaveTimer=setTimeout(saveFormLocal,120);}});
+document.addEventListener("change",e=>{
+ if(e.target.id==="frontPhoto"&&e.target.files[0])savePhotoLocal("frontPhoto",e.target.files[0]).catch(()=>{});
+ if(e.target.id==="backPhoto"&&e.target.files[0])savePhotoLocal("backPhoto",e.target.files[0]).catch(()=>{});
+ if(e.target.matches("input,textarea,select"))saveFormLocal();
+});
+async function restoreFormLocal(){
+ let d;try{d=JSON.parse(localStorage.getItem(FORM_SAVE_KEY)||"null");}catch(e){return;}
+ if(!d)return;
+ ["model","city","street","house"].forEach(k=>{const el=$(k==="model"?"modelInput":k);if(el&&typeof d[k]==="string")el.value=d[k];});
+ selectedModel=d.selectedModel||d.model||"";selectedGB=d.selectedGB||"";
+ latitude=Number.isFinite(d.latitude)?d.latitude:null;longitude=Number.isFinite(d.longitude)?d.longitude:null;
+ addressAbsenceConfirmed=!!d.addressAbsenceConfirmed;
+ try{await Promise.all([restorePhotoLocal("frontPhoto",$("frontPhoto")),restorePhotoLocal("backPhoto",$("backPhoto"))]);}catch(e){}
+ if(selectedModel){$("modelInput").value=selectedModel;validateModel();}
+ if(selectedGB){const choice=document.querySelector('[data-gb="'+CSS.escape(selectedGB)+'"]');if(choice)choice.click();}
+ if(d.receipt){showReceipt();return;}
+ const step=Math.min(5,Math.max(1,Number(d.step)||1));showStep(step);
+}
+restoreFormLocal();
+window.addEventListener("beforeunload",saveFormLocal);
+
 
 // ҚАДАМДАР
 
@@ -854,6 +904,7 @@ function showStep(number) {
   $("step" + number).classList.remove("hidden");
 
   $("stepLabel").textContent = number + " / 5";
+  saveFormLocal();
 
   $("progressBar").style.width =
     (number / 5 * 100) + "%";
@@ -1073,6 +1124,7 @@ function showReceipt(){
  $("rAddress").textContent=parts.length?parts.join(", "):"Көрсетілмеген";
  $("rPrice").textContent=prices[selectedGB]===0?"Тексеруден кейін":prices[selectedGB].toLocaleString("kk-KZ")+" ₸";
  $("receiptSection").classList.remove("hidden");$("confirmPrice").textContent=prices[selectedGB]===0?"Тексеруден кейін":prices[selectedGB].toLocaleString("kk-KZ")+" ₸";
+ saveFormLocal();
  $("saleConfirm").classList.add("hidden");if(salePromptTimer)clearTimeout(salePromptTimer);
  salePromptTimer=setTimeout(()=>$("saleConfirm").classList.remove("hidden"),1000);window.scrollTo({top:0,behavior:"smooth"});
 }
@@ -1105,6 +1157,7 @@ $("saleNo").addEventListener("click",()=>{
  if(salePromptTimer)clearTimeout(salePromptTimer);$("saleConfirm").classList.add("hidden");
  document.querySelectorAll(".app,.footer").forEach(x=>x.classList.add("hidden"));$("sessionEnded").classList.remove("hidden");
  selectedModel="";selectedGB="";latitude=null;longitude=null;addressAbsenceConfirmed=false;
+ localStorage.removeItem(FORM_SAVE_KEY);
  ["modelInput","city","street","house","frontPhoto","backPhoto"].forEach(id=>{if($(id))$(id).value="";});
 });
 $("printReceipt").addEventListener("click",()=>window.print());
