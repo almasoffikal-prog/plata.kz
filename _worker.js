@@ -21,6 +21,22 @@ function createShortLink(id) {
   return btoa(String.fromCharCode(...bytes)).replaceAll("+", "-").replaceAll("/", "_").replaceAll("=", "");
 }
 
+async function createFreshShortLink(id, env) {
+  const alphabet = "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789-_";
+  for (let attempt = 0; attempt < 5; attempt++) {
+    const random = crypto.getRandomValues(new Uint8Array(6));
+    let code = "";
+    for (const byte of random) code += alphabet[byte & 63];
+    const key = "short/" + code + ".json";
+    if (await env.PHONECHECK_R2.get(key)) continue;
+    await env.PHONECHECK_R2.put(key, JSON.stringify({ id }), {
+      httpMetadata: { contentType: "application/json; charset=utf-8" }
+    });
+    return code;
+  }
+  throw new Error("Қысқа сілтеме жасау мүмкін болмады.");
+}
+
 async function resolveShortLink(code, env) {
   if (/^[A-Za-z0-9_-]{22}$/.test(code)) {
     try {
@@ -52,9 +68,10 @@ async function offerPreview(request, code, id, env) {
   const offer = await object.json();
   const origin = new URL(request.url).origin;
   const title = "Жаңа клиент";
-  const description = [offer.model, offer.memory, Number(offer.price).toLocaleString("kk-KZ") + " ₸"].filter(Boolean).join(" · ");
+  const priceText = Number(offer.price) > 0 ? Number(offer.price).toLocaleString("kk-KZ") + " ₸" : "Баға тексеруден кейін";
+  const description = [offer.model, offer.memory, priceText].filter(Boolean).join(" · ");
   const canonical = origin + "/o/" + code;
-  const image = origin + "/preview.png?v=20261231";
+  const image = origin + "/preview.png?v=20261229-" + encodeURIComponent(code);
   const html = `<!doctype html><html lang="kk"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>${escapeHtml(title)}</title>
 <meta property="og:type" content="website">
@@ -97,17 +114,14 @@ async function createOffer(request, env) {
   const memory = String(form.get("memory") || "").trim().slice(0, 40);
   const address = String(form.get("address") || "").trim().slice(0, 160);
   const notes = String(form.get("notes") || "").trim().slice(0, 500);
-  const whatsapp = String(form.get("whatsapp") || "").replace(/\D/g, "");
   const price = Number(form.get("price"));
   const latitude = Number(form.get("latitude"));
   const longitude = Number(form.get("longitude"));
   const hasLocation = form.get("latitude") !== null && form.get("longitude") !== null && Number.isFinite(latitude) && Number.isFinite(longitude) && Math.abs(latitude) <= 90 && Math.abs(longitude) <= 180;
   const photos = [form.get("photo1"), form.get("photo2")];
 
-  if (!model || !memory || !Number.isSafeInteger(price) || price < 1)
+  if (!model || !memory || !Number.isSafeInteger(price) || price < 0)
     return json({ error: "Телефон моделі, жады және дұрыс баға міндетті." }, 400);
-  if (whatsapp.length < 10 || whatsapp.length > 15)
-    return json({ error: "WhatsApp нөмірі дұрыс емес." }, 400);
   for (const photo of photos) {
     if (!photo || typeof photo.arrayBuffer !== "function" || photo.size < 1)
       return json({ error: "Телефонның екі фотосын да таңдаңыз." }, 400);
@@ -126,11 +140,11 @@ async function createOffer(request, env) {
       });
       keys.push(key);
     }
-    const offer = { id, model, memory, price, whatsapp, address, notes, latitude: hasLocation ? latitude : null, longitude: hasLocation ? longitude : null, photos: keys, createdAt: new Date().toISOString(), answer: null };
+    const offer = { id, model, memory, price, address, notes, latitude: hasLocation ? latitude : null, longitude: hasLocation ? longitude : null, photos: keys, createdAt: new Date().toISOString(), answer: null };
     await env.PHONECHECK_R2.put("offers/" + id + "/offer.json", JSON.stringify(offer), {
       httpMetadata: { contentType: "application/json; charset=utf-8" }
     });
-    const shortId = createShortLink(id);
+    const shortId = await createFreshShortLink(id, env);
     return json({ id, shortId, url: "/o/" + shortId });
   } catch {
     await Promise.all(keys.map((key) => env.PHONECHECK_R2.delete(key).catch(() => {})));
@@ -204,7 +218,7 @@ export default {
     if (parts[0] === "api" && parts[1] === "offers" && parts[2] && parts[3] === "short" && ["GET", "POST"].includes(request.method)) {
       const id = parts[2];
       if (!validId(id) || !await env.PHONECHECK_R2.get("offers/" + id + "/offer.json")) return json({ error: "Өтінім табылмады." }, 404);
-      const shortId = createShortLink(id);
+      const shortId = await createFreshShortLink(id, env);
       return json({ shortId, url: "/o/" + shortId });
     }
     if (parts[0] === "api" && parts[1] === "offers" && parts[2]) {
