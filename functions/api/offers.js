@@ -26,7 +26,7 @@ export async function onRequestPost({ request, env }) {
   const address = String(form.get("address") || "").trim().slice(0, 160);
   const notes = String(form.get("notes") || "").trim().slice(0, 500);
   const whatsapp = String(form.get("whatsapp") || "").replace(/\D/g, "");
-  const price = Number(form.get("price"));
+  const price = Number(form.get("price"));\n  const latitude = Number(form.get("latitude"));\n  const longitude = Number(form.get("longitude"));\n  const hasLocation = form.get("latitude") !== null && form.get("longitude") !== null && Number.isFinite(latitude) && Number.isFinite(longitude) && Math.abs(latitude) <= 90 && Math.abs(longitude) <= 180;
   const photo1 = form.get("photo1");
   const photo2 = form.get("photo2");
 
@@ -55,7 +55,7 @@ export async function onRequestPost({ request, env }) {
       keys.push(key);
     }
     const offer = {
-      id, model, memory, price, whatsapp, address, notes,
+      id, model, memory, price, whatsapp, address, notes,\n      latitude: hasLocation ? latitude : null,\n      longitude: hasLocation ? longitude : null,
       photos: keys,
       createdAt: new Date().toISOString(),
       answer: null
