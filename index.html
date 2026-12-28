@@ -834,7 +834,16 @@ document.addEventListener("keydown",event=>{if(event.key==="Escape")$("photoLigh
 
 // ЖЕКЕ ӨТІНІМ СІЛТЕМЕСІН АШУ
 (async function loadSharedOffer() {
- const offerId=new URLSearchParams(location.search).get("offer");
+ const offerId = new URLSearchParams(location.search).get("offer") || (() => {
+  const match = location.pathname.match(/^\\/o\\/([A-Za-z0-9_-]{22})\\/?$/);
+  if (!match) return null;
+  try {
+   const binary = atob(match[1].replaceAll("-", "+").replaceAll("_", "/") + "==");
+   if (binary.length !== 16) return null;
+   const hex = Array.from(binary, ch => ch.charCodeAt(0).toString(16).padStart(2, "0")).join("");
+   return hex.slice(0,8) + "-" + hex.slice(8,12) + "-" + hex.slice(12,16) + "-" + hex.slice(16,20) + "-" + hex.slice(20);
+  } catch { return null; }
+ })();
  if(!offerId)return;
  document.querySelector(".app").classList.add("hidden");
  $("sharedOfferPage").classList.remove("hidden");
@@ -849,7 +858,7 @@ document.addEventListener("keydown",event=>{if(event.key==="Escape")$("photoLigh
   $("sharedOfferAddress").textContent=offer.address||"Мекенжай көрсетілмеген";
   const hasCoords=Number.isFinite(Number(offer.latitude))&&Number.isFinite(Number(offer.longitude))&&offer.latitude!==null&&offer.longitude!==null;
   $("sharedOfferMaps").classList.toggle("hidden",!hasCoords);
-  if(hasCoords){const lat=Number(offer.latitude),lon=Number(offer.longitude);$("sharedGoogleMap").href="https://www.google.com/maps?q="+lat+","+lon;$("shared2gisMap").href="https://2gis.kz/?m="+lon+","+lat+"/16";$("sharedYandexMap").href="https://yandex.com/maps/?pt="+lon+","+lat+"&z=16&l=map";}
+  if(hasCoords){const lat=Number(offer.latitude),lon=Number(offer.longitude);$("sharedGoogleMap").href="https://www.google.com/maps/search/?api=1&query="+lat+","+lon;$("shared2gisMap").href="https://2gis.kz/almaty/geo/"+lon+","+lat;$("sharedYandexMap").href="https://yandex.com/maps/?pt="+lon+","+lat+"&z=16&l=map";}
   $("sharedOfferNotes").textContent=offer.notes||"";
   $("sharedOfferNotesRow").classList.toggle("hidden",!offer.notes);
   const photos=$("sharedOfferPhotos");photos.replaceChildren();
