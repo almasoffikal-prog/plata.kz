@@ -60,7 +60,7 @@ header {
 .progress-bar {
   height: 100%;
   background: white;
-  width: 16.66%;
+  width: 20%;
   transition: .3s;
 }
 
@@ -527,6 +527,7 @@ button:disabled {
       <button data-gb="64">64 ГБ</button>
       <button data-gb="128">128 ГБ</button>
       <button data-gb="256">256 ГБ</button>
+      <button data-gb="Білмим">Білмим</button>
     </div>
 
     <p class="message">
@@ -608,45 +609,9 @@ button:disabled {
 </section>
 
 
-<!-- 5-БЕТ: WHATSAPP -->
-
-<section class="step hidden" id="step5">
-
-  <h1>WhatsApp нөміріңіз</h1>
-
-  <p class="subtitle">
-    Сізбен байланысу үшін нөміріңізді енгізіңіз.
-  </p>
-
-  <div class="panel">
-
-    <label>WhatsApp нөмірі</label>
-
-    <div class="phone-input">
-      <span>+7</span>
-      <input
-        id="whatsapp"
-        type="tel"
-        inputmode="numeric"
-        maxlength="10"
-        placeholder="700 000 00 00"
-      >
-    </div>
-
-    <p id="phoneMessage" class="message">
-      SMS растау болмайды.
-    </p>
-
-  </div>
-
-  <button id="next5" disabled>Жалғастыру</button>
-
-</section>
-
-
 <!-- 6-БЕТ: ГЕОЛОКАЦИЯ -->
 
-<section class="step hidden" id="step6">
+<section class="step hidden" id="step5">
 
   <h1>Мекенжайыңыз</h1>
 
@@ -730,19 +695,6 @@ button:disabled {
   </div>
 </section>
 
-<!-- 7-БЕТ: ӨТІНІМДІ МЕССЕНДЖЕРГЕ ЖІБЕРУ -->
-<section class="step hidden" id="step7">
-  <h1>Өтінімді жіберу</h1>
-  <p class="subtitle">Барлық енгізілген мәлімет бір файлға жиналады. Өтінім сақталып, WhatsApp арқылы тек жеке сілтеме жіберіледі.</p>
-  <div class="panel">
-    <p><strong>Файлдың ішінде:</strong></p>
-    <p>Телефон моделі, жады көлемі, WhatsApp нөмірі, мекенжайы, болжамды бағасы және геолокациясы (бар болса).</p>
-    <p id="shareMessage" class="message">«WhatsApp-қа жіберу» батырмасын басыңыз.</p>
-  </div>
-  <button type="button" id="sendApplicationFile">Жеке сілтемені WhatsApp-қа жіберу</button>
-  <button type="button" class="secondary" id="skipToReceipt">Чекті көру</button>
-</section>
-
 <!-- СОҢҒЫ ЧЕК -->
 <section class="hidden" id="receiptSection">
   <div class="receipt">
@@ -823,7 +775,8 @@ const prices = {
   32: 500,
   64: 2000,
   128: 3000,
-  256: 4000
+  256: 4000,
+  "Білмим": 0
 };
 
 
@@ -897,10 +850,10 @@ function showStep(number) {
 
   $("step" + number).classList.remove("hidden");
 
-  $("stepLabel").textContent = number + " / 7";
+  $("stepLabel").textContent = number + " / 5";
 
   $("progressBar").style.width =
-    (number / 7 * 100) + "%";
+    (number / 5 * 100) + "%";
 
   window.scrollTo({
     top: 0,
@@ -1076,23 +1029,16 @@ $("frontPhoto").addEventListener("change",()=>handlePhoto("frontPhoto","frontPre
 $("next3").addEventListener("click",()=>{if($("frontPhoto").files[0])showStep(4);});
 $("backPhoto").addEventListener("change",()=>handlePhoto("backPhoto","backPreview","backMessage","next4"));
 $("next4").addEventListener("click",()=>{if($("backPhoto").files[0])showStep(5);});
-$("whatsapp").addEventListener("input",()=>{
- const digits=$("whatsapp").value.replace(/\D/g,"").slice(0,10);$("whatsapp").value=digits;
- const valid=digits.length===10;$("next5").disabled=!valid;
- $("phoneMessage").textContent=valid?"Нөмір пішімі дұрыс.":"10 санды толық енгізіңіз. SMS жіберілмейді.";
- $("phoneMessage").className="message "+(valid?"success":"error");
-});
-$("next5").addEventListener("click",()=>{if($("whatsapp").value.length===10)showStep(6);});
 function updateFinishButton(){$("finish").disabled=!$("city").value.trim();}
 ["city","street","house"].forEach(id=>$(id).addEventListener("input",()=>{if(id!=="city")addressAbsenceConfirmed=false;updateFinishButton();}));
-function openAddressConfirmPage(){$("step6").classList.add("hidden");$("addressConfirmPage").classList.remove("hidden");document.querySelector(".app").classList.add("address-confirm-mode");window.scrollTo({top:0,behavior:"smooth"});}
+function openAddressConfirmPage(){$("step5").classList.add("hidden");$("addressConfirmPage").classList.remove("hidden");document.querySelector(".app").classList.add("address-confirm-mode");window.scrollTo({top:0,behavior:"smooth"});}
 $("addressYes").addEventListener("click",()=>{
  if(!$("street").value.trim())$("street").value="Көше атауы жоқ";
  if(!$("house").value.trim())$("house").value="Үй нөмірі жоқ";
  addressAbsenceConfirmed=true;$("addressConfirmPage").classList.add("hidden");document.querySelector(".app").classList.remove("address-confirm-mode");showReceipt();
 });
 $("addressNo").addEventListener("click",()=>{
- $("addressConfirmPage").classList.add("hidden");document.querySelector(".app").classList.remove("address-confirm-mode");$("step6").classList.remove("hidden");
+ $("addressConfirmPage").classList.add("hidden");document.querySelector(".app").classList.remove("address-confirm-mode");$("step5").classList.remove("hidden");
  const target=!$("street").value.trim()?$("street"):$("house");target.focus();
 });
 $("getLocation").addEventListener("click",()=>{
@@ -1111,36 +1057,34 @@ $("getLocation").addEventListener("click",()=>{
   }catch(e){$("locationMessage").textContent="Координаттар алынды, бірақ мекенжай анықталмады. Бос өрістерді қолмен толтырыңыз.";$("locationMessage").className="message error";$("streetWarning").classList.remove("hidden");$("houseWarning").classList.remove("hidden");updateFinishButton();}
  },()=>{$("locationMessage").textContent="Геолокацияға рұқсат берілмеді. Қайта көріңіз.";$("getLocation").disabled=false;},{enableHighAccuracy:true,timeout:15000,maximumAge:0});
 });
-$("sendApplicationFile").addEventListener("click",()=>{$("shareMessage").textContent="Жеке өтінім сілтемесі WhatsApp арқылы жіберіледі.";});
-$("skipToReceipt").addEventListener("click",showReceipt);
 $("finish").addEventListener("click",()=>{
  if(!$("city").value.trim()){alert("Қаланы енгізіңіз.");return;}
  if(!addressAbsenceConfirmed&&(!$("street").value.trim()||!$("house").value.trim())){openAddressConfirmPage();return;}
- $("step6").classList.add("hidden");showReceipt();
+ $("step5").classList.add("hidden");showReceipt();
 });
 let salePromptTimer=null;
 function showReceipt(){
  const parts=[$("city").value.trim(),$("street").value.trim(),$("house").value.trim()].filter(Boolean);
  $("progressBar").style.width="100%";$("stepLabel").textContent="Дайын";
- $("rModel").textContent=selectedModel;$("rStorage").textContent=selectedGB+" ГБ";
+ $("rModel").textContent=selectedModel;$("rStorage").textContent=selectedGB==="Білмим"?"Білмим":selectedGB+" ГБ";
  $("rAddress").textContent=parts.length?parts.join(", "):"Көрсетілмеген";
- $("rPrice").textContent=prices[selectedGB].toLocaleString("kk-KZ")+" ₸";
- $("receiptSection").classList.remove("hidden");$("confirmPrice").textContent=prices[selectedGB].toLocaleString("kk-KZ")+" ₸";
+ $("rPrice").textContent=prices[selectedGB]===0?"Тексеруден кейін":prices[selectedGB].toLocaleString("kk-KZ")+" ₸";
+ $("receiptSection").classList.remove("hidden");$("confirmPrice").textContent=prices[selectedGB]===0?"Тексеруден кейін":prices[selectedGB].toLocaleString("kk-KZ")+" ₸";
  $("saleConfirm").classList.add("hidden");if(salePromptTimer)clearTimeout(salePromptTimer);
- salePromptTimer=setTimeout(()=>$("saleConfirm").classList.remove("hidden"),3000);window.scrollTo({top:0,behavior:"smooth"});
+ salePromptTimer=setTimeout(()=>$("saleConfirm").classList.remove("hidden"),1000);window.scrollTo({top:0,behavior:"smooth"});
 }
 $("saleYes").addEventListener("click",async()=>{
  const b=$("saleYes"),city=$("city").value.trim(),street=$("street").value.trim(),house=$("house").value.trim();
  const address=[city,street,house].filter(Boolean).join(", ")||"Көрсетілмеген";
- const price=prices[selectedGB]??0,phone=$("whatsapp").value.trim();
+ const price=prices[selectedGB]??0;
  const front=$("frontPhoto").files[0],back=$("backPhoto").files[0];
  if(!front||!back){alert("Алдыңғы және артқы телефон фотоларын таңдаңыз.");return;}
- if(!selectedModel||!selectedGB||!price||phone.length!==10){alert("Өтінім мәліметтерін тексеріп, қайта көріңіз.");return;}
+ if(!selectedModel||!selectedGB){alert("Өтінім мәліметтерін тексеріп, қайта көріңіз.");return;}
  b.disabled=true;const old=b.textContent;b.textContent="Сілтеме дайындалуда…";
  try{
-  const form=new FormData();form.append("model",selectedModel);form.append("memory",selectedGB+" ГБ");form.append("price",String(price));
-  form.append("whatsapp","7"+phone);form.append("address",address);
-  form.append("notes","WhatsApp нөмірі: +7"+phone);
+  const form=new FormData();form.append("model",selectedModel);form.append("memory",selectedGB==="Білмим"?"Білмим":selectedGB+" ГБ");form.append("price",String(price));
+  form.append("address",address);
+  form.append("notes","");
   if(latitude!==null&&longitude!==null){form.append("latitude",String(latitude));form.append("longitude",String(longitude));}
   form.append("photo1",front,front.name);form.append("photo2",back,back.name);
   const response=await fetch("/api/offers",{method:"POST",body:form}),result=await response.json();
@@ -1153,7 +1097,7 @@ $("saleNo").addEventListener("click",()=>{
  if(salePromptTimer)clearTimeout(salePromptTimer);$("saleConfirm").classList.add("hidden");
  document.querySelectorAll(".app,.footer").forEach(x=>x.classList.add("hidden"));$("sessionEnded").classList.remove("hidden");
  selectedModel="";selectedGB="";latitude=null;longitude=null;addressAbsenceConfirmed=false;
- ["modelInput","whatsapp","city","street","house","frontPhoto","backPhoto"].forEach(id=>{if($(id))$(id).value="";});
+ ["modelInput","city","street","house","frontPhoto","backPhoto"].forEach(id=>{if($(id))$(id).value="";});
 });
 $("printReceipt").addEventListener("click",()=>window.print());
 $("restart").addEventListener("click",()=>window.location.reload());
