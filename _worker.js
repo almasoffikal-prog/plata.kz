@@ -54,7 +54,7 @@ async function offerPreview(request, code, id, env) {
   const title = "Жаңа клиент";
   const description = [offer.model, offer.memory, Number(offer.price).toLocaleString("kk-KZ") + " ₸"].filter(Boolean).join(" · ");
   const canonical = origin + "/o/" + code;
-  const image = origin + "/preview.png?v=20261230";
+  const image = origin + "/preview.png?v=20261231";
   const html = `<!doctype html><html lang="kk"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>${escapeHtml(title)}</title>
 <meta property="og:type" content="website">
