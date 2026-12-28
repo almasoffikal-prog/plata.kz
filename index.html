@@ -862,28 +862,40 @@ function showStep(number) {
 
 // 1. МОДЕЛЬ
 
-$("modelInput").addEventListener("input", () => {
-
+// Модельді әр өзгерісте және бет ашылғанда қайта тексеру.
+// Кей браузерлер автотолтыру/datalist мәнін input оқиғасынсыз қояды.
+function validateModel() {
   selectedModel = $("modelInput").value.trim();
-
   const valid = selectedModel.length >= 2;
 
-  $("next1").disabled = !valid;
+  $("next1").disabled = false;
+  $("next1").style.opacity = valid ? "1" : ".75";
+  $("next1").style.cursor = "pointer";
 
   $("modelMessage").textContent = valid
     ? "Модель таңдалды."
     : "Телефон моделін енгізіңіз.";
 
+  return valid;
+}
+
+["input", "change", "keyup", "blur"].forEach(eventName => {
+  $("modelInput").addEventListener(eventName, validateModel);
 });
 
-$("next1").addEventListener("click", () => {
+// Бастапқы мәнді де тексереміз.
+validateModel();
 
-  selectedModel = $("modelInput").value.trim();
+$("next1").addEventListener("click", (event) => {
+  event.preventDefault();
 
-  if (selectedModel.length < 2) return;
+  if (!validateModel()) {
+    $("modelMessage").textContent = "Алдымен телефон моделін енгізіңіз.";
+    $("modelInput").focus();
+    return;
+  }
 
   showStep(2);
-
 });
 
 
