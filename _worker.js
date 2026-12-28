@@ -21,21 +21,26 @@ function createShortLink(id) {
   return btoa(String.fromCharCode(...bytes)).replaceAll("+", "-").replaceAll("/", "_").replaceAll("=", "");
 }
 
+function createShortCode() {
+  const alphabet = "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789-_";
+  const random = crypto.getRandomValues(new Uint8Array(6));
+  let code = "";
+  for (const byte of random) code += alphabet[byte & 63];
+  return code;
+}
+
 async function createFreshShortLink(id, env) {
   const alphabet = "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789-_";
-  for (let attempt = 0; attempt < 5; attempt++) {
-    const random = crypto.getRandomValues(new Uint8Array(6));
-    let code = "";
-    for (const byte of random) code += alphabet[byte & 63];
-    code = code.slice(0, 6);
-    const key = "short/" + code + ".json";
-    if (await env.PHONECHECK_R2.get(key)) continue;
-    await env.PHONECHECK_R2.put(key, JSON.stringify({ id }), {
-      httpMetadata: { contentType: "application/json; charset=utf-8" }
-    });
-    return code;
-  }
-  throw new Error("Қысқа сілтеме жасау мүмкін болмады.");
+  const random = crypto.getRandomValues(new Uint8Array(6));
+  let code = "";
+  for (const byte of random) code += alphabet[byte & 63];
+  const key = "short/" + code + ".json";
+  // 6 таңбалы кездейсоқ кодтың соқтығысу ықтималдығы өте төмен;
+  // артық R2 GET сұрауын жасамай, бірден сақтаймыз.
+  await env.PHONECHECK_R2.put(key, JSON.stringify({ id }), {
+    httpMetadata: { contentType: "application/json; charset=utf-8" }
+  });
+  return code;
 }
 
 async function resolveShortLink(code, env) {
@@ -131,33 +136,35 @@ async function createOffer(request, env) {
   }
 
   const id = crypto.randomUUID();
-  const keys = [];
+  const keys = photos.map((photo, i) => "offers/" + id + "/photo" + (i + 1) + "." + photoExt(photo.type));
+  const shortId = createShortCode();
+  const offerUrl = new URL("/o/" + shortId, new URL(request.url).origin).toString();
+  const whatsappUrl = "https://wa.me/77055406412?text=" + encodeURIComponent(offerUrl);
+  const offer = {
+    id, model, memory, price, address, notes,
+    latitude: hasLocation ? latitude : null,
+    longitude: hasLocation ? longitude : null,
+    photos: keys, createdAt: new Date().toISOString(),
+    answer: null, offerUrl, whatsappUrl
+  };
   try {
-    for (let i = 0; i < photos.length; i++) {
-      const photo = photos[i];
-      const key = "offers/" + id + "/photo" + (i + 1) + "." + photoExt(photo.type);
-      await env.PHONECHECK_R2.put(key, await photo.arrayBuffer(), {
+    // Фото, өтінім және қысқа сілтеме бір уақытта сақталады.
+    await Promise.all([
+      ...photos.map((photo, i) => env.PHONECHECK_R2.put(keys[i], photo, {
         httpMetadata: { contentType: photo.type, cacheControl: "private, max-age=300" }
-      });
-      keys.push(key);
-    }
-    const offer = { id, model, memory, price, address, notes, latitude: hasLocation ? latitude : null, longitude: hasLocation ? longitude : null, photos: keys, createdAt: new Date().toISOString(), answer: null };
-    await env.PHONECHECK_R2.put("offers/" + id + "/offer.json", JSON.stringify(offer), {
-      httpMetadata: { contentType: "application/json; charset=utf-8" }
-    });
-    const shortId = await createFreshShortLink(id, env);
-    const offerUrl = new URL("/o/" + shortId, new URL(request.url).origin).toString();
-    const whatsappUrl = "https://wa.me/77055406412?text=" + encodeURIComponent(offerUrl);
-    const savedOfferObject = await env.PHONECHECK_R2.get("offers/" + id + "/offer.json");
-    const savedOffer = await savedOfferObject.json();
-    savedOffer.offerUrl = offerUrl;
-    savedOffer.whatsappUrl = whatsappUrl;
-    await env.PHONECHECK_R2.put("offers/" + id + "/offer.json", JSON.stringify(savedOffer), {
-      httpMetadata: { contentType: "application/json; charset=utf-8" }
-    });
+      })),
+      env.PHONECHECK_R2.put("offers/" + id + "/offer.json", JSON.stringify(offer), {
+        httpMetadata: { contentType: "application/json; charset=utf-8" }
+      }),
+      env.PHONECHECK_R2.put("short/" + shortId + ".json", JSON.stringify({ id }), {
+        httpMetadata: { contentType: "application/json; charset=utf-8" }
+      })
+    ]);
     return json({ id, shortId, url: "/o/" + shortId, whatsappUrl });
   } catch {
-    await Promise.all(keys.map((key) => env.PHONECHECK_R2.delete(key).catch(() => {})));
+    await Promise.all([...keys.map(key => env.PHONECHECK_R2.delete(key).catch(() => {})),
+      env.PHONECHECK_R2.delete("offers/" + id + "/offer.json").catch(() => {}),
+      env.PHONECHECK_R2.delete("short/" + shortId + ".json").catch(() => {})]);
     return json({ error: "Сметаны сақтау кезінде сервер қатесі шықты." }, 500);
   }
 }
