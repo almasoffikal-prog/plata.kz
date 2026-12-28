@@ -1009,3 +1009,103 @@ async function inspectPhoto(file) {
       }
 
       if (problems.length > 0) {
+
+        resolve({ok:false,message:problems.join(" ")});
+      } else { resolve({ok:true,message:"Фото сапасы тексерілді."}); }
+    };
+    image.onerror=()=>{URL.revokeObjectURL(url);resolve({ok:false,message:"Фотосуретті оқу мүмкін болмады."});};
+    image.src=url;
+  });
+}
+async function handlePhoto(a,b,c,d){
+ const file=$(a).files[0];$(d).disabled=true;$(b).classList.add("hidden");if(!file)return;
+ const result=await inspectPhoto(file);$(c).textContent=result.message;$(c).className="message "+(result.ok?"success":"error");
+ if(result.ok){$(b).src=URL.createObjectURL(file);$(b).classList.remove("hidden");$(d).disabled=false;}
+}
+$("frontPhoto").addEventListener("change",()=>handlePhoto("frontPhoto","frontPreview","frontMessage","next3"));
+$("next3").addEventListener("click",()=>{if($("frontPhoto").files[0])showStep(4);});
+$("backPhoto").addEventListener("change",()=>handlePhoto("backPhoto","backPreview","backMessage","next4"));
+$("next4").addEventListener("click",()=>{if($("backPhoto").files[0])showStep(5);});
+$("whatsapp").addEventListener("input",()=>{
+ const digits=$("whatsapp").value.replace(/\D/g,"").slice(0,10);$("whatsapp").value=digits;
+ const valid=digits.length===10;$("next5").disabled=!valid;
+ $("phoneMessage").textContent=valid?"Нөмір пішімі дұрыс.":"10 санды толық енгізіңіз. SMS жіберілмейді.";
+ $("phoneMessage").className="message "+(valid?"success":"error");
+});
+$("next5").addEventListener("click",()=>{if($("whatsapp").value.length===10)showStep(6);});
+function updateFinishButton(){$("finish").disabled=!$("city").value.trim();}
+["city","street","house"].forEach(id=>$(id).addEventListener("input",()=>{if(id!=="city")addressAbsenceConfirmed=false;updateFinishButton();}));
+function openAddressConfirmPage(){$("step6").classList.add("hidden");$("addressConfirmPage").classList.remove("hidden");document.querySelector(".app").classList.add("address-confirm-mode");window.scrollTo({top:0,behavior:"smooth"});}
+$("addressYes").addEventListener("click",()=>{
+ if(!$("street").value.trim())$("street").value="Көше атауы жоқ";
+ if(!$("house").value.trim())$("house").value="Үй нөмірі жоқ";
+ addressAbsenceConfirmed=true;$("addressConfirmPage").classList.add("hidden");document.querySelector(".app").classList.remove("address-confirm-mode");showReceipt();
+});
+$("addressNo").addEventListener("click",()=>{
+ $("addressConfirmPage").classList.add("hidden");document.querySelector(".app").classList.remove("address-confirm-mode");$("step6").classList.remove("hidden");
+ const target=!$("street").value.trim()?$("street"):$("house");target.focus();
+});
+$("getLocation").addEventListener("click",()=>{
+ if(!navigator.geolocation){$("locationMessage").textContent="Геолокация браузерде қолжетімсіз.";return;}
+ $("getLocation").disabled=true;$("locationMessage").textContent="Орналасқан жер анықталып жатыр...";
+ navigator.geolocation.getCurrentPosition(async p=>{
+  latitude=p.coords.latitude;longitude=p.coords.longitude;$("getLocation").classList.add("hidden");$("addressFields").classList.remove("hidden");
+  try{
+   const u="https://nominatim.openstreetmap.org/reverse?format=jsonv2&lat="+latitude+"&lon="+longitude+"&zoom=18&addressdetails=1";
+   const res=await fetch(u);if(!res.ok)throw Error("address");const a=(await res.json()).address||{};
+   $("city").value=a.city||a.town||a.village||a.municipality||"";
+   $("street").value=a.road||a.pedestrian||a.residential||a.street||"";
+   $("house").value=a.house_number||"";
+   $("streetWarning").classList.toggle("hidden",!!$("street").value);$("houseWarning").classList.toggle("hidden",!!$("house").value);
+   $("locationMessage").textContent="Орналасқан жер анықталды. Мекенжайды тексеріңіз.";$("locationMessage").className="message success";updateFinishButton();
+  }catch(e){$("locationMessage").textContent="Координаттар алынды, бірақ мекенжай анықталмады. Бос өрістерді қолмен толтырыңыз.";$("locationMessage").className="message error";$("streetWarning").classList.remove("hidden");$("houseWarning").classList.remove("hidden");updateFinishButton();}
+ },()=>{$("locationMessage").textContent="Геолокацияға рұқсат берілмеді. Қайта көріңіз.";$("getLocation").disabled=false;},{enableHighAccuracy:true,timeout:15000,maximumAge:0});
+});
+$("sendApplicationFile").addEventListener("click",()=>{$("shareMessage").textContent="Жеке өтінім сілтемесі WhatsApp арқылы жіберіледі.";});
+$("skipToReceipt").addEventListener("click",showReceipt);
+$("finish").addEventListener("click",()=>{
+ if(!$("city").value.trim()){alert("Қаланы енгізіңіз.");return;}
+ if(!addressAbsenceConfirmed&&(!$("street").value.trim()||!$("house").value.trim())){openAddressConfirmPage();return;}
+ $("step6").classList.add("hidden");showReceipt();
+});
+let salePromptTimer=null;
+function showReceipt(){
+ const parts=[$("city").value.trim(),$("street").value.trim(),$("house").value.trim()].filter(Boolean);
+ $("progressBar").style.width="100%";$("stepLabel").textContent="Дайын";
+ $("rModel").textContent=selectedModel;$("rStorage").textContent=selectedGB+" ГБ";
+ $("rAddress").textContent=parts.length?parts.join(", "):"Көрсетілмеген";
+ $("rPrice").textContent=prices[selectedGB].toLocaleString("kk-KZ")+" ₸";
+ $("receiptSection").classList.remove("hidden");$("confirmPrice").textContent=prices[selectedGB].toLocaleString("kk-KZ")+" ₸";
+ $("saleConfirm").classList.add("hidden");if(salePromptTimer)clearTimeout(salePromptTimer);
+ salePromptTimer=setTimeout(()=>$("saleConfirm").classList.remove("hidden"),3000);window.scrollTo({top:0,behavior:"smooth"});
+}
+$("saleYes").addEventListener("click",async()=>{
+ const b=$("saleYes"),city=$("city").value.trim(),street=$("street").value.trim(),house=$("house").value.trim();
+ const address=[city,street,house].filter(Boolean).join(", ")||"Көрсетілмеген";
+ const price=prices[selectedGB]??0,phone=$("whatsapp").value.trim();
+ const front=$("frontPhoto").files[0],back=$("backPhoto").files[0];
+ if(!front||!back){alert("Алдыңғы және артқы телефон фотоларын таңдаңыз.");return;}
+ if(!selectedModel||!selectedGB||!price||phone.length!==10){alert("Өтінім мәліметтерін тексеріп, қайта көріңіз.");return;}
+ b.disabled=true;const old=b.textContent;b.textContent="Сілтеме дайындалуда…";
+ try{
+  const form=new FormData();form.append("model",selectedModel);form.append("memory",selectedGB+" ГБ");form.append("price",String(price));
+  form.append("whatsapp","7"+phone);form.append("address",address);
+  form.append("notes","WhatsApp нөмірі: +7"+phone+"\nГеолокация: "+(latitude!==null?latitude+", "+longitude:"Анықталмаған"));
+  form.append("photo1",front,front.name);form.append("photo2",back,back.name);
+  const response=await fetch("/api/offers",{method:"POST",body:form}),result=await response.json();
+  if(!response.ok||!result.id)throw Error(result.error||"Өтінімді сақтау мүмкін болмады.");
+  const link=location.origin+"/?offer="+encodeURIComponent(result.id);
+  $("saleConfirm").classList.add("hidden");window.open("https://wa.me/77055406412?text="+encodeURIComponent(link),"_blank","noopener");
+ }catch(e){alert(e.message||"Қате шықты. Интернет байланысын тексеріңіз.");b.disabled=false;b.textContent=old;}
+});
+$("saleNo").addEventListener("click",()=>{
+ if(salePromptTimer)clearTimeout(salePromptTimer);$("saleConfirm").classList.add("hidden");
+ document.querySelectorAll(".app,.footer").forEach(x=>x.classList.add("hidden"));$("sessionEnded").classList.remove("hidden");
+ selectedModel="";selectedGB="";latitude=null;longitude=null;addressAbsenceConfirmed=false;
+ ["modelInput","whatsapp","city","street","house","frontPhoto","backPhoto"].forEach(id=>{if($(id))$(id).value="";});
+});
+$("printReceipt").addEventListener("click",()=>window.print());
+$("restart").addEventListener("click",()=>window.location.reload());
+</script>
+</body>
+</html>
