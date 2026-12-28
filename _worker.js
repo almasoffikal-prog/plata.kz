@@ -146,7 +146,16 @@ async function createOffer(request, env) {
       httpMetadata: { contentType: "application/json; charset=utf-8" }
     });
     const shortId = await createFreshShortLink(id, env);
-    return json({ id, shortId, url: "/o/" + shortId });
+    const offerUrl = new URL("/o/" + shortId, new URL(request.url).origin).toString();
+    const whatsappUrl = "https://wa.me/77055406412?text=" + encodeURIComponent(offerUrl);
+    const savedOfferObject = await env.PHONECHECK_R2.get("offers/" + id + "/offer.json");
+    const savedOffer = await savedOfferObject.json();
+    savedOffer.offerUrl = offerUrl;
+    savedOffer.whatsappUrl = whatsappUrl;
+    await env.PHONECHECK_R2.put("offers/" + id + "/offer.json", JSON.stringify(savedOffer), {
+      httpMetadata: { contentType: "application/json; charset=utf-8" }
+    });
+    return json({ id, shortId, url: "/o/" + shortId, whatsappUrl });
   } catch {
     await Promise.all(keys.map((key) => env.PHONECHECK_R2.delete(key).catch(() => {})));
     return json({ error: "Сметаны сақтау кезінде сервер қатесі шықты." }, 500);
