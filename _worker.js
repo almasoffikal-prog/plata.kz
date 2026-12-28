@@ -86,7 +86,7 @@ async function offerPreview(request, code, id, env) {
 <meta name="twitter:description" content="${escapeHtml(description)}">
 <meta name="twitter:image" content="${escapeHtml(image)}">
 </head><body><p>${escapeHtml(title)}</p><p>${escapeHtml(description)}</p></body></html>`;
-  return new Response(html, { headers: { "Content-Type": "text/html; charset=utf-8", "Cache-Control": "public, max-age=300" } });
+  return new Response(html, { headers: { "Content-Type": "text/html; charset=utf-8", "Cache-Control": "no-store" } });
 }
 
 async function servePreviewImage() {
@@ -207,11 +207,10 @@ export default {
       if (/WhatsApp|facebookexternalhit|Facebot|Twitterbot|LinkedInBot|TelegramBot/i.test(ua)) {
         return offerPreview(request, code, id, env);
       }
-      const rewritten = new URL(request.url);
-      rewritten.pathname = "/";
-      rewritten.search = "";
-      rewritten.searchParams.set("offer", id);
-      return env.ASSETS.fetch(new Request(rewritten.toString(), request));
+      const destination = new URL("/", url.origin);
+      destination.searchParams.set("offer", id);
+      destination.searchParams.set("v", "offer");
+      return Response.redirect(destination.toString(), 302);
     }
 
     if (url.pathname === "/api/offers" && request.method === "POST") return createOffer(request, env);
