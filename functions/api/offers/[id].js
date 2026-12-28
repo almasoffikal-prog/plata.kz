@@ -18,7 +18,7 @@ export async function onRequestGet({ params, env }) {
     model: offer.model,
     memory: offer.memory,
     price: offer.price,
-    address: offer.address,
+    address: offer.address,\n    locationUrl: Number.isFinite(offer.latitude) && Number.isFinite(offer.longitude)\n      ? "https://www.google.com/maps?q=" + offer.latitude + "," + offer.longitude\n      : null,
     notes: offer.notes,
     createdAt: offer.createdAt,
     answer: offer.answer
