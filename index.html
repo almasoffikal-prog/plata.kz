@@ -1,67 +1,999 @@
-<!doctype html>
+
+<!DOCTYPE html>
 <html lang="kk">
 <head>
-  <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="theme-color" content="#101827">
-  <meta name="description" content="PhoneCheck — телефонға смета жасау және WhatsApp арқылы жіберу">
-  <title>PhoneCheck — телефон сметасы</title>
-  <link rel="stylesheet" href="/style.css">
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>PhoneCheck</title>
+
+<style>
+* {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
+body {
+  background: #080808;
+  color: #fff;
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Arial, sans-serif;
+  min-height: 100vh;
+  padding: 25px 15px;
+}
+
+.app {
+  width: 100%;
+  max-width: 520px;
+  margin: auto;
+}
+
+header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 35px;
+}
+
+.logo {
+  font-size: 24px;
+  font-weight: 800;
+  letter-spacing: -1px;
+}
+
+.logo span {
+  color: #888;
+}
+
+.step-label {
+  color: #888;
+  font-size: 13px;
+}
+
+.progress {
+  height: 4px;
+  background: #292929;
+  border-radius: 10px;
+  margin-bottom: 35px;
+  overflow: hidden;
+}
+
+.progress-bar {
+  height: 100%;
+  background: white;
+  width: 16.66%;
+  transition: .3s;
+}
+
+h1 {
+  font-size: 29px;
+  letter-spacing: -1px;
+  margin-bottom: 12px;
+}
+
+.subtitle {
+  color: #888;
+  line-height: 1.6;
+  margin-bottom: 28px;
+  font-size: 14px;
+}
+
+.panel {
+  background: #141414;
+  border: 1px solid #292929;
+  border-radius: 18px;
+  padding: 20px;
+  margin-bottom: 18px;
+}
+
+label {
+  display: block;
+  color: #aaa;
+  font-size: 13px;
+  margin-bottom: 9px;
+}
+
+input {
+  width: 100%;
+  background: #202020;
+  color: white;
+  border: 1px solid #383838;
+  border-radius: 12px;
+  padding: 16px;
+  font-size: 15px;
+  outline: none;
+  margin-bottom: 18px;
+}
+
+input:focus {
+  border-color: #aaa;
+}
+
+input[type="file"] {
+  padding: 13px;
+}
+
+button {
+  width: 100%;
+  padding: 17px;
+  border: none;
+  border-radius: 13px;
+  font-size: 15px;
+  font-weight: 700;
+  cursor: pointer;
+  margin-top: 10px;
+  background: white;
+  color: black;
+  transition: .2s;
+}
+
+button:hover {
+  opacity: .85;
+}
+
+button:disabled {
+  opacity: .35;
+  cursor: not-allowed;
+}
+
+.secondary {
+  background: #252525;
+  color: white;
+  border: 1px solid #383838;
+}
+
+.hidden {
+  display: none !important;
+}
+
+.preview {
+  width: 100%;
+  max-height: 280px;
+  object-fit: contain;
+  background: #080808;
+  border-radius: 13px;
+  margin-top: 12px;
+}
+
+.message {
+  color: #aaa;
+  font-size: 13px;
+  line-height: 1.6;
+  margin-top: 12px;
+}
+
+.error {
+  color: #ff7777;
+}
+
+.success {
+  color: #8bd99b;
+}
+
+.choice {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
+}
+
+.choice button {
+  background: #202020;
+  color: white;
+  border: 1px solid #383838;
+  padding: 22px 10px;
+}
+
+.choice button.selected {
+  border: 2px solid white;
+  background: #303030;
+}
+
+/* WHATSAPP +7 */
+.phone-input {
+  display: flex;
+  align-items: center;
+  background: #202020;
+  border: 1px solid #383838;
+  border-radius: 12px;
+  padding-left: 16px;
+  margin-bottom: 18px;
+}
+.phone-input span {font-size:16px;color:white}
+.phone-input input {border:none;margin:0;background:transparent}
+
+/* ELECTRONIC APPLICATION RECEIPT */
+.receipt{width:min(100%,430px);margin:24px auto 30px;padding:24px 22px 22px;background:#fff;color:#202124;border:1px solid #e9edf2;border-radius:18px;box-shadow:0 10px 32px rgba(20,35,55,.09);font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Arial,sans-serif;clip-path:none}
+.receipt::before{content:none}
+.receipt-top{display:flex;align-items:center;justify-content:space-between;gap:12px;padding-bottom:17px;border-bottom:1px solid #edf0f3}
+.receipt .logo{font-family:Arial,sans-serif;font-size:23px;font-weight:850;letter-spacing:-1px;color:#202124}
+.receipt .logo span{color:#e53935}
+.receipt-tag{font-size:9px;font-weight:800;letter-spacing:.8px;color:#777f89}
+.receipt-heading{text-align:center;padding:23px 0 17px}
+.receipt-checkmark{width:38px;height:38px;margin:0 auto 11px;border-radius:50%;display:grid;place-items:center;background:#eaf7ef;color:#219653;font-size:20px;font-weight:800}
+.receipt-heading h2{font-size:19px;letter-spacing:-.4px;margin-bottom:6px}
+.receipt-heading p{font-size:12px;color:#7b838d;line-height:1.45}
+.receipt-ref{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:13px 14px;background:#f6f8fa;border-radius:11px}
+.receipt-ref span{font-size:9px;letter-spacing:.7px;color:#828a94;font-weight:750}
+.receipt-ref strong{font-size:13px;letter-spacing:.4px}
+.receipt-meta{display:flex;justify-content:space-between;gap:10px;padding:13px 1px 17px;font-size:10px;color:#818994}
+.receipt-meta strong{font-size:10px;color:#4b525b;text-align:right}
+.receipt-section-title{font-size:9px;font-weight:800;letter-spacing:.8px;color:#858d97;padding:13px 0 5px;border-top:1px solid #edf0f3}
+.receipt-line{display:flex;justify-content:space-between;gap:12px;padding:9px 0;border-bottom:1px solid #f1f3f5;font-size:12px;line-height:1.4}
+.receipt-line span:first-child{color:#7c848e}
+.receipt-line span:last-child{max-width:65%;text-align:right;font-weight:700;color:#252a31;overflow-wrap:anywhere}
+.total{margin-top:17px;padding:17px 16px;background:#fff7f6;border:1px solid #fbe5e2;border-radius:13px;text-align:left}
+.total small{font-size:9px;font-weight:800;letter-spacing:.65px;color:#858d97}
+.total h2{font-family:Arial,sans-serif;font-size:30px;letter-spacing:-.8px;color:#e53935;margin:7px 0 5px}
+.total p{font-size:10px;color:#7c848e;line-height:1.45}
+.status{display:flex;align-items:center;gap:8px;margin-top:13px;padding:11px 12px;background:#fff8e8;border:1px solid #f3e8ce;border-radius:10px;color:#91651b;font-size:10px;font-weight:700;line-height:1.4}
+.status-dot{width:7px;height:7px;flex:0 0 7px;border-radius:50%;background:#e5a52e}
+.receipt-foot{text-align:center;padding-top:18px}
+.receipt-barcode{height:33px;width:62%;margin:0 auto 8px;background:repeating-linear-gradient(90deg,#252a31 0 2px,transparent 2px 4px,#252a31 4px 5px,transparent 5px 8px,#252a31 8px 11px,transparent 11px 14px)}
+.receipt-foot strong{font-size:9px;letter-spacing:1.5px;color:#555d67}
+.receipt-foot p{font-size:9px;line-height:1.5;color:#969da6;margin-top:11px}
+.footer{text-align:center;color:#555;font-size:11px;margin-top:30px}
+
+@media print {
+  body {
+    background: white;
+    padding: 0;
+  }
+
+  .app {
+    max-width: 100%;
+  }
+
+  .receipt {
+    width: 80mm;
+    max-width: 80mm;
+    margin: 0 auto;
+    padding: 6mm 5mm;
+    box-shadow: none;
+    border-radius: 0;
+    clip-path: none;
+  }
+
+  header,
+  .progress,
+  .footer,
+  #printReceipt,
+  #restart {
+    display: none !important;
+  }
+}
+
+.confirm-panel {
+  margin-top: 16px;
+  padding: 18px;
+  border: 1px solid #3b3b3b;
+  border-radius: 16px;
+  background: #141414;
+}
+.confirm-panel h2 {
+  font-size: 17px;
+  line-height: 1.4;
+  margin-bottom: 10px;
+}
+.confirm-panel p {
+  color: #b7b7b7;
+  font-size: 13px;
+  line-height: 1.55;
+  margin-bottom: 16px;
+}
+.confirm-actions {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
+}
+.confirm-actions button {
+  margin-top: 0;
+}
+
+
+.address-confirm-mode header,
+.address-confirm-mode .progress,
+.address-confirm-mode .footer {
+  display: none !important;
+}
+#addressConfirmPage {
+  min-height: 72vh;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+#addressConfirmPage.hidden { display: none !important; }
+.confirm-page-card {
+  width: 100%;
+  max-width: 480px;
+  margin: 24px auto;
+  padding: 30px 24px;
+  text-align: center;
+  background: #141414;
+  border: 1px solid #343434;
+  border-radius: 22px;
+}
+.confirm-page-mark {
+  width: 48px;
+  height: 48px;
+  margin: 0 auto 18px;
+  display: grid;
+  place-items: center;
+  border-radius: 50%;
+  background: #292929;
+  color: #fff;
+  font-size: 24px;
+  font-weight: 700;
+}
+.confirm-kicker {
+  color: #9a9a9a;
+  font-size: 11px;
+  letter-spacing: 1.5px;
+  margin-bottom: 12px;
+}
+.confirm-page-card h1 {
+  font-size: 23px;
+  line-height: 1.35;
+  margin-bottom: 14px;
+}
+.confirm-page-copy {
+  color: #b7b7b7;
+  font-size: 14px;
+  line-height: 1.65;
+  margin-bottom: 24px;
+}
+.confirm-page-actions {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+.confirm-page-actions button { margin: 0; }
+
+
+.sale-confirm {
+  position: fixed;
+  inset: 0;
+  z-index: 9999;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 18px;
+  background: rgba(0,0,0,.86);
+}
+.sale-confirm.hidden { display:none !important; }
+.sale-card {
+  width:100%;
+  max-width:440px;
+  padding:24px;
+  border-radius:20px;
+  border:1px solid #444;
+  background:#151515;
+  box-shadow:0 20px 70px rgba(0,0,0,.55);
+}
+.sale-card h2 {font-size:23px;line-height:1.3;margin-bottom:12px}
+.sale-price {
+  margin:16px 0;
+  padding:17px;
+  border-radius:14px;
+  background:#fff7f6;
+  border:1px solid #fbe5e2;
+  color:#202124;
+}
+.sale-price small {display:block;font-size:11px;font-weight:800;color:#777}
+.sale-price strong {display:block;margin-top:5px;font-size:30px;color:#e53935}
+.sale-card p {font-size:13px;line-height:1.55;color:#c5c5c5}
+.sale-actions {display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:18px}
+.sale-actions button {margin:0;padding:17px 10px}
+.sale-actions .yes {background:#fff;color:#111}
+.sale-actions .no {background:#333;color:#fff;border:1px solid #555}
+.session-ended {
+  min-height:75vh;
+  display:flex;
+  flex-direction:column;
+  justify-content:center;
+  align-items:center;
+  text-align:center;
+  padding:25px;
+}
+.session-ended h1 {font-size:26px}
+.session-ended p {color:#aaa;line-height:1.6}
+
+</style>
 </head>
+
 <body>
-  <header class="topbar">
-    <a class="brand" href="/" aria-label="PhoneCheck басты беті"><span class="brand-mark">P</span><span>PhoneCheck</span></a>
-    <span class="top-note">Телефон бағалау жүйесі</span>
-  </header>
 
-  <main class="shell">
-    <section id="createView" class="panel">
-      <div class="eyebrow">PHONECHECK / ЖАҢА ӨТІНІМ</div>
-      <h1>Телефонға смета жасаңыз</h1>
-      <p class="muted">Мәліметтерді толтырып, телефонның екі фотосын жүктеңіз. WhatsApp арқылы тек сметаның сілтемесі жіберіледі.</p>
+<div class="app">
 
-      <form id="offerForm">
-        <div class="field-grid">
-          <label>Телефон моделі<input name="model" required maxlength="80" placeholder="Мысалы: iPhone 13 Pro"></label>
-          <label>Жады<input name="memory" required maxlength="40" placeholder="Мысалы: 256 GB"></label>
-          <label>Бағасы (₸)<input name="price" required inputmode="numeric" type="number" min="1" step="1" placeholder="250000"></label>
-          <label>WhatsApp нөмірі<input name="whatsapp" required inputmode="tel" placeholder="77001234567"></label>
-        </div>
-        <label>Мекенжай немесе қала<input name="address" maxlength="160" placeholder="Алматы қаласы"></label>
-        <label>Қосымша ақпарат<textarea name="notes" rows="3" maxlength="500" placeholder="Телефонның жағдайы, комплекті және т.б."></textarea></label>
+<header>
+  <div class="logo">Phone<span>Check</span></div>
+  <div class="step-label" id="stepLabel">1 / 7</div>
+</header>
 
-        <div class="photos">
-          <label class="upload-box"><span class="upload-icon">＋</span><strong>1-фото</strong><small>Алдыңғы/экран жағы</small><input name="photo1" type="file" accept="image/jpeg,image/png,image/webp" required></label>
-          <label class="upload-box"><span class="upload-icon">＋</span><strong>2-фото</strong><small>Артқы жағы</small><input name="photo2" type="file" accept="image/jpeg,image/png,image/webp" required></label>
-        </div>
-        <p id="formError" class="error" role="alert"></p>
-        <button id="submitBtn" class="primary" type="submit">Смета жасау және WhatsApp ашу</button>
-      </form>
-      <p class="footnote">Жүктелген фотолар мен смета Cloudflare R2 қоймасында сақталады.</p>
-    </section>
+<div class="progress">
+  <div class="progress-bar" id="progressBar"></div>
+</div>
 
-    <section id="offerView" class="panel offer-panel" hidden>
-      <div class="eyebrow">PHONECHECK / СМЕТА</div>
-      <div class="offer-head"><div><h1 id="offerTitle">Телефон сметасы</h1><p id="offerAddress" class="muted"></p></div><span class="status-pill">Жеке сілтеме</span></div>
-      <div id="offerPhotos" class="offer-photos"></div>
-      <div class="details">
-        <div><span>Модель</span><strong id="offerModel"></strong></div>
-        <div><span>Жады</span><strong id="offerMemory"></strong></div>
-        <div><span>Ұсынылған баға</span><strong id="offerPrice" class="price"></strong></div>
-        <div id="offerNotesRow"><span>Қосымша ақпарат</span><strong id="offerNotes"></strong></div>
-      </div>
-      <section id="saleQuestion" class="sale-question" hidden>
-        <h2>Сатасыз ба?</h2>
-        <p>Ұсынылған баға бойынша шешіміңізді таңдаңыз.</p>
-        <div class="answer-buttons">
-          <button class="primary" data-answer="yes" type="button">Иә, сатамын</button>
-          <button class="secondary" data-answer="no" type="button">Жоқ</button>
-        </div>
-        <p id="answerResult" class="answer-result" aria-live="polite"></p>
-      </section>
-    </section>
-    <div id="loading" class="loading" hidden>Смета жүктелуде…</div>
-  </main>
-  <script src="/app.js" defer></script>
-</body>
-</html>
+<!-- 1-БЕТ: МОДЕЛЬ -->
+
+<section class="step" id="step1">
+
+  <h1>Телефоныңыз қандай?</h1>
+
+  <p class="subtitle">
+    Телефон моделін жазыңыз немесе ұсыныстардан таңдаңыз.
+  </p>
+
+  <div class="panel">
+
+    <label>Телефон моделі</label>
+
+    <input
+      id="modelInput"
+      type="text"
+      list="phoneModels"
+      placeholder="Мысалы: iPhone 13"
+      autocomplete="off"
+    >
+
+    <datalist id="phoneModels">
+
+      <option value="iPhone 11">
+      <option value="iPhone 11 Pro">
+      <option value="iPhone 11 Pro Max">
+
+      <option value="iPhone 12">
+      <option value="iPhone 12 Mini">
+      <option value="iPhone 12 Pro">
+      <option value="iPhone 12 Pro Max">
+
+      <option value="iPhone 13">
+      <option value="iPhone 13 Mini">
+      <option value="iPhone 13 Pro">
+      <option value="iPhone 13 Pro Max">
+
+      <option value="iPhone 14">
+      <option value="iPhone 14 Plus">
+      <option value="iPhone 14 Pro">
+      <option value="iPhone 14 Pro Max">
+
+      <option value="iPhone 15">
+      <option value="iPhone 15 Plus">
+      <option value="iPhone 15 Pro">
+      <option value="iPhone 15 Pro Max">
+
+      <option value="iPhone 16">
+      <option value="iPhone 16 Plus">
+      <option value="iPhone 16 Pro">
+      <option value="iPhone 16 Pro Max">
+
+      <option value="iPhone 17">
+      <option value="iPhone 17 Pro">
+      <option value="iPhone 17 Pro Max">
+
+      <option value="Samsung Galaxy A06">
+      <option value="Samsung Galaxy A12">
+      <option value="Samsung Galaxy A13">
+      <option value="Samsung Galaxy A14">
+      <option value="Samsung Galaxy A15">
+      <option value="Samsung Galaxy A16">
+      <option value="Samsung Galaxy A25">
+      <option value="Samsung Galaxy A32">
+      <option value="Samsung Galaxy A52">
+      <option value="Samsung Galaxy A54">
+      <option value="Samsung Galaxy S21">
+      <option value="Samsung Galaxy S22">
+      <option value="Samsung Galaxy S23">
+      <option value="Samsung Galaxy S24">
+
+      <option value="Redmi Note 10">
+      <option value="Redmi Note 11">
+      <option value="Redmi Note 12">
+      <option value="Redmi Note 13">
+      <option value="Redmi 10">
+      <option value="Redmi 12">
+      <option value="Redmi 13">
+
+      <option value="Xiaomi Mi A3">
+      <option value="Xiaomi 11 Lite">
+      <option value="Xiaomi 12">
+      <option value="Xiaomi 13">
+
+    </datalist>
+
+    <p id="modelMessage" class="message">
+      Модель атауын енгізіңіз.
+    </p>
+
+  </div>
+
+  <button id="next1" disabled>Жалғастыру</button>
+
+</section>
+
+
+<!-- 2-БЕТ: ЖАДЫ -->
+
+<section class="step hidden" id="step2">
+
+  <h1>Жады көлемі</h1>
+
+  <p class="subtitle">
+    Телефоныңыздың жады көлемін таңдаңыз.
+  </p>
+
+  <div class="panel">
+
+    <div class="choice" id="storageChoices">
+      <button data-gb="32">32 ГБ</button>
+      <button data-gb="64">64 ГБ</button>
+      <button data-gb="128">128 ГБ</button>
+      <button data-gb="256">256 ГБ</button>
+    </div>
+
+    <p class="message">
+      Нақты жады көлемін маман телефонды тексерген кезде салыстырады.
+    </p>
+
+  </div>
+
+  <button id="next2" disabled>Жалғастыру</button>
+
+</section>
+
+
+<!-- 3-БЕТ: АЛДЫҢҒЫ ФОТО -->
+
+<section class="step hidden" id="step3">
+
+  <h1>Алдыңғы беті</h1>
+
+  <p class="subtitle">
+    Телефонның алдыңғы бетін анық көрінетін етіп түсіріңіз.
+  </p>
+
+  <div class="panel">
+
+    <label>Алдыңғы беттің фотосы</label>
+
+    <input
+      type="file"
+      id="frontPhoto"
+      accept="image/*"
+      capture="environment"
+    >
+
+    <img id="frontPreview" class="preview hidden" alt="Алдыңғы бет">
+
+    <p id="frontMessage" class="message">
+      Фото жүктелмеген.
+    </p>
+
+  </div>
+
+  <button id="next3" disabled>Жалғастыру</button>
+
+</section>
+
+
+<!-- 4-БЕТ: АРТҚЫ ФОТО -->
+
+<section class="step hidden" id="step4">
+
+  <h1>Артқы беті</h1>
+
+  <p class="subtitle">
+    Телефонның артқы бетін суретке түсіріңіз.
+  </p>
+
+  <div class="panel">
+
+    <label>Артқы беттің фотосы</label>
+
+    <input
+      type="file"
+      id="backPhoto"
+      accept="image/*"
+      capture="environment"
+    >
+
+    <img id="backPreview" class="preview hidden" alt="Артқы бет">
+
+    <p id="backMessage" class="message">
+      Фото жүктелмеген.
+    </p>
+
+  </div>
+
+  <button id="next4" disabled>Жалғастыру</button>
+
+</section>
+
+
+<!-- 5-БЕТ: WHATSAPP -->
+
+<section class="step hidden" id="step5">
+
+  <h1>WhatsApp нөміріңіз</h1>
+
+  <p class="subtitle">
+    Сізбен байланысу үшін нөміріңізді енгізіңіз.
+  </p>
+
+  <div class="panel">
+
+    <label>WhatsApp нөмірі</label>
+
+    <div class="phone-input">
+      <span>+7</span>
+      <input
+        id="whatsapp"
+        type="tel"
+        inputmode="numeric"
+        maxlength="10"
+        placeholder="700 000 00 00"
+      >
+    </div>
+
+    <p id="phoneMessage" class="message">
+      SMS растау болмайды.
+    </p>
+
+  </div>
+
+  <button id="next5" disabled>Жалғастыру</button>
+
+</section>
+
+
+<!-- 6-БЕТ: ГЕОЛОКАЦИЯ -->
+
+<section class="step hidden" id="step6">
+
+  <h1>Мекенжайыңыз</h1>
+
+  <p class="subtitle">
+    Алдымен орналасқан жеріңізді анықтаңыз.
+  </p>
+
+  <div class="panel">
+
+    <button id="getLocation">
+      Орналасқан жерді анықтау
+    </button>
+
+    <p id="locationMessage" class="message">
+      Геолокация тек сіздің рұқсатыңызбен алынады.
+    </p>
+
+    <div id="addressFields" class="hidden">
+
+      <label>Қала</label>
+
+      <input
+        id="city"
+        type="text"
+        placeholder="Қала атауы"
+      >
+
+      <label>Көше атауы</label>
+
+      <input
+        id="street"
+        type="text"
+        placeholder="Көше атауын енгізіңіз"
+      >
+
+      <p id="streetWarning" class="message error hidden">
+        Көше атауы табылмады. Көше атауын қолмен енгізіңіз.
+      </p>
+
+      <label>Үй нөмірі</label>
+
+      <input
+        id="house"
+        type="text"
+        placeholder="Үй нөмірі"
+      >
+
+      <p id="houseWarning" class="message error hidden">
+        Үй нөмірі табылмады. Үй нөмірін қолмен енгізіңіз.
+      </p>
+
+    </div>
+
+  </div>
+
+  <p class="message" style="line-height:1.6; margin:14px 2px;">
+    Сіз берген әрбір мекенжай ақпараты маманымызға сізді оңай әрі жылдам табуға көмектеседі. Сондықтан мүмкіндігінше көше атауы мен үй нөмірін толық көрсетіңіз.
+  </p>
+
+  <button id="finish" disabled>
+    Өтінімді аяқтау
+  </button>
+
+</section>
+
+
+<!-- МЕКЕНЖАЙ БОЙЫНША МАҢЫЗДЫ РАСТАУ БЕТІ -->
+<section class="hidden" id="addressConfirmPage">
+  <div class="confirm-page-card">
+    <div class="confirm-page-mark">!</div>
+    <p class="confirm-kicker">МЕКЕНЖАЙДЫ РАСТАУ</p>
+    <h1>Сіздің тұрғылықты жеріңізде көше атауы мен үй нөмірі жоқ па?</h1>
+    <p class="confirm-page-copy">
+      Сіз берген әрбір мекенжай ақпараты маманымызға сізді оңай әрі жылдам табуға көмектеседі.
+      Егер көше атауы немесе үй нөмірі бар болса, оны енгізіңіз.
+    </p>
+    <div class="confirm-page-actions">
+      <button type="button" id="addressNo">Жоқ, мекенжайды енгіземін</button>
+      <button type="button" class="secondary" id="addressYes">Иә, жоқ</button>
+    </div>
+  </div>
+</section>
+
+<!-- 7-БЕТ: ӨТІНІМДІ МЕССЕНДЖЕРГЕ ЖІБЕРУ -->
+<section class="step hidden" id="step7">
+  <h1>Өтінімді жіберу</h1>
+  <p class="subtitle">Барлық енгізілген мәлімет бір файлға жиналады. Өтінім сақталып, WhatsApp арқылы тек жеке сілтеме жіберіледі.</p>
+  <div class="panel">
+    <p><strong>Файлдың ішінде:</strong></p>
+    <p>Телефон моделі, жады көлемі, WhatsApp нөмірі, мекенжайы, болжамды бағасы және геолокациясы (бар болса).</p>
+    <p id="shareMessage" class="message">«WhatsApp-қа жіберу» батырмасын басыңыз.</p>
+  </div>
+  <button type="button" id="sendApplicationFile">Жеке сілтемені WhatsApp-қа жіберу</button>
+  <button type="button" class="secondary" id="skipToReceipt">Чекті көру</button>
+</section>
+
+<!-- СОҢҒЫ ЧЕК -->
+<section class="hidden" id="receiptSection">
+  <div class="receipt">
+    <div class="receipt-top">
+      <div class="logo">Phone<span>Check</span></div>
+    </div>
+
+    <div class="receipt-heading">
+      <h2>Сіздің ұсынысыңыз</h2>
+    </div>
+
+    <div class="receipt-line"><span>Телефон</span><span id="rModel"></span></div>
+    <div class="receipt-line"><span>Жады</span><span id="rStorage"></span></div>
+    <div class="receipt-line"><span>Мекенжай</span><span id="rAddress"></span></div>
+
+    <div class="total">
+      <small>БОЛЖАМДЫ БАҒА</small>
+      <h2 id="rPrice"></h2>
+    </div>
+  </div>
+
+  <button id="printReceipt">Чекті басып шығару</button>
+  <button class="secondary" id="restart">Жаңа өтінім</button>
+</section>
+
+
+<div id="saleConfirm" class="sale-confirm hidden" role="dialog" aria-modal="true" aria-labelledby="saleQuestion">
+  <div class="sale-card">
+    <h2 id="saleQuestion">Телефоныңызды сатасыз ба?</h2>
+    <div class="sale-price">
+      <small>СІЗГЕ ҰСЫНЫЛҒАН БОЛЖАМДЫ БАҒА</small>
+      <strong id="confirmPrice"></strong>
+    </div>
+    <p>«Иә» десеңіз, телефон мәліметтері мен алдыңғы/артқы фотосы жеке өтінім сілтемесіне сақталады. WhatsApp арқылы тек сол сілтеме жіберіледі. Хабарламаны жіберу үшін WhatsApp ішінде «Жіберу» батырмасын басыңыз.</p>
+    <div class="sale-actions">
+      <button type="button" class="yes" id="saleYes">ИӘ</button>
+      <button type="button" class="no" id="saleNo">ЖОҚ</button>
+    </div>
+  </div>
+</div>
+<div id="sessionEnded" class="session-ended hidden">
+  <h1>Сеанс аяқталды</h1>
+  <p>Өтінім жабылды. Енгізілген деректер осы бетте әрі қарай қолданылмайды.</p>
+</div>
+
+<div class="footer">PhoneCheck © 2026</div>
+
+</div>
+
+
+<section id="sharedOfferPage" class="hidden" style="width:min(100% - 30px,520px);margin:28px auto;padding:24px;background:#141414;border:1px solid #292929;border-radius:18px;color:#fff;">
+  <div style="font-size:12px;letter-spacing:1px;color:#999;font-weight:800;margin-bottom:12px;">PHONECHECK / ЖЕКЕ ӨТІНІМ</div>
+  <h1 style="font-size:26px;margin-bottom:8px;">Телефон туралы мәлімет</h1>
+  <p id="sharedOfferAddress" style="color:#aaa;margin-bottom:18px;"></p>
+  <div id="sharedOfferPhotos" style="display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:18px;"></div>
+  <div style="display:grid;gap:12px;padding:16px;background:#202020;border-radius:13px;">
+    <div><small style="display:block;color:#999;">Телефон моделі</small><strong id="sharedOfferModel"></strong></div>
+    <div><small style="display:block;color:#999;">Жады көлемі</small><strong id="sharedOfferMemory"></strong></div>
+    <div><small style="display:block;color:#999;">Болжамды баға</small><strong id="sharedOfferPrice" style="font-size:24px;"></strong></div>
+    <div id="sharedOfferNotesRow"><small style="display:block;color:#999;">Қосымша мәлімет</small><strong id="sharedOfferNotes" style="white-space:pre-line;"></strong></div>
+  </div>
+  <div id="sharedOfferQuestion" class="hidden" style="margin-top:20px;padding:18px;background:#202020;border-radius:13px;">
+    <h2 style="font-size:20px;margin-bottom:8px;">Сатасыз ба?</h2>
+    <p style="color:#aaa;font-size:14px;margin-bottom:12px;">Ұсынылған баға бойынша шешіміңізді таңдаңыз.</p>
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;">
+      <button type="button" id="sharedOfferYes">Иә, сатамын</button>
+      <button type="button" id="sharedOfferNo" class="secondary">Жоқ</button>
+    </div>
+    <p id="sharedOfferAnswer" class="message" aria-live="polite"></p>
+  </div>
+  <p id="sharedOfferError" class="message error"></p>
+</section>
+
+<script>
+
+const prices = {
+  32: 500,
+  64: 2000,
+  128: 3000,
+  256: 4000
+};
+
+const $ = id => document.getElementById(id);
+
+let selectedModel = "";
+let selectedGB = "";
+
+let latitude = null;
+let longitude = null;
+let addressAbsenceConfirmed = false;
+
+
+// ҚАДАМДАР
+
+function showStep(number) {
+
+  document.querySelectorAll(".step").forEach(section => {
+    section.classList.add("hidden");
+  });
+
+  $("receiptSection").classList.add("hidden");
+
+  $("step" + number).classList.remove("hidden");
+
+  $("stepLabel").textContent = number + " / 7";
+
+  $("progressBar").style.width =
+    (number / 7 * 100) + "%";
+
+  window.scrollTo({
+    top: 0,
+    behavior: "smooth"
+  });
+
+}
+
+
+// 1. МОДЕЛЬ
+
+$("modelInput").addEventListener("input", () => {
+
+  selectedModel = $("modelInput").value.trim();
+
+  const valid = selectedModel.length >= 2;
+
+  $("next1").disabled = !valid;
+
+  $("modelMessage").textContent = valid
+    ? "Модель таңдалды."
+    : "Телефон моделін енгізіңіз.";
+
+});
+
+$("next1").addEventListener("click", () => {
+
+  selectedModel = $("modelInput").value.trim();
+
+  if (selectedModel.length < 2) return;
+
+  showStep(2);
+
+});
+
+
+// 2. ЖАДЫ
+
+$("storageChoices").querySelectorAll("button").forEach(button => {
+
+  button.addEventListener("click", () => {
+
+    selectedGB = button.dataset.gb;
+
+    $("storageChoices")
+      .querySelectorAll("button")
+      .forEach(item => item.classList.remove("selected"));
+
+    button.classList.add("selected");
+
+    $("next2").disabled = false;
+
+  });
+
+});
+
+$("next2").addEventListener("click", () => {
+
+  if (!selectedGB) return;
+
+  showStep(3);
+
+});
+
+
+// ФОТО САПАСЫН БАСТАПҚЫ ТЕКСЕРУ
+
+async function inspectPhoto(file) {
+
+  if (!file || !file.type.startsWith("image/")) {
+    return {
+      ok: false,
+      message: "Сурет файлын таңдаңыз."
+    };
+  }
+
+  return new Promise(resolve => {
+
+    const image = new Image();
+    const url = URL.createObjectURL(file);
+
+    image.onload = () => {
+
+      const canvas = document.createElement("canvas");
+      const width = 160;
+
+      const height = Math.max(
+        1,
+        Math.round(image.height * width / image.width)
+      );
+
+      canvas.width = width;
+      canvas.height = height;
+
+      const context = canvas.getContext(
+        "2d",
+        { willReadFrequently: true }
+      );
+
+      context.drawImage(image, 0, 0, width, height);
+
+      const data = context.getImageData(
+        0, 0, width, height
+      ).data;
+
+      let brightness = 0;
+      let contrast = 0;
+      let count = 0;
+
+      for (let i = 0; i < data.length; i += 4) {
+
+        const gray =
+          (data[i] + data[i + 1] + data[i + 2]) / 3;
+
+        brightness += gray;
+        contrast += gray * gray;
+        count++;
+
+      }
+
+      brightness /= count;
+
+      const variance =
+        contrast / count - brightness * brightness;
+
+      URL.revokeObjectURL(url);
+
+      const problems = [];
+
+      if (image.width < 600 || image.height < 600) {
+        problems.push("Фото ажыратымдылығы төмен.");
+      }
+
+      if (brightness < 45) {
+        problems.push("Фото тым қараңғы.");
+      }
+
+      if (brightness > 240) {
+        problems.push("Фото тым жарық.");
+      }
+
+      if (variance < 100) {
+        problems.push("Фото анық болмауы мүмкін.");
+      }
+
+      if (problems.length > 0) {
