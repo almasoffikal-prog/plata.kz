@@ -859,7 +859,7 @@ document.addEventListener("keydown",event=>{if(event.key==="Escape")$("photoLigh
   $("sharedOfferAddress").textContent=offer.address||"Мекенжай көрсетілмеген";
   const hasCoords=Number.isFinite(Number(offer.latitude))&&Number.isFinite(Number(offer.longitude))&&offer.latitude!==null&&offer.longitude!==null;
   $("sharedOfferMaps").classList.toggle("hidden",!hasCoords);
-  if(hasCoords){const lat=Number(offer.latitude),lon=Number(offer.longitude);$("sharedGoogleMap").href="https://www.google.com/maps/search/?api=1&query="+lat+","+lon;$("shared2gisMap").href="https://2gis.kz/almaty/geo/"+lon+","+lat;$("sharedYandexMap").href="https://yandex.com/maps/?pt="+lon+","+lat+"&z=16&l=map";}
+  if(hasCoords){const lat=Number(offer.latitude),lon=Number(offer.longitude);$("sharedGoogleMap").href="https://www.google.com/maps/search/?api=1&query="+lat+","+lon;$("shared2gisMap").href="https://2gis.kz/?m="+lon+","+lat+"/16";$("sharedYandexMap").href="https://yandex.com/maps/?ll="+lon+","+lat+"&z=16&pt="+lon+","+lat+",pm2rdm";}
   $("sharedOfferNotes").textContent=offer.notes||"";
   $("sharedOfferNotesRow").classList.toggle("hidden",!offer.notes);
   const photos=$("sharedOfferPhotos");photos.replaceChildren();
