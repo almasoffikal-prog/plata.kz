@@ -25,7 +25,10 @@ async function createOffer(request, env) {
   const address = String(form.get("address") || "").trim().slice(0, 160);
   const notes = String(form.get("notes") || "").trim().slice(0, 500);
   const whatsapp = String(form.get("whatsapp") || "").replace(/\D/g, "");
-  const price = Number(form.get("price"));\n  const latitude = Number(form.get("latitude"));\n  const longitude = Number(form.get("longitude"));\n  const hasLocation = form.get("latitude") !== null && form.get("longitude") !== null && Number.isFinite(latitude) && Number.isFinite(longitude) && Math.abs(latitude) <= 90 && Math.abs(longitude) <= 180;
+  const price = Number(form.get("price"));
+  const latitude = Number(form.get("latitude"));
+  const longitude = Number(form.get("longitude"));
+  const hasLocation = form.get("latitude") !== null && form.get("longitude") !== null && Number.isFinite(latitude) && Number.isFinite(longitude) && Math.abs(latitude) <= 90 && Math.abs(longitude) <= 180;
   const photos = [form.get("photo1"), form.get("photo2")];
 
   if (!model || !memory || !Number.isSafeInteger(price) || price < 1)
