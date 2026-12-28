@@ -27,6 +27,7 @@ async function createFreshShortLink(id, env) {
     const random = crypto.getRandomValues(new Uint8Array(6));
     let code = "";
     for (const byte of random) code += alphabet[byte & 63];
+    code = code.slice(0, 6);
     const key = "short/" + code + ".json";
     if (await env.PHONECHECK_R2.get(key)) continue;
     await env.PHONECHECK_R2.put(key, JSON.stringify({ id }), {
@@ -47,7 +48,7 @@ async function resolveShortLink(code, env) {
       return validId(id) ? id : null;
     } catch { return null; }
   }
-  if (/^[A-Za-z0-9_-]{8}$/.test(code)) {
+  if (/^[A-Za-z0-9_-]{6,8}$/.test(code)) {
     const object = await env.PHONECHECK_R2.get("short/" + code + ".json");
     if (!object) return null;
     const value = await object.json();
