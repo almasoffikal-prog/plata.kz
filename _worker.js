@@ -72,7 +72,7 @@ async function offerPreview(request, code, id, env) {
 }
 
 async function servePreviewImage() {
-  const url = "https://raw.githubusercontent.com/almasoffikal-prog/plata.kz/main/new-client-preview.jpg.b64";
+  const url = "https://raw.githubusercontent.com/almasoffikal-prog/plata.kz/main/new-client-preview.png.b64";
   const response = await fetch(url);
   if (!response.ok) return new Response("Preview image unavailable", { status: 503 });
   const encoded = (await response.text()).trim();
@@ -80,7 +80,7 @@ async function servePreviewImage() {
   const bytes = new Uint8Array(binary.length);
   for (let i = 0; i < binary.length; i++) bytes[i] = binary.charCodeAt(i);
   return new Response(bytes, { headers: {
-    "Content-Type": "image/jpeg",
+    "Content-Type": "image/png",
     "Content-Length": String(bytes.length),
     "Cache-Control": "public, max-age=86400, immutable",
     "X-Content-Type-Options": "nosniff"
