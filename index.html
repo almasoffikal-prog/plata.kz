@@ -1321,43 +1321,48 @@ $("saleYes").addEventListener("click",async()=>{
  }
  offerSubmitting=true;
  b.disabled=true;const old=b.textContent;b.textContent="Дайындалуда…";
+ let uploadTimeout;
  try{
-  const form=new FormData();
-  form.append("model",selectedModel);
-  form.append("memory",selectedGB==="Білмим"?"Білмим":selectedGB+" ГБ");
-  form.append("price",String(price));form.append("address",address);form.append("notes","");
-  if(latitude!==null&&longitude!==null){form.append("latitude",String(latitude));form.append("longitude",String(longitude));}
-  const [smallFront,smallBack]=await Promise.all([
-   compressOfferPhoto(front),compressOfferPhoto(back)
-  ]);
-  form.append("photo1",smallFront,smallFront.name);
-  form.append("photo2",smallBack,smallBack.name);
   const controller=new AbortController();
-  const uploadTimeout=setTimeout(()=>controller.abort(),60000);
-  let response;
-  try{
-   response=await fetch("/api/offers",{method:"POST",body:form,signal:controller.signal});
-  }catch(error){
-   if(error.name==="AbortError")throw new Error("Сервер 60 секунд ішінде жауап бермеді. Интернетті тексеріп, қайта көріңіз.");
-   throw new Error("Серверге қосылу мүмкін болмады. Интернетті тексеріңіз.");
-  }finally{clearTimeout(uploadTimeout);}
-  let result;
-  try{result=await response.json();}
-  catch{throw new Error("Серверден дұрыс жауап келмеді. Кейінірек қайталап көріңіз.");}
-  if(!response.ok||!result.id)throw Error(result.error||"Өтінімді сақтау мүмкін болмады.");
-  if(!result.whatsappUrl)throw Error("WhatsApp сілтемесі серверден алынбады.");
+  const operation=(async()=>{
+   const form=new FormData();
+   form.append("model",selectedModel);
+   form.append("memory",selectedGB==="Білмим"?"Білмим":selectedGB+" ГБ");
+   form.append("price",String(price));form.append("address",address);form.append("notes","");
+   if(latitude!==null&&longitude!==null){form.append("latitude",String(latitude));form.append("longitude",String(longitude));}
+   const [smallFront,smallBack]=await Promise.all([
+    compressOfferPhoto(front),compressOfferPhoto(back)
+   ]);
+   form.append("photo1",smallFront,smallFront.name);
+   form.append("photo2",smallBack,smallBack.name);
+   const response=await fetch("/api/offers",{method:"POST",body:form,signal:controller.signal});
+   let result;
+   try{result=await response.json();}
+   catch{throw new Error("Серверден дұрыс жауап келмеді. Кейінірек қайталап көріңіз.");}
+   if(!response.ok||!result.id)throw Error(result.error||"Өтінімді сақтау мүмкін болмады.");
+   if(!result.whatsappUrl)throw Error("WhatsApp сілтемесі серверден алынбады.");
+   return result;
+  })();
+  const timeout=new Promise((_,reject)=>{
+   uploadTimeout=setTimeout(()=>{
+    controller.abort();
+    reject(new Error("Өтінім 60 секундта дайын болмады. Интернетті тексеріп, қайта көріңіз."));
+   },60000);
+  });
+  const result=await Promise.race([operation,timeout]);
+  clearTimeout(uploadTimeout);
   $("linkWait").classList.add("hidden");
   $("saleConfirm").classList.add("hidden");
   if(popup&&!popup.closed){popup.location.replace(result.whatsappUrl);}
   else{
-   // Popup бұғатталса, негізгі беттегі retry сілтемесін көрсетеміз.
    const retry=$("whatsappRetry");
    retry.href=result.whatsappUrl;retry.classList.remove("hidden");
    retry.textContent="WhatsApp-ты ашу";
   }
   // Өтінім серверге сәтті сақталды: негізгі терезе бірден таза басты бетке өтеді.
   resetFormToHome();
- }catch(e){
+ }catch(e){ }catch(e){
+  if(uploadTimeout)clearTimeout(uploadTimeout);
   $("linkWait").classList.add("hidden");
   if(popup&&!popup.closed)popup.close();
   offerSubmitting=false;
