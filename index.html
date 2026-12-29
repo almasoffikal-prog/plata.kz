@@ -752,10 +752,11 @@ button:disabled {
 
 <div id="linkWait" class="wait-overlay hidden" role="status" aria-live="polite" aria-modal="true">
  <div class="wait-card">
-  <div class="wait-spinner" aria-hidden="true"></div>
-  <h2>Сілтеме дайындалып жатыр…</h2>
-  <p>Фотолар оңтайландырылып, өтінім сақталуда.</p>
-  <p class="wait-note">Әдетте бірнеше секунд алады. Байланыс баяу болса, көбірек уақыт кетуі мүмкін.</p>
+  <div id="waitSpinner" class="wait-spinner" aria-hidden="true"></div>
+  <h2 id="waitTitle">Өтініміңіз қабылданып жатыр…</h2>
+  <p id="waitText">Телефон туралы мәліметтер мен фотолар сақталуда. Бұл бірнеше секунд алуы мүмкін.</p>
+  <p id="waitNote" class="wait-note">Бетті жаппаңыз. Дайын болғанда WhatsApp ашылады.</p>
+  <a id="waitWhatsapp" class="hidden" target="_blank" rel="noopener" style="display:block;margin-top:18px;padding:14px;border-radius:12px;background:#168b48;color:#fff;font-weight:700;text-decoration:none;">WhatsApp-та өтінімді жіберу</a>
  </div>
 </div>
 
@@ -766,7 +767,7 @@ button:disabled {
       <small>СІЗГЕ ҰСЫНЫЛҒАН БОЛЖАМДЫ БАҒА</small>
       <strong id="confirmPrice"></strong>
     </div>
-    <p>«Иә» десеңіз, телефон мәліметтері мен алдыңғы/артқы фотосы жеке өтінім сілтемесіне сақталады. WhatsApp арқылы тек сол сілтеме жіберіледі. Хабарламаны жіберу үшін WhatsApp ішінде «Жіберу» батырмасын басыңыз.</p>
+    <p>«Иә» батырмасын бассаңыз, телефон туралы мәліметтер мен екі фотосурет сақталып, WhatsApp-та дайын хабарлама ашылады. Хабарламаны маманға жіберу үшін WhatsApp ішіндегі «Жіберу» батырмасын басыңыз.</p>
     <div class="sale-actions">
       <button type="button" class="yes" id="saleYes">ИӘ</button>
       <button type="button" class="no" id="saleNo">ЖОҚ</button>
@@ -1310,11 +1311,11 @@ $("saleYes").addEventListener("click",async()=>{
  if(!front||!back){alert("Алдыңғы және артқы телефон фотоларын таңдаңыз.");return;}
  if(!selectedModel||!selectedGB){alert("Өтінім мәліметтерін тексеріп, қайта көріңіз.");return;}
 
- // ИӘ басылған сәтте бөлек күту беті ашылады; дайын болған соң сол бет WhatsApp-қа өтеді.
+ // WhatsApp ашуға арналған терезені батырма басылған сәтте дайындаймыз.
  const popup=window.open("about:blank","_blank");
  if(popup){
   popup.document.open();
-  popup.document.write(`<!doctype html><html lang="kk"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Сілтеме дайындалуда</title><style>*{box-sizing:border-box}body{margin:0;min-height:100vh;display:grid;place-items:center;background:#101010;color:#fff;font-family:Arial,sans-serif;padding:22px}.card{width:min(100%,380px);text-align:center;padding:32px 24px;background:#1b1b1b;border:1px solid #333;border-radius:22px}.spin{width:48px;height:48px;margin:0 auto 22px;border:4px solid #454545;border-top-color:#fff;border-radius:50%;animation:spin .8s linear infinite}@keyframes spin{to{transform:rotate(360deg)}}h2{font-size:21px;margin:0 0 12px}p{font-size:14px;line-height:1.6;color:#bbb;margin:0}.note{margin-top:10px;color:#eee}</style><div class="card"><div class="spin"></div><h2>Сілтеме дайындалып жатыр…</h2><p>Фотолар оңтайландырылып, өтінім сақталуда.</p><p class="note">Әдетте бірнеше секунд алады.</p></div></html>`);
+  popup.document.write(`<!doctype html><html lang="kk"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Өтінім дайындалып жатыр</title><style>*{box-sizing:border-box}body{margin:0;min-height:100vh;display:grid;place-items:center;background:#101010;color:#fff;font-family:Arial,sans-serif;padding:22px}.card{width:min(100%,380px);text-align:center;padding:32px 24px;background:#1b1b1b;border:1px solid #333;border-radius:22px}.spin{width:48px;height:48px;margin:0 auto 22px;border:4px solid #454545;border-top-color:#fff;border-radius:50%;animation:spin .8s linear infinite}@keyframes spin{to{transform:rotate(360deg)}}h2{font-size:21px;margin:0 0 12px}p{font-size:14px;line-height:1.6;color:#bbb;margin:0}</style><div class="card"><div class="spin"></div><h2>Өтініміңіз қабылданып жатыр…</h2><p>Телефон мәліметтері мен фотолар сақталуда. Дайын болғанда WhatsApp ашылады.</p></div></html>`);
   popup.document.close();
  }else{
   $("linkWait").classList.remove("hidden");
@@ -1351,16 +1352,22 @@ $("saleYes").addEventListener("click",async()=>{
   });
   const result=await Promise.race([operation,timeout]);
   clearTimeout(uploadTimeout);
-  $("linkWait").classList.add("hidden");
-  $("saleConfirm").classList.add("hidden");
-  if(popup&&!popup.closed){popup.location.replace(result.whatsappUrl);}
-  else{
-   const retry=$("whatsappRetry");
-   retry.href=result.whatsappUrl;retry.classList.remove("hidden");
-   retry.textContent="WhatsApp-ты ашу";
+  if(popup&&!popup.closed){
+   popup.location.replace(result.whatsappUrl);
+   $("linkWait").classList.add("hidden");
+   $("saleConfirm").classList.add("hidden");
+   resetFormToHome();
+  }else{
+   // Браузер жаңа терезені бұғаттаса, клиентке осы бетте жұмыс істейтін батырма көрсетіледі.
+   $("waitSpinner").classList.add("hidden");
+   $("waitTitle").textContent="Өтініміңіз дайын!";
+   $("waitText").textContent="Телефон мәліметтері мен фотолары сақталды. WhatsApp-қа өтіп, дайын хабарламаны жіберіңіз.";
+   $("waitNote").textContent="Төмендегі батырманы басыңыз. WhatsApp ашылмаса, браузердің қалқымалы терезелерге рұқсатын тексеріңіз.";
+   const openWhatsApp=$("waitWhatsapp");
+   openWhatsApp.href=result.whatsappUrl;
+   openWhatsApp.classList.remove("hidden");
+   $("saleConfirm").classList.add("hidden");
   }
-  // Өтінім серверге сәтті сақталды: негізгі терезе бірден таза басты бетке өтеді.
-  resetFormToHome();
  }catch(e){
   if(uploadTimeout)clearTimeout(uploadTimeout);
   $("linkWait").classList.add("hidden");
