@@ -1359,20 +1359,10 @@ async function handlePhoto(a,b,c,d){
    $(c).className="message error";
    return;
   }
-  const detection=await detectPhone(file);
-  if(!detection.found) {
-   // AI кейбір телефондардың артқы жағын немесе қаптамасын тани алмауы мүмкін.
-   // Сапа тексерісінен өткен фотоны AI қатесі үшін бұғаттамаймыз.
-   $(c).textContent="AI телефонды нақты тани алмады (" + detection.best + "), бірақ фото қабылданды. Телефон толық кадрда тұрғанын өзіңіз тексеріңіз.";
-   $(c).className="message";
-   $(b).src=URL.createObjectURL(file);
-   $(b).classList.remove("hidden");
-   $(d).disabled=false;
-   $(d).classList.remove("hidden");
-   return;
-  }
-  $(c).textContent="Телефон анықталды. Фото сапасы жарамды. " +
-    "Ескерту: алдыңғы/артқы жағын AI сенімді ажыратпайды, түсірілім бағытын өзіңіз тексеріңіз.";
+  // Ауыр AI моделін фото түсірудің негізгі ағынында іске қоспаймыз:
+  // бұл әлсіз телефондарда интерфейсті қатырып тастауы мүмкін.
+  // Фото сапасы тексерілді; AI жалған теріс нәтиже беріп, фотосуретті бұғаттамайды.
+  $(c).textContent="Фото сапасы жарамды. Телефон кадрда толық тұрғанын тексеріп, жалғастырыңыз.";
   $(c).className="message success";
   $(b).src=URL.createObjectURL(file);
   $(b).classList.remove("hidden");
