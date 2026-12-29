@@ -505,7 +505,7 @@ button:disabled {
 .browser-camera.hidden{display:none!important}
 .browser-camera video{width:100%;max-width:520px;max-height:68vh;object-fit:contain;background:#111;border-radius:18px}
 .browser-camera .camera-hint{max-width:520px;color:#bbb;text-align:center;font-size:13px;line-height:1.5}
-.browser-camera .camera-actions{width:100%;max-width:520px;display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.browser-camera .camera-actions{width:100%;max-width:520px;display:grid;grid-template-columns:1fr 1fr 1fr;gap:10px}
 .browser-camera .camera-actions button{margin:0}
 
 </style>
@@ -675,7 +675,6 @@ button:disabled {
       type="file"
       id="frontPhoto"
       accept="image/*"
-      capture="environment"
       class="camera-file-input"
       aria-label="Алдыңғы бетті камерамен түсіру"
     >
@@ -716,7 +715,6 @@ button:disabled {
       type="file"
       id="backPhoto"
       accept="image/*"
-      capture="environment"
       class="camera-file-input"
       aria-label="Артқы бетті камерамен түсіру"
     >
@@ -924,8 +922,9 @@ button:disabled {
   <video id="browserCameraVideo" autoplay playsinline muted></video>
   <p id="browserCameraHint" class="camera-hint">Телефонды кадрға толық сыйғызып, түсіру батырмасын басыңыз.</p>
   <div class="camera-actions">
-    <button type="button" id="browserCameraCancel" class="secondary">Бас тарту</button>
-    <button type="button" id="browserCameraCapture">Суретке түсіру</button>
+    <button type="button" id="browserCameraCancel" class="secondary">Жабу</button>
+    <button type="button" id="browserCameraTorch" class="secondary" disabled>Фонарик жоқ</button>
+    <button type="button" id="browserCameraCapture">Түсіру</button>
   </div>
 </div>
 
@@ -1477,10 +1476,39 @@ async function handlePhoto(a,b,c,d){
 // Браузердің тікелей камерасы: фото құрылғыда түсіріліп, бұрынғы AI тексерісіне беріледі.
 let browserCameraStream=null;
 let browserCameraTarget=null;
+let browserTorchOn=false;
+let browserCameraTrack=null;
+function updateTorchButton(){
+ const button=$("browserCameraTorch");
+ if(!browserCameraTrack){button.disabled=true;button.textContent="Фонарик жоқ";return;}
+ const capabilities=browserCameraTrack.getCapabilities?browserCameraTrack.getCapabilities():{};
+ const supported=!!capabilities.torch;
+ button.disabled=!supported;
+ button.textContent=supported?(browserTorchOn?"Фонарикті өшіру":"Фонарикті қосу"):"Фонарик жоқ";
+}
+async function setBrowserTorch(enabled){
+ if(!browserCameraTrack)return;
+ const capabilities=browserCameraTrack.getCapabilities?browserCameraTrack.getCapabilities():{};
+ if(!capabilities.torch){
+  $("browserCameraHint").textContent="Бұл телефонның камерасы фонарикті браузер арқылы басқаруды қолдамайды.";
+  return;
+ }
+ try{
+  await browserCameraTrack.applyConstraints({advanced:[{torch:!!enabled}]});
+  browserTorchOn=!!enabled;
+  updateTorchButton();
+  $("browserCameraHint").textContent=browserTorchOn?"Фонарик қосылды.":"Фонарик өшірілді.";
+ }catch(error){
+  $("browserCameraHint").textContent="Фонарикті басқару мүмкін болмады: "+(error.message||"");
+ }
+}
 function stopBrowserCamera(){
+ if(browserCameraTrack&&browserTorchOn){browserCameraTrack.applyConstraints({advanced:[{torch:false}]}).catch(()=>{});}
  if(browserCameraStream){browserCameraStream.getTracks().forEach(track=>track.stop());browserCameraStream=null;}
+ browserCameraTrack=null;browserTorchOn=false;
  $("browserCameraVideo").srcObject=null;
  $("browserCamera").classList.add("hidden");
+ updateTorchButton();
 }
 async function openBrowserCamera(inputId){
  browserCameraTarget=$(inputId);
@@ -1493,8 +1521,10 @@ async function openBrowserCamera(inputId){
   $("browserCameraHint").textContent="Камера қосылып жатыр…";
   $("browserCamera").classList.remove("hidden");
   browserCameraStream=await navigator.mediaDevices.getUserMedia({audio:false,video:{facingMode:{ideal:"environment"},width:{ideal:1920},height:{ideal:1080}}});
+  browserCameraTrack=browserCameraStream.getVideoTracks()[0]||null;
   $("browserCameraVideo").srcObject=browserCameraStream;
   await $("browserCameraVideo").play();
+  updateTorchButton();
   $("browserCameraHint").textContent="Телефонды кадрға толық сыйғызып, түсіру батырмасын басыңыз.";
  }catch(error){
   stopBrowserCamera();
@@ -1502,6 +1532,7 @@ async function openBrowserCamera(inputId){
   message.className="message error";
  }
 }
+$("browserCameraTorch").addEventListener("click",()=>setBrowserTorch(!browserTorchOn));
 $("browserCameraCancel").addEventListener("click",stopBrowserCamera);
 $("browserCameraCapture").addEventListener("click",async()=>{
  const video=$("browserCameraVideo");
