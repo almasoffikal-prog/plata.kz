@@ -760,7 +760,8 @@ button:disabled {
 </div>
 <div id="sessionEnded" class="session-ended hidden">
   <h1>Сеанс аяқталды</h1>
-  <p>Өтінім жабылды. Енгізілген деректер осы бетте әрі қарай қолданылмайды.</p>
+  <p>Бет бірнеше рет қайта жүктелді. Жаңа өтінім бастау үшін төмендегі батырманы басыңыз.</p>
+  <button type="button" id="endSessionRestart" style="max-width:320px;">Сеансты аяқтау және басты бетке өту</button>
 </div>
 
 <div class="footer">PhoneCheck © 2026</div>
@@ -957,8 +958,32 @@ async function restoreFormLocal(){
  if(d.receipt){showReceipt();return;}
  const step=Math.min(5,Math.max(1,Number(d.step)||1));showStep(step);
 }
-restoreFormLocal();
+// Бір сеанстағы қайта жүктеулерді санау. Төртінші қайта жүктеуде ағымдағы өтінім жабылады.
+const RELOAD_COUNT_KEY = "phonecheck_reload_count_v1";
+const navigationEntry = performance.getEntriesByType("navigation")[0];
+let reloadCount = Number(sessionStorage.getItem(RELOAD_COUNT_KEY) || "0");
+if (navigationEntry && navigationEntry.type === "reload") {
+ reloadCount += 1;
+ sessionStorage.setItem(RELOAD_COUNT_KEY, String(reloadCount));
+}
+const sessionLimitReached = reloadCount >= 4;
+if (sessionLimitReached) {
+ document.querySelector(".app").classList.add("hidden");
+ $("saleConfirm").classList.add("hidden");
+ $("linkWait").classList.add("hidden");
+ $("addressConfirmPage").classList.add("hidden");
+ $("receiptSection").classList.add("hidden");
+ $("sharedOfferPage").classList.add("hidden");
+ $("sessionEnded").classList.remove("hidden");
+} else {
+ restoreFormLocal();
+}
 window.addEventListener("beforeunload",saveFormLocal);
+
+$("endSessionRestart").addEventListener("click",()=>{
+ sessionStorage.removeItem(RELOAD_COUNT_KEY);
+ resetFormToHome();
+});
 
 
 // ҚАДАМДАР
