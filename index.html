@@ -1434,8 +1434,8 @@ window.addEventListener("popstate",()=>{
  window.scrollTo({top:0,behavior:"smooth"});
 });
 
-window.addEventListener("pageshow",()=>{
- if(!exitPromptOpen)armBackGuard();
+window.addEventListener("pageshow",(event)=>{
+ if(event.persisted && !exitPromptOpen)armBackGuard();
 });
 
 // Браузердің жаңарту/жабу әрекетінде стандартты растау терезесін шығару.
