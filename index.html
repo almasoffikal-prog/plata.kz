@@ -1268,8 +1268,11 @@ document.addEventListener("change",async e=>{
 async function restoreFormLocal(){
  let d=null;
  try{d=JSON.parse(localStorage.getItem(FORM_SAVE_KEY)||"null");}catch(e){}
- // Алдымен сақталған қадамды бірден ашамыз: жаңартқанда 1-бетке секірмейді.
+ // Сақталған өтінім болса, басты мәзірді көрсетпей, сол қадамды бірден ашамыз.
  if(d){
+  $("mainMenu").classList.add("hidden");
+  $("mainProgress").classList.remove("hidden");
+  $("stepLabel").hidden=false;
   ["model","city","street","house"].forEach(k=>{const el=$(k==="model"?"modelInput":k);if(el&&typeof d[k]==="string")el.value=d[k];});
   selectedModel=d.selectedModel||d.model||"";selectedGB=d.selectedGB||"";
   latitude=Number.isFinite(d.latitude)?d.latitude:null;longitude=Number.isFinite(d.longitude)?d.longitude:null;
