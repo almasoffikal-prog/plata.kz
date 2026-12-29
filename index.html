@@ -584,6 +584,48 @@ button:disabled {
  #step3.photo-step .step-hero-image,#step4.photo-step .step-hero-image{height:145px}
 }
 
+
+/* iOS minimal home screen — only affects the main menu */
+.home-menu{
+ position:relative;isolation:isolate;overflow:hidden;
+ width:100%;min-height:calc(100vh - 50px);margin:0 auto;
+ padding:clamp(38px,10vh,88px) 0 12px;
+ display:flex;flex-direction:column;align-items:center;justify-content:space-between;
+ color:#000;background:#f2f2f7;border-radius:24px;
+ font-family:-apple-system,BlinkMacSystemFont,"SF Pro Display","SF Pro Text","Segoe UI",sans-serif;
+ -webkit-font-smoothing:antialiased
+}
+.home-ambient{position:absolute;z-index:-1;pointer-events:none;top:-18%;left:50%;transform:translateX(-50%);width:130%;height:65vh;background:radial-gradient(circle,rgba(0,122,255,.08),rgba(175,82,222,.045) 45%,transparent 70%)}
+.home-header{display:block;text-align:center;margin:0 auto 24px;width:100%;padding:0 14px}
+.home-header h1{font-size:clamp(28px,7vw,34px);font-weight:650;letter-spacing:-1.1px;line-height:1.14;margin:0}
+.home-actions{width:100%;max-width:430px;margin:auto;padding:28px 0}
+.home-group{overflow:hidden;border:1px solid rgba(255,255,255,.72);border-radius:25px;background:rgba(255,255,255,.82);backdrop-filter:blur(28px) saturate(180%);-webkit-backdrop-filter:blur(28px) saturate(180%);box-shadow:0 8px 30px -10px rgba(0,0,0,.08),0 1px 3px rgba(0,0,0,.025)}
+#mainMenu .ios-row{width:100%;min-height:78px;margin:0;padding:15px 17px;display:flex;align-items:center;gap:14px;text-align:left;border:0;border-radius:0;background:transparent;color:#000;box-shadow:none;cursor:pointer;-webkit-tap-highlight-color:transparent;transition:background-color .18s ease,transform .2s ease}
+#mainMenu .ios-row:active{background:rgba(0,0,0,.045);transform:scale(.992)}
+.ios-icon{width:44px;height:44px;flex:0 0 44px;border-radius:13px;display:grid;place-items:center;color:#fff;box-shadow:0 2px 5px rgba(0,0,0,.12)}
+.ios-icon svg{width:21px;height:21px}
+.ios-icon-gray{background:linear-gradient(145deg,#64748b,#1e293b)}
+.ios-icon-blue{background:linear-gradient(145deg,#0a84ff,#007aff)}
+.ios-copy{min-width:0;display:flex;flex:1;flex-direction:column;gap:3px}
+.ios-copy strong{font-size:17px;font-weight:600;line-height:1.25;letter-spacing:-.2px}
+.ios-copy small{font-size:13px;color:#8e8e93;line-height:1.3}
+.ios-chevron{width:16px;height:16px;flex:0 0 16px;color:#c7c7cc;transition:transform .2s ease,color .2s ease}
+.ios-divider{height:1px;margin-left:75px;background:rgba(60,60,67,.15)}
+.home-status{padding:14px 16px;text-align:center;color:#707078;font-size:13px}
+.home-footer{padding:12px 0 4px;color:#aeaeb2;font-size:12px;font-weight:600;letter-spacing:.5px;text-align:center}
+@media(hover:hover){#mainMenu .ios-row:hover{background:rgba(0,0,0,.025)}#mainMenu .ios-row:hover .ios-chevron{transform:translateX(3px);color:#007aff}}
+@media(prefers-color-scheme:dark){
+ .home-menu{background:#000;color:#fff}
+ .home-group{background:rgba(28,28,30,.86);border-color:rgba(255,255,255,.1)}
+ #mainMenu .ios-row{color:#fff}
+ #mainMenu .ios-row:active{background:rgba(58,58,60,.65)}
+ .ios-divider{background:rgba(255,255,255,.12)}
+ .ios-copy small,.home-status{color:#8e8e93}
+ .ios-chevron{color:#636366}
+ .home-footer{color:#636366}
+ .ios-icon-gray{background:linear-gradient(145deg,#3a3a3c,#2c2c2e)}
+}
+
 </style>
 </head>
 
@@ -600,17 +642,49 @@ button:disabled {
   <div class="progress-bar" id="progressBar"></div>
 </div>
 
-<!-- БАСТЫ МӘЗІР -->
-<section id="mainMenu" style="padding:28px 4px 20px;text-align:center;">
-  <h1 style="font-size:27px;margin:12px 0 8px;">Қажетті бөлімді таңдаңыз</h1>
-  <p style="color:#aaa;margin:0 0 24px;">PhoneCheck</p>
-  <button type="button" id="openBoardSection" style="width:100%;max-width:420px;padding:20px;margin:0 auto 14px;display:flex;align-items:center;justify-content:center;gap:12px;font-size:18px;">
-    <span style="font-size:25px;">⚙️</span> Плата бағасы
-  </button>
-  <button type="button" id="openPhoneSaleSection" class="secondary" style="width:100%;max-width:420px;padding:20px;margin:0 auto;display:flex;align-items:center;justify-content:center;gap:12px;font-size:18px;">
-    <span style="font-size:25px;">📱</span> Телефон сату
-  </button>
-  <p id="phoneSaleStatus" class="hidden" role="status" style="margin:18px auto 0;color:#aaa;">Телефон сату бөлімі ашылды.</p>
+<!-- БАСТЫ МӘЗІР: iOS MINIMALIST UI -->
+<section id="mainMenu" class="home-menu">
+  <div class="home-ambient"></div>
+  <header class="home-header">
+    <h1>Қажетті бөлімді<br>таңдаңыз</h1>
+  </header>
+
+  <main class="home-actions">
+    <div class="home-group">
+      <button type="button" id="openBoardSection" class="ios-row">
+        <span class="ios-icon ios-icon-gray" aria-hidden="true">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+            <circle cx="12" cy="12" r="3"></circle>
+            <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09a1.65 1.65 0 0 0-1-1.51 1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06A1.65 1.65 0 0 0 4.6 15a1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09a1.65 1.65 0 0 0 1.51-1 1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06A1.65 1.65 0 0 0 9 4.6a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06A1.65 1.65 0 0 0 19.4 9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"></path>
+          </svg>
+        </span>
+        <span class="ios-copy">
+          <strong>Плата бағасы</strong>
+          <small>Құрылғы бөлшектерін есептеу</small>
+        </span>
+        <svg class="ios-chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="9 18 15 12 9 6"></polyline></svg>
+      </button>
+
+      <div class="ios-divider"></div>
+
+      <button type="button" id="openPhoneSaleSection" class="ios-row">
+        <span class="ios-icon ios-icon-blue" aria-hidden="true">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+            <rect x="5" y="2" width="14" height="20" rx="3"></rect>
+            <line x1="12" y1="18" x2="12.01" y2="18"></line>
+          </svg>
+        </span>
+        <span class="ios-copy">
+          <strong>Телефон сату</strong>
+          <small>Смартфонды жылдам бағалау</small>
+        </span>
+        <svg class="ios-chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="9 18 15 12 9 6"></polyline></svg>
+      </button>
+    </div>
+    <p id="phoneSaleStatus" class="hidden home-status" role="status">Телефон сату бөлімі ашылды.</p>
+  </main>
+
+  <footer class="home-footer">PhoneCheck © 2026</footer>
 </section>
 
 <!-- 1-БЕТ: МОДЕЛЬ -->
