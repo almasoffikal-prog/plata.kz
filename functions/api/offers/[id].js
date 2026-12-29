@@ -12,13 +12,20 @@ export async function onRequestGet({ params, env }) {
   const object = await env.PHONECHECK_R2.get("offers/" + id + "/offer.json");
   if (!object) return json({ error: "Смета табылмады немесе сілтеме жарамсыз." }, 404);
   let offer;
-  try { offer = await object.json(); } catch { return json({ error: "Смета дерегі оқылмады." }, 500); }
+  try {
+    offer = await object.json();
+  } catch {
+    return json({ error: "Смета дерегі оқылмады." }, 500);
+  }
   return json({
     id: offer.id,
     model: offer.model,
     memory: offer.memory,
     price: offer.price,
-    address: offer.address,\n    locationUrl: Number.isFinite(offer.latitude) && Number.isFinite(offer.longitude)\n      ? "https://www.google.com/maps?q=" + offer.latitude + "," + offer.longitude\n      : null,
+    address: offer.address,
+    locationUrl: Number.isFinite(offer.latitude) && Number.isFinite(offer.longitude)
+      ? "https://www.google.com/maps?q=" + offer.latitude + "," + offer.longitude
+      : null,
     notes: offer.notes,
     createdAt: offer.createdAt,
     answer: offer.answer
