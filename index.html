@@ -885,12 +885,17 @@ async function restorePhotoLocal(key,input){
  if(file){const dt=new DataTransfer();dt.items.add(new File([file],file.name||key,{type:file.type||"image/jpeg"}));input.files=dt.files;}
 }
 let formSaveTimer;
+let formWasReset=false;
 function saveFormLocal(){
+ if(formWasReset){localStorage.removeItem(FORM_SAVE_KEY);return;}
  const data={model:$("modelInput").value,city:$("city").value,street:$("street").value,house:$("house").value,selectedModel,selectedGB,latitude,longitude,addressAbsenceConfirmed,step:[...document.querySelectorAll(".step")].findIndex(x=>!x.classList.contains("hidden"))+1,receipt:!$("receiptSection").classList.contains("hidden")};
  try{localStorage.setItem(FORM_SAVE_KEY,JSON.stringify(data));}catch(e){}
 }
 function resetFormToHome(){
  if(salePromptTimer)clearTimeout(salePromptTimer);
+ if(formSaveTimer)clearTimeout(formSaveTimer);
+ formSaveTimer=null;
+ formWasReset=true;
  offerSubmitting=false;
  $("saleConfirm").classList.add("hidden");
  $("linkWait").classList.add("hidden");
@@ -923,15 +928,21 @@ function resetFormToHome(){
  $("confirmPrice").textContent="";
  $("rModel").textContent="";$("rStorage").textContent="";$("rAddress").textContent="";$("rPrice").textContent="";
  localStorage.removeItem(FORM_SAVE_KEY);
- try{const req=indexedDB.open(PHOTO_DB_NAME,1);req.onsuccess=()=>{const db=req.result;if(db.objectStoreNames.contains("photos")){const tx=db.transaction("photos","readwrite");tx.objectStore("photos").clear();tx.oncomplete=()=>db.close();tx.onerror=()=>db.close();}else db.close();};}catch(e){}
+ openPhotoDB().then(db=>new Promise(resolve=>{
+  if(!db.objectStoreNames.contains("photos")){db.close();resolve();return;}
+  const tx=db.transaction("photos","readwrite");
+  tx.objectStore("photos").clear();
+  tx.oncomplete=()=>{db.close();resolve();};
+  tx.onerror=()=>{db.close();resolve();};
+ })).catch(()=>{});
  window.history.replaceState({},document.title,location.pathname);
  window.scrollTo({top:0,behavior:"instant"});
 }
-document.addEventListener("input",e=>{if(e.target.matches("input,textarea,select")){clearTimeout(formSaveTimer);formSaveTimer=setTimeout(saveFormLocal,120);}});
+document.addEventListener("input",e=>{if(e.target.matches("input,textarea,select")){formWasReset=false;clearTimeout(formSaveTimer);formSaveTimer=setTimeout(saveFormLocal,120);}});
 document.addEventListener("change",e=>{
  if(e.target.id==="frontPhoto"&&e.target.files[0])savePhotoLocal("frontPhoto",e.target.files[0]).catch(()=>{});
  if(e.target.id==="backPhoto"&&e.target.files[0])savePhotoLocal("backPhoto",e.target.files[0]).catch(()=>{});
- if(e.target.matches("input,textarea,select"))saveFormLocal();
+ if(e.target.matches("input,textarea,select")){formWasReset=false;saveFormLocal();}
 });
 async function restoreFormLocal(){
  let d;try{d=JSON.parse(localStorage.getItem(FORM_SAVE_KEY)||"null");}catch(e){return;}
