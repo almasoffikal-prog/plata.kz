@@ -1387,89 +1387,167 @@ sessionStorage.removeItem("phonecheck_reload_count_v1");
 sessionStorage.removeItem("phonecheck_reload_time_v1");
 restoreFormLocal();
 
-// «Артқа» батырмасын басқару.
+// «Артқа» батырмасының нақты логикасы.
 const BACK_GUARD_STATE = { phonecheckBackGuard: true };
 let exitPromptOpen = false;
 let allowExitNavigation = false;
+let pendingBackAction = null;
 
 function armBackGuard(){
- try{ history.pushState(BACK_GUARD_STATE,"",location.href); }catch(e){}
+  if (allowExitNavigation) return;
+  // Қорғаныс жазбасын қайталап қоспаймыз.
+  if (history.state && history.state.phonecheckBackGuard) return;
+  try {
+    history.pushState(
+      Object.assign({}, history.state || {}, BACK_GUARD_STATE),
+      "",
+      location.href
+    );
+  } catch (error) {
+    console.warn("Артқа қайту қорғанысын қосу мүмкін болмады:", error);
+  }
 }
 
 function hasFormProgress(){
- return Boolean(
-  $("modelInput").value.trim() ||
-  selectedModel ||
-  selectedGB ||
-  $("frontPhoto").files.length ||
-  $("backPhoto").files.length ||
-  $("city").value.trim() ||
-  $("street").value.trim() ||
-  $("house").value.trim() ||
-  locationResolved ||
-  !$("receiptSection").classList.contains("hidden")
- );
+  return Boolean(
+    $("modelInput").value.trim() ||
+    selectedModel ||
+    selectedGB ||
+    $("frontPhoto").files.length ||
+    $("backPhoto").files.length ||
+    $("city").value.trim() ||
+    $("street").value.trim() ||
+    $("house").value.trim() ||
+    locationResolved ||
+    !$("receiptSection").classList.contains("hidden")
+  );
 }
 
-// Бір ғана қорғаныс жазбасы: растағаннан кейін history.back() алдыңғы бетке өтеді.
+function isHomeScreen(){
+  return !document.querySelector(".app").classList.contains("hidden") &&
+    !$("mainMenu").classList.contains("hidden") &&
+    $("sharedOfferPage").classList.contains("hidden");
+}
+
+// Бастапқыда тек бір қорғаныс жазбасы қосылады.
 armBackGuard();
 
 window.addEventListener("popstate",()=>{
- armBackGuard();
- if(exitPromptOpen)return;
+  if (allowExitNavigation) return;
 
- exitPromptOpen = true;
- $("saleConfirm").classList.add("hidden");
- $("linkWait").classList.add("hidden");
+  // Растау терезесі ашық кезде қайта-қайта «Артқа» басылса да,
+  // қолданушы растаусыз сайттан шығып кетпесін.
+  if (exitPromptOpen) {
+    armBackGuard();
+    return;
+  }
 
- if(hasFormProgress()){
-  $("sessionPromptTitle").textContent="Сеансты аяқтайсыз ба?";
-  $("sessionPromptText").textContent="Ағымдағы өтінімді аяқтап, басты бетке қайтқыңыз келе ме?";
- }else{
-  $("sessionPromptTitle").textContent="Сайттан шығасыз ба?";
-  $("sessionPromptText").textContent="Сайттан шыққыңыз келе ме?";
- }
+  // Жеке өтінім сілтемесінде артқа басылса, браузердің қалыпты тарихына қайтамыз.
+  if (!$("sharedOfferPage").classList.contains("hidden")) {
+    allowExitNavigation = true;
+    history.back();
+    return;
+  }
 
- $("sessionEnded").classList.remove("hidden");
- window.scrollTo({top:0,behavior:"smooth"});
+  const onHome = isHomeScreen();
+  const hasProgress = hasFormProgress();
+
+  // Формаға ештеңе енгізілмеген болса, растау сұрамай басты бетке қайту.
+  if (!onHome && !hasProgress) {
+    resetFormToHome();
+    armBackGuard();
+    return;
+  }
+
+  // Растау ашық тұрған кезде тағы бір «Артқа» басу арқылы өтіп кетпеу үшін
+  // бір қорғаныс жазбасын қалдырамыз.
+  armBackGuard();
+
+  pendingBackAction = hasProgress ? "finish-session" : "exit-site";
+  exitPromptOpen = true;
+
+  $("saleConfirm").classList.add("hidden");
+  $("linkWait").classList.add("hidden");
+
+  if (pendingBackAction === "finish-session") {
+    $("sessionPromptTitle").textContent = "Сеансты аяқтайсыз ба?";
+    $("sessionPromptText").textContent = "Ағымдағы өтінімді аяқтап, басты бетке қайтқыңыз келе ме?";
+  } else {
+    $("sessionPromptTitle").textContent = "Сайттан шығасыз ба?";
+    $("sessionPromptText").textContent = "Сайттан шыққыңыз келе ме?";
+  }
+
+  $("sessionEnded").classList.remove("hidden");
+  window.scrollTo({top:0,behavior:"smooth"});
 });
 
 window.addEventListener("pageshow",(event)=>{
- if(event.persisted && !exitPromptOpen)armBackGuard();
+  if (event.persisted && !exitPromptOpen && !allowExitNavigation) armBackGuard();
 });
 
-// Браузердің жаңарту/жабу әрекетінде стандартты растау терезесін шығару.
-// Оның мәтінін браузер өзі көрсетеді; сайт оған еркін мәтін бере алмайды.
+// Жаңарту/қойындыны жабу кезінде браузер өзінің стандартты растауын көрсетеді.
+// Мәтінді сайт өзгерте алмайды.
 window.addEventListener("beforeunload",(event)=>{
- saveFormLocal();
- if(!allowExitNavigation && hasFormProgress()){
-  event.preventDefault();
-  event.returnValue="";
- }
+  if (!allowExitNavigation && hasFormProgress()) {
+    saveFormLocal();
+    event.preventDefault();
+    event.returnValue = "";
+  }
 });
 
-// «Жоқ»: сұрақты жауып, осы бетте қалу.
+// «Жоқ»: ағымдағы қадамда немесе басты бетте қалу.
 $("keepSession").addEventListener("click",()=>{
- exitPromptOpen = false;
- $("sessionEnded").classList.add("hidden");
- document.querySelector(".app").classList.remove("hidden");
- restoreFormLocal();
- armBackGuard();
+  if (pendingBackAction === "finish-session") saveFormLocal();
+  exitPromptOpen = false;
+  pendingBackAction = null;
+  $("sessionEnded").classList.add("hidden");
+  armBackGuard();
 });
 
-// «Иә»: арнайы сілтеме ашпай, браузер тарихындағы алдыңғы бетке қайту.
+// «Иә»: белсенді өтінімді аяқтап басты бетке қайту,
+// ал басты бетте сайттан шығуға әрекет жасау.
 $("confirmEndSession").addEventListener("click",()=>{
- sessionStorage.removeItem("phonecheck_reload_count_v1");
- sessionStorage.removeItem("phonecheck_reload_time_v1");
- exitPromptOpen = false;
- allowExitNavigation = true;
- $("sessionEnded").classList.add("hidden");
- history.back();
+  const action = pendingBackAction;
+  exitPromptOpen = false;
+  pendingBackAction = null;
+  $("sessionEnded").classList.add("hidden");
+
+  if (action === "finish-session") {
+    allowExitNavigation = false;
+    resetFormToHome();
+    armBackGuard();
+    return;
+  }
+
+  if (action === "exit-site") {
+    allowExitNavigation = true;
+
+    // Егер браузер рұқсат берсе, қойынды/терезе жабылады.
+    // Қойынды жабуға тыйым салынса, тарихтағы алдыңғы бетке қайтамыз.
+    const canReturnToPreviousPage = history.length > 2;
+    window.close();
+
+    setTimeout(()=>{
+      // Терезе жабылмаса, арнайы URL немесе about:blank ашпаймыз.
+      if (document.visibilityState === "hidden") return;
+
+      if (canReturnToPreviousPage) {
+        history.go(-2); // қорғаныс жазбасын және осы сайт бетін өткізіп, алдыңғы бетке қайту
+        return;
+      }
+
+      // Браузер қойындыны жаппаса және алдыңғы бет болмаса,
+      // қолданушыға шектеуді түсіндіреміз.
+      allowExitNavigation = false;
+      armBackGuard();
+      alert("Браузер бұл қойындыны автоматты жабуға рұқсат бермейді. Сайттан шығу үшін қойындыны қолмен жабыңыз.");
+    },450);
+  }
 });
 
 $("endSessionRestart").addEventListener("click",()=>{
- sessionStorage.removeItem(RELOAD_COUNT_KEY);
- resetFormToHome();
+  resetFormToHome();
+  armBackGuard();
 });
 
 // ҚАДАМДАР
