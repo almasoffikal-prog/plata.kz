@@ -1003,13 +1003,23 @@ async function restoreFormLocal(){
  if(d.receipt){showReceipt();return;}
  const step=Math.min(5,Math.max(1,Number(d.step)||1));showStep(step);
 }
-// Екі рет қайта жүктелгеннен кейін сеансты аяқтау туралы сұрау.
+// Хабарлама тек 10 секунд ішінде қатарынан екі рет қайта жүктегенде шығады.
 const RELOAD_COUNT_KEY = "phonecheck_reload_count_v1";
+const RELOAD_TIME_KEY = "phonecheck_reload_time_v1";
+const RELOAD_WINDOW_MS = 10000;
 const navigationEntry = performance.getEntriesByType("navigation")[0];
-let reloadCount = Number(sessionStorage.getItem(RELOAD_COUNT_KEY) || "0");
+let reloadCount = 0;
 if (navigationEntry && navigationEntry.type === "reload") {
- reloadCount += 1;
+ const now = Date.now();
+ const previousReload = Number(sessionStorage.getItem(RELOAD_TIME_KEY) || "0");
+ reloadCount = previousReload && now - previousReload <= RELOAD_WINDOW_MS
+  ? Number(sessionStorage.getItem(RELOAD_COUNT_KEY) || "0") + 1
+  : 1;
  sessionStorage.setItem(RELOAD_COUNT_KEY, String(reloadCount));
+ sessionStorage.setItem(RELOAD_TIME_KEY, String(now));
+} else {
+ sessionStorage.removeItem(RELOAD_COUNT_KEY);
+ sessionStorage.removeItem(RELOAD_TIME_KEY);
 }
 // Негізгі бетті ешқашан жасырмаймыз: растау терезесі оның үстінен шығады.
 restoreFormLocal();
@@ -1023,6 +1033,7 @@ window.addEventListener("beforeunload",saveFormLocal);
 // «Жоқ»: сұрақты жабу және ағымдағы бетті/өтінімді сол күйі қалдыру.
 $("keepSession").addEventListener("click",()=>{
  sessionStorage.removeItem(RELOAD_COUNT_KEY);
+ sessionStorage.removeItem(RELOAD_TIME_KEY);
  $("sessionEnded").classList.add("hidden");
  document.querySelector(".app").classList.remove("hidden");
  restoreFormLocal();
@@ -1031,6 +1042,7 @@ $("keepSession").addEventListener("click",()=>{
 // «Иә»: сеансты аяқтап, сайттың бастапқы бетіне қайту.
 $("confirmEndSession").addEventListener("click",()=>{
  sessionStorage.removeItem(RELOAD_COUNT_KEY);
+ sessionStorage.removeItem(RELOAD_TIME_KEY);
  resetFormToHome();
 });
 
