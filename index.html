@@ -896,8 +896,15 @@ function openPhotoDB(){
 async function savePhotoLocal(key,file){
  if(!file)return;
  const db=await openPhotoDB();
- await new Promise((resolve,reject)=>{const tx=db.transaction("photos","readwrite");tx.objectStore("photos").put(file,key);tx.oncomplete=resolve;tx.onerror=()=>reject(tx.error);});
- db.close();
+ try{
+  await new Promise((resolve,reject)=>{
+   const tx=db.transaction("photos","readwrite");
+   tx.objectStore("photos").put(file,key);
+   tx.oncomplete=resolve;
+   tx.onerror=()=>reject(tx.error||new Error("Фотоны сақтау мүмкін болмады"));
+   tx.onabort=()=>reject(tx.error||new Error("Фото сақтау тоқтатылды"));
+  });
+ }finally{db.close();}
 }
 async function restorePhotoLocal(key,input){
  const db=await openPhotoDB();
@@ -960,19 +967,36 @@ function resetFormToHome(){
  window.scrollTo({top:0,behavior:"instant"});
 }
 document.addEventListener("input",e=>{if(e.target.matches("input,textarea,select")){formWasReset=false;clearTimeout(formSaveTimer);formSaveTimer=setTimeout(saveFormLocal,120);}});
-document.addEventListener("change",e=>{
- if(e.target.id==="frontPhoto"&&e.target.files[0])savePhotoLocal("frontPhoto",e.target.files[0]).catch(()=>{});
- if(e.target.id==="backPhoto"&&e.target.files[0])savePhotoLocal("backPhoto",e.target.files[0]).catch(()=>{});
+document.addEventListener("change",async e=>{
+ if(e.target.id==="frontPhoto"&&e.target.files[0]){
+  formWasReset=false;
+  try{await savePhotoLocal("frontPhoto",e.target.files[0]);}
+  catch(err){console.error("Алдыңғы фото сақталмады:",err);}
+ }
+ if(e.target.id==="backPhoto"&&e.target.files[0]){
+  formWasReset=false;
+  try{await savePhotoLocal("backPhoto",e.target.files[0]);}
+  catch(err){console.error("Артқы фото сақталмады:",err);}
+ }
  if(e.target.matches("input,textarea,select")){formWasReset=false;saveFormLocal();}
 });
 async function restoreFormLocal(){
- let d;try{d=JSON.parse(localStorage.getItem(FORM_SAVE_KEY)||"null");}catch(e){return;}
+ let d=null;
+ try{d=JSON.parse(localStorage.getItem(FORM_SAVE_KEY)||"null");}catch(e){}
+ // Фотоны форма деректері болмаған жағдайда да IndexedDB-ден қалпына келтіреміз.
+ try{
+  await Promise.all([
+   restorePhotoLocal("frontPhoto",$("frontPhoto")),
+   restorePhotoLocal("backPhoto",$("backPhoto"))
+  ]);
+  if($("frontPhoto").files[0])await handlePhoto("frontPhoto","frontPreview","frontMessage","next3");
+  if($("backPhoto").files[0])await handlePhoto("backPhoto","backPreview","backMessage","next4");
+ }catch(e){console.error("Фотоны қалпына келтіру қатесі:",e);}
  if(!d)return;
  ["model","city","street","house"].forEach(k=>{const el=$(k==="model"?"modelInput":k);if(el&&typeof d[k]==="string")el.value=d[k];});
  selectedModel=d.selectedModel||d.model||"";selectedGB=d.selectedGB||"";
  latitude=Number.isFinite(d.latitude)?d.latitude:null;longitude=Number.isFinite(d.longitude)?d.longitude:null;
  addressAbsenceConfirmed=!!d.addressAbsenceConfirmed;
- try{await Promise.all([restorePhotoLocal("frontPhoto",$("frontPhoto")),restorePhotoLocal("backPhoto",$("backPhoto"))]);}catch(e){}
  if(selectedModel){$("modelInput").value=selectedModel;validateModel();}
  if(selectedGB){const choice=document.querySelector('[data-gb="'+CSS.escape(selectedGB)+'"]');if(choice)choice.click();}
  if(d.receipt){showReceipt();return;}
