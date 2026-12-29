@@ -1006,7 +1006,7 @@ async function restoreFormLocal(){
 // Хабарлама тек 10 секунд ішінде қатарынан екі рет қайта жүктегенде шығады.
 const RELOAD_COUNT_KEY = "phonecheck_reload_count_v1";
 const RELOAD_TIME_KEY = "phonecheck_reload_time_v1";
-const RELOAD_WINDOW_MS = 10000;
+const RELOAD_WINDOW_MS = 2000;
 const navigationEntry = performance.getEntriesByType("navigation")[0];
 let reloadCount = 0;
 if (navigationEntry && navigationEntry.type === "reload") {
