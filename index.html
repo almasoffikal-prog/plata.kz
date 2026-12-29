@@ -1402,6 +1402,24 @@ if (navigationEntry && navigationEntry.type === "reload") {
 }
 // Негізгі бетті ешқашан жасырмаймыз: растау терезесі оның үстінен шығады.
 restoreFormLocal();
+
+// Телефондағы/браузердегі «Артқа» батырмасын басқанда сеансты аяқтау сұрағын көрсету.
+const BACK_GUARD_STATE = { phonecheckBackGuard: true };
+function armBackGuard(){
+ try{history.pushState(BACK_GUARD_STATE,"",location.href);}catch(e){}
+}
+armBackGuard();
+window.addEventListener("popstate",()=>{
+ // Артқа өту тарихын қайта ұстап, сайттан бірден шығып кетпеуін қамтамасыз етеміз.
+ armBackGuard();
+ if(!$("sessionEnded").classList.contains("hidden"))return;
+ $("saleConfirm").classList.add("hidden");
+ $("linkWait").classList.add("hidden");
+ $("sessionPromptText").textContent="Сайттан артқа қайтқыңыз келе ме? Сеансты аяқтайсыз ба?";
+ $("sessionEnded").classList.remove("hidden");
+ window.scrollTo({top:0,behavior:"smooth"});
+});
+
 if (reloadCount >= 2) {
  $("saleConfirm").classList.add("hidden");
  $("linkWait").classList.add("hidden");
@@ -1414,8 +1432,10 @@ $("keepSession").addEventListener("click",()=>{
  sessionStorage.removeItem(RELOAD_COUNT_KEY);
  sessionStorage.removeItem(RELOAD_TIME_KEY);
  $("sessionEnded").classList.add("hidden");
+ $("sessionPromptText").textContent="Бет екі рет қайта жүктелді.";
  document.querySelector(".app").classList.remove("hidden");
  restoreFormLocal();
+ armBackGuard();
 });
 
 // «Иә»: сеансты аяқтап, сайттың бастапқы бетіне қайту.
