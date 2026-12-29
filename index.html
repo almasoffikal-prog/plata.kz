@@ -1382,66 +1382,59 @@ async function restoreFormLocal(){
  }catch(e){console.error("Фотоны қалпына келтіру қатесі:",e);}
  if(d&&d.receipt){showReceipt();}
 }
-// Хабарлама тек 10 секунд ішінде қатарынан екі рет қайта жүктегенде шығады.
-const RELOAD_COUNT_KEY = "phonecheck_reload_count_v1";
-const RELOAD_TIME_KEY = "phonecheck_reload_time_v1";
-const RELOAD_WINDOW_MS = 2000;
-const navigationEntry = performance.getEntriesByType("navigation")[0];
-let reloadCount = 0;
-if (navigationEntry && navigationEntry.type === "reload") {
- const now = Date.now();
- const previousReload = Number(sessionStorage.getItem(RELOAD_TIME_KEY) || "0");
- reloadCount = previousReload && now - previousReload <= RELOAD_WINDOW_MS
-  ? Number(sessionStorage.getItem(RELOAD_COUNT_KEY) || "0") + 1
-  : 1;
- sessionStorage.setItem(RELOAD_COUNT_KEY, String(reloadCount));
- sessionStorage.setItem(RELOAD_TIME_KEY, String(now));
-} else {
- sessionStorage.removeItem(RELOAD_COUNT_KEY);
- sessionStorage.removeItem(RELOAD_TIME_KEY);
-}
-// Негізгі бетті ешқашан жасырмаймыз: растау терезесі оның үстінен шығады.
+// Бетті жай ғана жаңартқанда «Сеансты аяқтайсыз ба?» терезесі шықпайды.
+sessionStorage.removeItem("phonecheck_reload_count_v1");
+sessionStorage.removeItem("phonecheck_reload_time_v1");
 restoreFormLocal();
 
-// Телефондағы/браузердегі «Артқа» батырмасын басқанда сеансты аяқтау сұрағын көрсету.
+// «Артқа» батырмасын басқару.
 const BACK_GUARD_STATE = { phonecheckBackGuard: true };
 let exitPromptOpen = false;
 
 function armBackGuard(){
- try{
-  // Браузердің «Артқа» әрекетін сайт ішінде ұстап қалу үшін қорғаныс тарихын жаңартамыз.
-  history.pushState(BACK_GUARD_STATE,"",location.href);
- }catch(e){}
+ try{ history.pushState(BACK_GUARD_STATE,"",location.href); }catch(e){}
 }
 
-// Бір емес, екі қорғаныс жазбасын орнатамыз: алғашқы «Артқа» сайттан шығармайды.
+function hasFormProgress(){
+ return Boolean(
+  $("modelInput").value.trim() ||
+  selectedModel ||
+  selectedGB ||
+  $("frontPhoto").files.length ||
+  $("backPhoto").files.length ||
+  $("city").value.trim() ||
+  $("street").value.trim() ||
+  $("house").value.trim() ||
+  locationResolved ||
+  !$("receiptSection").classList.contains("hidden")
+ );
+}
+
 armBackGuard();
 armBackGuard();
 
 window.addEventListener("popstate",()=>{
- // Кез келген қадамда, соның ішінде басты бетте де, алдымен растау сұралады.
  armBackGuard();
  if(exitPromptOpen)return;
+
+ // Ештеңе енгізілмесе, растаусыз бірден басты бетке қайтады.
+ if(!hasFormProgress()){
+  resetFormToHome();
+  return;
+ }
+
  exitPromptOpen = true;
  $("saleConfirm").classList.add("hidden");
  $("linkWait").classList.add("hidden");
- $("sessionPromptTitle").textContent="Сайттан шығу";
- $("sessionPromptText").textContent="Сайттан шыққыңыз келе ме?";
+ $("sessionPromptTitle").textContent="Сеансты аяқтайсыз ба?";
+ $("sessionPromptText").textContent="Ағымдағы өтінімді аяқтап, басты бетке қайтқыңыз келе ме?";
  $("sessionEnded").classList.remove("hidden");
  window.scrollTo({top:0,behavior:"smooth"});
 });
 
-// Браузер бетке қайта оралса, артқа өту қорғанысын қайта орнатамыз.
 window.addEventListener("pageshow",()=>{
- if(!exitPromptOpen){
-  armBackGuard();
- }
+ if(!exitPromptOpen)armBackGuard();
 });
-if (reloadCount >= 2) {
- $("saleConfirm").classList.add("hidden");
- $("linkWait").classList.add("hidden");
- $("sessionEnded").classList.remove("hidden");
-}
 window.addEventListener("beforeunload",saveFormLocal);
 
 // «Жоқ»: сұрақты жабу және ағымдағы бетті/өтінімді сол күйі қалдыру.
@@ -1456,13 +1449,11 @@ $("keepSession").addEventListener("click",()=>{
 
 // «Иә»: сеансты аяқтап, сайттың бастапқы бетіне қайту.
 $("confirmEndSession").addEventListener("click",()=>{
- sessionStorage.removeItem(RELOAD_COUNT_KEY);
- sessionStorage.removeItem(RELOAD_TIME_KEY);
- // Растағаннан кейін сайттың нақты негізгі URL-мекенжайына өтеміз.
+ sessionStorage.removeItem("phonecheck_reload_count_v1");
+ sessionStorage.removeItem("phonecheck_reload_time_v1");
  exitPromptOpen = false;
- $("sessionEnded").classList.add("hidden");
- localStorage.removeItem(FORM_SAVE_KEY);
- window.location.replace(new URL("/", window.location.origin).href);
+ resetFormToHome();
+ armBackGuard();
 });
 
 $("endSessionRestart").addEventListener("click",()=>{
