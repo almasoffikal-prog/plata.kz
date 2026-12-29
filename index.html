@@ -1230,15 +1230,20 @@ async function getPhoneClassifier() {
 
 async function detectPhone(file) {
   const classifier = await getPhoneClassifier();
-  const predictions = await classifier(URL.createObjectURL(file), { topk: 5 });
-  const phone = predictions.find(item =>
-    /cellular telephone|cellular phone|cellphone|mobile phone|smartphone/i.test(item.label)
-  );
-  return {
-    found: !!phone && phone.score >= 0.15,
-    score: phone ? phone.score : 0,
-    best: predictions[0]?.label || "анықталмады"
-  };
+  const imageUrl = URL.createObjectURL(file);
+  try {
+    const predictions = await classifier(imageUrl, { topk: 5 });
+    const phone = predictions.find(item =>
+      /cellular telephone|cellular phone|cellphone|mobile phone|smartphone/i.test(item.label)
+    );
+    return {
+      found: !!phone && phone.score >= 0.15,
+      score: phone ? phone.score : 0,
+      best: predictions[0]?.label || "анықталмады"
+    };
+  } finally {
+    URL.revokeObjectURL(imageUrl);
+  }
 }
 
 // ФОТО САПАСЫН ЖӘНЕ ТЕЛЕФОННЫҢ БАРЫН AI АРҚЫЛЫ ТЕКСЕРУ
