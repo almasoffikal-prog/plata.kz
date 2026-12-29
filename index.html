@@ -1257,24 +1257,27 @@ async function getPhoneDetector() {
 async function detectPhone(file) {
   const detector = await getPhoneDetector();
   const imageUrl = URL.createObjectURL(file);
+  let bitmap = null;
   try {
-    // Шекті сәл төмендеттік: телефонның қаптамасы, жарық/бұрыш әсерінен
-    // сенімділік төмен болса да, телефонға ұқсас пішіндерді тексереміз.
+    // File объектісінде width/height болмайды. Нақты өлшемді суреттің өзінен аламыз.
+    bitmap = await createImageBitmap(file);
+    const imageArea = bitmap.width * bitmap.height;
+    if (!imageArea) throw new Error("Фото өлшемін анықтау мүмкін болмады.");
+
     const predictions = await detector(imageUrl, { threshold: 0.07 });
     const phone = predictions.find(item =>
       /cell phone|mobile phone|cellular phone|smartphone|telephone/i.test(item.label)
       && item.score >= 0.07
     );
 
-    // Кейбір телефондар COCO моделінде пульт немесе кітап сияқты белгіленуі мүмкін.
-    // Мұндайда тек ұзынша, телефонға ұқсас пропорциясы бар нысанды қабылдаймыз.
+    // Артқы бетте экран көрінбесе де, ұзынша телефон нысанын қосымша тексеру.
     const lookalike = predictions.find(item => {
       if (!/remote|book/i.test(item.label) || item.score < 0.18 || !item.box) return false;
       const width = Math.max(0, item.box.xmax - item.box.xmin);
       const height = Math.max(0, item.box.ymax - item.box.ymin);
       if (!width || !height) return false;
       const ratio = Math.min(width, height) / Math.max(width, height);
-      const area = (width * height) / (file.width * file.height || 1);
+      const area = (width * height) / imageArea;
       return ratio >= 0.28 && ratio <= 0.90 && area >= 0.008;
     });
 
@@ -1285,6 +1288,7 @@ async function detectPhone(file) {
       best: predictions.slice(0, 5).map(item => item.label + " (" + item.score.toFixed(2) + ")").join(", ") || "нысан табылмады"
     };
   } finally {
+    if (bitmap) bitmap.close();
     URL.revokeObjectURL(imageUrl);
   }
 }
