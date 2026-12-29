@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="630" viewBox="0 0 1200 630">
+<rect width="1200" height="630" fill="#050505"/>
+<g fill="none" stroke="#fff" stroke-width="15" stroke-linecap="round" stroke-linejoin="round">
+<rect x="180" y="70" width="220" height="330" rx="34" transform="rotate(10 290 235)"/>
+<rect x="225" y="150" width="115" height="120" rx="18" transform="rotate(10 282 210)"/>
+<path d="M260 185h45M282 163v90"/>
+<path d="M440 150l120 -55 150 120 -110 200 -150 -50z"/>
+<path d="M510 200h80M550 170v110"/>
+</g>
+<g fill="#fff" font-family="Arial, sans-serif" font-weight="800" text-anchor="middle">
+<text x="790" y="440" font-size="126">Плата</text>
+<text x="790" y="555" font-size="126">бағасы</text>
+</g>
+<path d="M180 585 Q600 615 1020 585" fill="none" stroke="#fff" stroke-width="8" stroke-linecap="round"/>
+</svg>
