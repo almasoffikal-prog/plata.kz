@@ -983,19 +983,18 @@ if (reloadCount >= 2) {
 }
 window.addEventListener("beforeunload",saveFormLocal);
 
+// «Жоқ»: сұрақты жабу және ағымдағы бетті/өтінімді сол күйі қалдыру.
 $("keepSession").addEventListener("click",()=>{
+ sessionStorage.removeItem(RELOAD_COUNT_KEY);
  $("sessionEnded").classList.add("hidden");
  document.querySelector(".app").classList.remove("hidden");
  restoreFormLocal();
 });
 
+// «Иә»: сеансты аяқтап, сайттың бастапқы бетіне қайту.
 $("confirmEndSession").addEventListener("click",()=>{
- localStorage.removeItem(FORM_SAVE_KEY);
- indexedDB.deleteDatabase(PHOTO_DB_NAME);
- $("sessionPromptTitle").textContent = "Сеанс аяқталды";
- $("sessionPromptText").textContent = "Ескі өтінім жабылды. Жаңа өтінімді бастауға болады.";
- $("sessionPromptActions").classList.add("hidden");
- $("endSessionRestart").classList.remove("hidden");
+ sessionStorage.removeItem(RELOAD_COUNT_KEY);
+ resetFormToHome();
 });
 
 $("endSessionRestart").addEventListener("click",()=>{
