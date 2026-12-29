@@ -1209,7 +1209,39 @@ $("next2").addEventListener("click", () => {
 });
 
 
-// ФОТО САПАСЫН БАСТАПҚЫ ТЕКСЕРУ
+// ТЕГІН AI: MobileNetV2 (ImageNet) арқылы телефон бар-жоғын тексеру.
+// Модель браузерде жұмыс істейді; фото сыртқы серверге жіберілмейді.
+// Ескерту: бұл жалпы ImageNet моделі, алдыңғы/артқы бетті ажыратпайды.
+let phoneClassifierPromise = null;
+async function getPhoneClassifier() {
+  if (!phoneClassifierPromise) {
+    phoneClassifierPromise = (async () => {
+      const { pipeline, env } = await import("https://cdn.jsdelivr.net/npm/@xenova/transformers@2.17.2");
+      env.allowLocalModels = false;
+      env.useBrowserCache = true;
+      return pipeline("image-classification", "Xenova/mobilenet_v2");
+    })().catch(error => {
+      phoneClassifierPromise = null;
+      throw error;
+    });
+  }
+  return phoneClassifierPromise;
+}
+
+async function detectPhone(file) {
+  const classifier = await getPhoneClassifier();
+  const predictions = await classifier(URL.createObjectURL(file), { topk: 5 });
+  const phone = predictions.find(item =>
+    /cellular telephone|cellular phone|cellphone|mobile phone|smartphone/i.test(item.label)
+  );
+  return {
+    found: !!phone && phone.score >= 0.15,
+    score: phone ? phone.score : 0,
+    best: predictions[0]?.label || "анықталмады"
+  };
+}
+
+// ФОТО САПАСЫН ЖӘНЕ ТЕЛЕФОННЫҢ БАРЫН AI АРҚЫЛЫ ТЕКСЕРУ
 
 async function inspectPhoto(file) {
 
@@ -1290,9 +1322,10 @@ async function inspectPhoto(file) {
       }
 
       if (problems.length > 0) {
-
         resolve({ok:false,message:problems.join(" ")});
-      } else { resolve({ok:true,message:"Фото сапасы тексерілді."}); }
+      } else {
+        resolve({ok:true,message:"Фото сапасы жарамды."});
+      }
     };
     image.onerror=()=>{URL.revokeObjectURL(url);resolve({ok:false,message:"Фотосуретті оқу мүмкін болмады."});};
     image.src=url;
@@ -1304,14 +1337,32 @@ async function handlePhoto(a,b,c,d){
  $(d).classList.add("hidden");
  $(b).classList.add("hidden");
  if(!file)return;
- const result=await inspectPhoto(file);
- $(c).textContent=result.message;
- $(c).className="message "+(result.ok?"success":"error");
- if(result.ok){
+ $(c).textContent="AI моделі жүктеліп, телефон тексеріліп жатыр...";
+ $(c).className="message";
+ try {
+  const quality=await inspectPhoto(file);
+  if(!quality.ok) {
+   $(c).textContent=quality.message;
+   $(c).className="message error";
+   return;
+  }
+  const detection=await detectPhone(file);
+  if(!detection.found) {
+   $(c).textContent="Телефон анықталмады. Телефонды кадрға толық түсіріп, қайта суретке түсіріңіз.";
+   $(c).className="message error";
+   return;
+  }
+  $(c).textContent="Телефон анықталды. Фото сапасы жарамды. " +
+    "Ескерту: алдыңғы/артқы жағын AI сенімді ажыратпайды, түсірілім бағытын өзіңіз тексеріңіз.";
+  $(c).className="message success";
   $(b).src=URL.createObjectURL(file);
   $(b).classList.remove("hidden");
   $(d).disabled=false;
   $(d).classList.remove("hidden");
+ } catch(error) {
+  console.error("AI фото тексеру қатесі:",error);
+  $(c).textContent="Тегін AI моделі жүктелмеді. Интернетті тексеріп, қайта көріңіз. AI тексеруінсіз жалғастыру мүмкін емес.";
+  $(c).className="message error";
  }
 }
 $("frontPhoto").addEventListener("change",()=>handlePhoto("frontPhoto","frontPreview","frontMessage","next3"));
