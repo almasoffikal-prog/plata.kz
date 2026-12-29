@@ -1214,47 +1214,21 @@ $("next2").addEventListener("click", () => {
 // Ескерту: бұл жалпы ImageNet моделі, алдыңғы/артқы бетті ажыратпайды.
 let phoneClassifierPromise = null;
 
-async function loadTransformersLibrary() {
-  const sources = [
-    "https://cdn.jsdelivr.net/npm/@xenova/transformers@2.17.2",
-    "https://unpkg.com/@xenova/transformers@2.17.2"
-  ];
-  let lastError;
-  for (const source of sources) {
-    try {
-      return await import(source);
-    } catch (error) {
-      lastError = error;
-      console.warn("AI кітапханасын жүктеу сәтсіз:", source, error);
-    }
-  }
-  throw lastError || new Error("AI кітапханасы жүктелмеді");
-}
-
 async function getPhoneClassifier() {
   if (!phoneClassifierPromise) {
     phoneClassifierPromise = (async () => {
-      const { pipeline, env } = await loadTransformersLibrary();
+      // Transformers.js v3 және ашық, v3-пен үйлесімді MobileNetV2 моделі.
+      const { pipeline, env } = await import(
+        "https://cdn.jsdelivr.net/npm/@huggingface/transformers@3.7.2"
+      );
       env.allowLocalModels = false;
+      env.allowRemoteModels = true;
       env.useBrowserCache = true;
-
-      // Негізгі модель сервері істемесе, балама айна-серверді тексереді.
-      const modelHosts = [
-        "https://huggingface.co/",
-        "https://hf-mirror.com/"
-      ];
-      let lastError;
-      for (const host of modelHosts) {
-        try {
-          env.remoteHost = host;
-          console.info("AI моделі жүктеліп жатыр:", host);
-          return await pipeline("image-classification", "Xenova/mobilenet_v2");
-        } catch (error) {
-          lastError = error;
-          console.warn("AI моделін осы серверден жүктеу сәтсіз:", host, error);
-        }
-      }
-      throw lastError || new Error("AI моделі жүктелмеді");
+      console.info("AI моделі жүктеліп жатыр: onnx-community/mobilenet_v2_1.0_224");
+      return await pipeline(
+        "image-classification",
+        "onnx-community/mobilenet_v2_1.0_224"
+      );
     })().catch(error => {
       phoneClassifierPromise = null;
       throw error;
