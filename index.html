@@ -549,13 +549,26 @@ button:disabled {
   <span id="stepLabel" hidden>1 / 7</span>
 </header>
 
-<div class="progress">
+<div class="progress hidden" id="mainProgress">
   <div class="progress-bar" id="progressBar"></div>
 </div>
 
+<!-- БАСТЫ МӘЗІР -->
+<section id="mainMenu" style="padding:28px 4px 20px;text-align:center;">
+  <h1 style="font-size:27px;margin:12px 0 8px;">Қажетті бөлімді таңдаңыз</h1>
+  <p style="color:#aaa;margin:0 0 24px;">PhoneCheck</p>
+  <button type="button" id="openBoardSection" style="width:100%;max-width:420px;padding:20px;margin:0 auto 14px;display:flex;align-items:center;justify-content:center;gap:12px;font-size:18px;">
+    <span style="font-size:25px;">⚙️</span> Плата бағасы
+  </button>
+  <button type="button" id="openPhoneSaleSection" class="secondary" style="width:100%;max-width:420px;padding:20px;margin:0 auto;display:flex;align-items:center;justify-content:center;gap:12px;font-size:18px;">
+    <span style="font-size:25px;">📱</span> Телефон сату
+  </button>
+  <p id="phoneSaleStatus" class="hidden" role="status" style="margin:18px auto 0;color:#aaa;">Телефон сату бөлімі ашылды.</p>
+</section>
+
 <!-- 1-БЕТ: МОДЕЛЬ -->
 
-<section class="step" id="step1">
+<section class="step hidden" id="step1">
 
   <h1>Телефоныңыз қандай?</h1>
   <div class="device-info-visual">
@@ -1880,6 +1893,22 @@ $("saleNo").addEventListener("click",()=>{
 });
 $("printReceipt").addEventListener("click",()=>window.print());
 $("restart").addEventListener("click",()=>window.location.reload());
+
+// Басты беттен қажетті бөлімді таңдау
+$("openBoardSection").addEventListener("click",()=>{
+  $("mainMenu").classList.add("hidden");
+  $("mainProgress").classList.remove("hidden");
+  $("step1").classList.remove("hidden");
+  $("stepLabel").hidden=false;
+  $("stepLabel").textContent="1 / 5";
+  $("progressBar").style.width="20%";
+  window.scrollTo({top:0,behavior:"smooth"});
+});
+$("openPhoneSaleSection").addEventListener("click",()=>{
+  $("phoneSaleStatus").classList.remove("hidden");
+  $("phoneSaleStatus").textContent="Телефон сату бөлімі ашылды.";
+});
+
 </script>
 </body>
 </html>
