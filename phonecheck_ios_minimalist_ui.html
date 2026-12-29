@@ -1,0 +1,210 @@
+<!DOCTYPE html>
+<html lang="kk">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>PhoneCheck — Басты бет</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        /* iOS System Typography & Base Styles */
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, "SF Pro Display", "SF Pro Text", "Inter", sans-serif;
+            background-color: #F2F2F7; /* iOS System Grouped Background */
+            color: #000000;
+            -webkit-font-smoothing: antialiased;
+            -moz-osx-font-smoothing: grayscale;
+            overflow-x: hidden;
+        }
+
+        /* Dark Mode Support (adapts to system preference automatically) */
+        @media (prefers-color-scheme: dark) {
+            body {
+                background-color: #000000;
+                color: #FFFFFF;
+            }
+            .ios-group {
+                background-color: rgba(28, 28, 30, 0.78) !important;
+                border-color: rgba(255, 255, 255, 0.1) !important;
+            }
+            .ios-row:active {
+                background-color: rgba(58, 58, 60, 0.65) !important;
+            }
+            .ios-divider {
+                background-color: rgba(255, 255, 255, 0.12) !important;
+            }
+            .ios-subtitle {
+                color: #8E8E93 !important;
+            }
+            .ios-footer {
+                color: #636366 !important;
+            }
+            .ios-icon-bg-gray {
+                background: linear-gradient(145deg, #3A3A3C 0%, #2C2C2E 100%) !important;
+            }
+            .ios-chevron {
+                color: #636366 !important;
+            }
+        }
+
+        /* Subtle ambient background glow */
+        .ambient-bg {
+            position: fixed;
+            top: -18%;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 130vw;
+            height: 65vh;
+            background: radial-gradient(circle, rgba(0, 122, 255, 0.07) 0%, rgba(175, 82, 222, 0.04) 45%, rgba(255, 255, 255, 0) 70%);
+            z-index: -1;
+            pointer-events: none;
+        }
+
+        /* Authentic iOS Inset Grouped Container */
+        .ios-group {
+            background-color: rgba(255, 255, 255, 0.82);
+            backdrop-filter: blur(28px) saturate(180%);
+            -webkit-backdrop-filter: blur(28px) saturate(180%);
+            border: 1px solid rgba(255, 255, 255, 0.65);
+            box-shadow: 0 8px 30px -10px rgba(0, 0, 0, 0.06),
+                        0 1px 3px rgba(0, 0, 0, 0.02);
+        }
+
+        .ios-row {
+            transition: background-color 0.18s ease, transform 0.2s cubic-bezier(0.25, 1, 0.5, 1);
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        .ios-row:active {
+            background-color: rgba(0, 0, 0, 0.04);
+            transform: scale(0.992);
+        }
+
+        @media (hover: hover) {
+            .ios-row:hover {
+                background-color: rgba(0, 0, 0, 0.02);
+            }
+            .ios-row:hover .ios-chevron {
+                transform: translateX(2.5px);
+                color: #007AFF;
+            }
+        }
+
+        .ios-divider {
+            height: 0.5px;
+            background-color: rgba(60, 60, 67, 0.15);
+            margin-left: 72px; /* Aligns precisely with text, classic iOS inset divider */
+        }
+
+        .ios-chevron {
+            transition: transform 0.2s ease, color 0.2s ease;
+            color: #C7C7CC;
+        }
+
+        /* Subtle entrance animation */
+        @keyframes fadeUp {
+            from {
+                opacity: 0;
+                transform: translateY(16px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .animate-fade-up {
+            animation: fadeUp 0.6s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+            opacity: 0;
+        }
+
+        .delay-100 { animation-delay: 0.1s; }
+        .delay-200 { animation-delay: 0.2s; }
+        .delay-300 { animation-delay: 0.3s; }
+    </style>
+</head>
+<body class="min-h-screen flex flex-col justify-between items-center px-5 py-10 sm:py-16 selection:bg-blue-500 selection:text-white">
+
+    <!-- Subtle Ambient Glow -->
+    <div class="ambient-bg"></div>
+
+    <!-- Top Brand Header -->
+    <header class="w-full max-w-[390px] flex flex-col items-center text-center mt-14 sm:mt-20 animate-fade-up">
+        <h1 class="text-[28px] sm:text-[32px] font-semibold tracking-[-0.03em] leading-[1.15]">
+            Қажетті бөлімді<br>таңдаңыз
+        </h1>
+    </header>
+
+    <!-- Main Action Buttons (Authentic iOS Inset Grouped List) -->
+    <main class="w-full max-w-[390px] my-auto py-8 animate-fade-up delay-100">
+        <div class="ios-group rounded-[26px] overflow-hidden">
+
+            <!-- Button 1: Плата бағасы -->
+            <button onclick="handleSelect('Плата бағасы')"
+                    class="ios-row w-full px-4 py-4 flex items-center justify-between text-left group cursor-pointer focus:outline-none">
+                <div class="flex items-center gap-3.5">
+                    <!-- Minimalist Squircle Icon Container -->
+                    <div class="ios-icon-bg-gray w-11 h-11 rounded-[12px] bg-gradient-to-br from-slate-600 to-slate-800 flex items-center justify-center shadow-sm shrink-0">
+                        <svg class="w-5 h-5 text-white" fill="none" stroke="currentColor" stroke-width="1.9" viewBox="0 0 24 24" stroke-linecap="round" stroke-linejoin="round">
+                            <circle cx="12" cy="12" r="3"></circle>
+                            <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-2 2 2 2 0 0 1-2-2v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1-2-2 2 2 0 0 1 2-2h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 2-2 2 2 0 0 1 2 2v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 2 2 2 2 0 0 1-2 2h-.09a1.65 1.65 0 0 0-1.51 1z"></path>
+                        </svg>
+                    </div>
+                    <div>
+                        <h2 class="text-[17px] font-medium leading-snug tracking-[-0.01em]">Плата бағасы</h2>
+                        <p class="ios-subtitle text-[#8E8E93] text-[13px] mt-0.5">Құрылғы бөлшектерін есептеу</p>
+                    </div>
+                </div>
+                <!-- iOS Chevron -->
+                <svg class="ios-chevron w-4 h-4 shrink-0 mr-0.5" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24" stroke-linecap="round" stroke-linejoin="round">
+                    <polyline points="9 18 15 12 9 6"></polyline>
+                </svg>
+            </button>
+
+            <!-- Classic iOS Inset Hairline Divider -->
+            <div class="ios-divider"></div>
+
+            <!-- Button 2: Телефон сату -->
+            <button onclick="handleSelect('Телефон сату')"
+                    class="ios-row w-full px-4 py-4 flex items-center justify-between text-left group cursor-pointer focus:outline-none">
+                <div class="flex items-center gap-3.5">
+                    <!-- Minimalist Squircle Icon Container -->
+                    <div class="w-11 h-11 rounded-[12px] bg-gradient-to-br from-[#0A84FF] to-[#007AFF] flex items-center justify-center shadow-sm shrink-0">
+                        <svg class="w-5 h-5 text-white" fill="none" stroke="currentColor" stroke-width="1.9" viewBox="0 0 24 24" stroke-linecap="round" stroke-linejoin="round">
+                            <rect x="5" y="2" width="14" height="20" rx="3" ry="3"></rect>
+                            <line x1="12" y1="18" x2="12.01" y2="18"></line>
+                        </svg>
+                    </div>
+                    <div>
+                        <h2 class="text-[17px] font-medium leading-snug tracking-[-0.01em]">Телефон сату</h2>
+                        <p class="ios-subtitle text-[#8E8E93] text-[13px] mt-0.5">Смартфонды жылдам бағалау</p>
+                    </div>
+                </div>
+                <!-- iOS Chevron -->
+                <svg class="ios-chevron w-4 h-4 shrink-0 mr-0.5" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24" stroke-linecap="round" stroke-linejoin="round">
+                    <polyline points="9 18 15 12 9 6"></polyline>
+                </svg>
+            </button>
+
+        </div>
+    </main>
+
+    <!-- Footer -->
+    <footer class="w-full max-w-[390px] text-center pb-2 animate-fade-up delay-200">
+        <p class="ios-footer text-[#AEAEB2] text-[12px] font-medium tracking-wide">
+            PhoneCheck © 2026
+        </p>
+    </footer>
+
+    <script>
+        // Subtle tactile feedback without any popup toast
+        function handleSelect(sectionName) {
+            if (navigator.vibrate) {
+                navigator.vibrate(15);
+            }
+        }
+    </script>
+</body>
+</html>
