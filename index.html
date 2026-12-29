@@ -1429,6 +1429,8 @@ $("storageChoices").querySelectorAll("button").forEach(button => {
     button.classList.add("selected");
 
     $("next2").disabled = false;
+    formWasReset=false;
+    saveFormLocal();
 
   });
 
@@ -1942,14 +1944,23 @@ $("saleNo").addEventListener("click",()=>{
 $("printReceipt").addEventListener("click",()=>window.print());
 $("restart").addEventListener("click",()=>window.location.reload());
 
-// Басты беттен қажетті бөлімді таңдау
+// Басты беттен қажетті бөлімді таңдау.
+// Бет жаңартылған болса, сақталған қадамнан жалғастырамыз.
 $("openBoardSection").addEventListener("click",()=>{
   $("mainMenu").classList.add("hidden");
   $("mainProgress").classList.remove("hidden");
-  $("step1").classList.remove("hidden");
   $("stepLabel").hidden=false;
-  $("stepLabel").textContent="1 / 5";
-  $("progressBar").style.width="20%";
+
+  let saved=null;
+  try{saved=JSON.parse(localStorage.getItem(FORM_SAVE_KEY)||"null");}catch(e){}
+
+  if(saved && saved.receipt){
+    showReceipt();
+  }else{
+    const savedStep=saved ? Math.min(5,Math.max(1,Number(saved.step)||1)) : 1;
+    showStep(savedStep);
+  }
+
   window.scrollTo({top:0,behavior:"smooth"});
 });
 $("openPhoneSaleSection").addEventListener("click",()=>{
