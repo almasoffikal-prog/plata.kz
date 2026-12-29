@@ -212,6 +212,25 @@ button:disabled {
   line-height: 1.6;
   margin-top: 12px;
 }
+.message.loading {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  color: #ddd;
+}
+.message.loading::before {
+  content: "";
+  flex: 0 0 18px;
+  width: 18px;
+  height: 18px;
+  border: 2px solid #555;
+  border-top-color: #fff;
+  border-radius: 50%;
+  animation: phoneCheckSpin .75s linear infinite;
+}
+@keyframes phoneCheckSpin {
+  to { transform: rotate(360deg); }
+}
 
 .error {
   color: #ff7777;
@@ -1361,39 +1380,57 @@ async function inspectPhoto(file) {
   });
 }
 async function handlePhoto(a,b,c,d){
- const file=$(a).files[0];
- $(d).disabled=true;
- $(d).classList.add("hidden");
- $(b).classList.add("hidden");
- if(!file)return;
- $(c).textContent="AI моделі жүктеліп, телефон тексеріліп жатыр...";
- $(c).className="message";
+ const input=$(a),preview=$(b),message=$(c),next=$(d);
+ const panel=input.closest(".panel");
+ const camera=panel ? panel.querySelector(".camera-trigger") : null;
+ const file=input.files && input.files.length ? input.files[0] : null;
+
+ next.disabled=true;
+ next.classList.add("hidden");
+ preview.classList.add("hidden");
+
+ if(!file){
+  if(camera)camera.classList.remove("hidden");
+  message.textContent="Фото таңдалмады. Камераны қайта ашып, суретке түсіріңіз.";
+  message.className="message error";
+  return;
+ }
+
+ if(camera)camera.classList.add("hidden");
+ message.textContent="AI телефонды тексеріп жатыр…";
+ message.className="message loading";
+
  try {
   const quality=await inspectPhoto(file);
   if(!quality.ok) {
-   $(c).textContent=quality.message;
-   $(c).className="message error";
+   message.textContent=quality.message;
+   message.className="message error";
    return;
   }
-  // Қатаң режим: AI телефонды анықтамаса, келесі қадамға өткізбейміз.
-  $(c).textContent="AI телефонды тексеріп жатыр. Күте тұрыңыз...";
+
+  message.textContent="AI телефонды анықтап жатыр…";
+  message.className="message loading";
   const detection=await detectPhone(file);
   if(!detection.found) {
-   $(c).textContent="Телефон анықталмады. Басқа заттың суретін өткізуге болмайды. Телефонды толық кадрға түсіріп, қайта түсіріңіз. Анықталған нысандар: " + detection.best;
-   $(c).className="message error";
+   message.textContent="Телефон анықталмады. Телефонды толық кадрға түсіріп, қайта көріңіз. Анықталған нысандар: "+detection.best;
+   message.className="message error";
    return;
   }
-  $(c).textContent="Телефон анықталды. Фото сапасы жарамды.";
-  $(c).className="message success";
-  $(b).src=URL.createObjectURL(file);
-  $(b).classList.remove("hidden");
-  $(d).disabled=false;
-  $(d).classList.remove("hidden");
+
+  preview.src=URL.createObjectURL(file);
+  preview.classList.remove("hidden");
+  message.textContent="Телефон анықталды. Фото қабылданды.";
+  message.className="message success";
+  next.disabled=false;
+  next.classList.remove("hidden");
  } catch(error) {
   console.error("AI фото тексеру қатесі:",error);
-  const detail = (error && (error.message || error.toString())) ? String(error.message || error.toString()) : "Белгісіз қате";
-  $(c).textContent="AI моделі жүктелмеді. Нақты себеп: " + detail.slice(0, 220) + ". Браузердің F12 → Console бөлімін де тексеріңіз.";
-  $(c).className="message error";
+  const detail=(error&&(error.message||error.toString()))?String(error.message||error.toString()):"Белгісіз қате";
+  message.textContent="AI тексеруі орындалмады: "+detail.slice(0,220)+". Қайта түсіріп көріңіз.";
+  message.className="message error";
+ } finally {
+  // Тексеру аяқталған соң камера батырмасы қайта шығады: қажет болса фотоны қайта түсіруге болады.
+  if(camera)camera.classList.remove("hidden");
  }
 }
 $("frontPhoto").addEventListener("change",()=>handlePhoto("frontPhoto","frontPreview","frontMessage","next3"));
