@@ -1094,6 +1094,7 @@ async function restoreFormLocal(){
   if(selectedGB){const choice=document.querySelector('[data-gb="'+CSS.escape(selectedGB)+'"]');if(choice)choice.click();}
   if(!d.receipt){const step=Math.min(5,Math.max(1,Number(d.step)||1));showStep(step);}
  }
+ updateFinishButton();
  // Фото файлдары IndexedDB-ден қайтарылады, содан кейін қайта тексеріледі.
  try{
   await Promise.all([
@@ -1488,7 +1489,7 @@ $("getLocation").addEventListener("click",()=>{
    const res=await fetch(u);if(!res.ok)throw Error("address");
    const data=await res.json();const a=data.address||{};
    // Қала геолокациядан автоматты алынады және пайдаланушы оны өзгерте алмайды.
-   $("city").value=a.city||a.town||a.village||a.municipality||a.city_district||a.county||a.state_district||"";
+   $("city").value=a.city||a.town||a.village||a.municipality||"";
    $("street").value=a.road||a.pedestrian||a.residential||a.street||"";
    $("house").value=a.house_number||"";
    $("streetWarning").classList.toggle("hidden",!!$("street").value);
