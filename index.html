@@ -1048,7 +1048,17 @@ document.addEventListener("change",async e=>{
 async function restoreFormLocal(){
  let d=null;
  try{d=JSON.parse(localStorage.getItem(FORM_SAVE_KEY)||"null");}catch(e){}
- // Фотоны форма деректері болмаған жағдайда да IndexedDB-ден қалпына келтіреміз.
+ // Алдымен сақталған қадамды бірден ашамыз: жаңартқанда 1-бетке секірмейді.
+ if(d){
+  ["model","city","street","house"].forEach(k=>{const el=$(k==="model"?"modelInput":k);if(el&&typeof d[k]==="string")el.value=d[k];});
+  selectedModel=d.selectedModel||d.model||"";selectedGB=d.selectedGB||"";
+  latitude=Number.isFinite(d.latitude)?d.latitude:null;longitude=Number.isFinite(d.longitude)?d.longitude:null;
+  addressAbsenceConfirmed=!!d.addressAbsenceConfirmed;
+  if(selectedModel){$("modelInput").value=selectedModel;validateModel();}
+  if(selectedGB){const choice=document.querySelector('[data-gb="'+CSS.escape(selectedGB)+'"]');if(choice)choice.click();}
+  if(!d.receipt){const step=Math.min(5,Math.max(1,Number(d.step)||1));showStep(step);}
+ }
+ // Фото файлдары IndexedDB-ден қайтарылады, содан кейін қайта тексеріледі.
  try{
   await Promise.all([
    restorePhotoLocal("frontPhoto",$("frontPhoto")),
@@ -1057,15 +1067,7 @@ async function restoreFormLocal(){
   if($("frontPhoto").files[0])await handlePhoto("frontPhoto","frontPreview","frontMessage","next3");
   if($("backPhoto").files[0])await handlePhoto("backPhoto","backPreview","backMessage","next4");
  }catch(e){console.error("Фотоны қалпына келтіру қатесі:",e);}
- if(!d)return;
- ["model","city","street","house"].forEach(k=>{const el=$(k==="model"?"modelInput":k);if(el&&typeof d[k]==="string")el.value=d[k];});
- selectedModel=d.selectedModel||d.model||"";selectedGB=d.selectedGB||"";
- latitude=Number.isFinite(d.latitude)?d.latitude:null;longitude=Number.isFinite(d.longitude)?d.longitude:null;
- addressAbsenceConfirmed=!!d.addressAbsenceConfirmed;
- if(selectedModel){$("modelInput").value=selectedModel;validateModel();}
- if(selectedGB){const choice=document.querySelector('[data-gb="'+CSS.escape(selectedGB)+'"]');if(choice)choice.click();}
- if(d.receipt){showReceipt();return;}
- const step=Math.min(5,Math.max(1,Number(d.step)||1));showStep(step);
+ if(d&&d.receipt){showReceipt();}
 }
 // Хабарлама тек 10 секунд ішінде қатарынан екі рет қайта жүктегенде шығады.
 const RELOAD_COUNT_KEY = "phonecheck_reload_count_v1";
@@ -1209,46 +1211,43 @@ $("next2").addEventListener("click", () => {
 });
 
 
-// ТЕГІН AI: MobileNetV2 (ImageNet) арқылы телефон бар-жоғын тексеру.
-// Модель браузерде жұмыс істейді; фото сыртқы серверге жіберілмейді.
-// Ескерту: бұл жалпы ImageNet моделі, алдыңғы/артқы бетті ажыратпайды.
-let phoneClassifierPromise = null;
+// ТЕГІН AI: YOLOS object-detection моделі COCO класындағы "cell phone" нысанын іздейді.
+// Бұл жалпы классификатордан гөрі телефонды кадр ішінен табуға лайық.
+// Фото браузер ішінде өңделеді, сайт серверіне жіберілмейді.
+let phoneDetectorPromise = null;
 
-async function getPhoneClassifier() {
-  if (!phoneClassifierPromise) {
-    phoneClassifierPromise = (async () => {
-      // Transformers.js v3 және ашық, v3-пен үйлесімді MobileNetV2 моделі.
+async function getPhoneDetector() {
+  if (!phoneDetectorPromise) {
+    phoneDetectorPromise = (async () => {
       const { pipeline, env } = await import(
         "https://cdn.jsdelivr.net/npm/@huggingface/transformers@3.7.2"
       );
       env.allowLocalModels = false;
       env.allowRemoteModels = true;
       env.useBrowserCache = true;
-      console.info("AI моделі жүктеліп жатыр: onnx-community/mobilenet_v2_1.0_224");
-      return await pipeline(
-        "image-classification",
-        "onnx-community/mobilenet_v2_1.0_224"
-      );
+      console.info("AI нысан анықтағышы жүктеліп жатыр: Xenova/yolos-tiny");
+      return await pipeline("object-detection", "Xenova/yolos-tiny");
     })().catch(error => {
-      phoneClassifierPromise = null;
+      phoneDetectorPromise = null;
       throw error;
     });
   }
-  return phoneClassifierPromise;
+  return phoneDetectorPromise;
 }
 
 async function detectPhone(file) {
-  const classifier = await getPhoneClassifier();
+  const detector = await getPhoneDetector();
   const imageUrl = URL.createObjectURL(file);
   try {
-    const predictions = await classifier(imageUrl, { topk: 5 });
+    const predictions = await detector(imageUrl, { threshold: 0.10 });
     const phone = predictions.find(item =>
-      /cellular telephone|cellular phone|cellphone|mobile phone|smartphone/i.test(item.label)
+      /cell phone|mobile phone|cellular phone|smartphone|telephone/i.test(item.label)
+      && item.score >= 0.10
     );
     return {
-      found: !!phone && phone.score >= 0.15,
+      found: !!phone,
       score: phone ? phone.score : 0,
-      best: predictions[0]?.label || "анықталмады"
+      best: predictions.slice(0, 5).map(item => item.label + " (" + item.score.toFixed(2) + ")").join(", ") || "нысан табылмады"
     };
   } finally {
     URL.revokeObjectURL(imageUrl);
@@ -1362,7 +1361,7 @@ async function handlePhoto(a,b,c,d){
   }
   const detection=await detectPhone(file);
   if(!detection.found) {
-   $(c).textContent="Телефон анықталмады. Телефонды кадрға толық түсіріп, қайта суретке түсіріңіз.";
+   $(c).textContent="AI телефонды нақты тани алмады. Табылған нысандар: " + detection.best + ". Телефонды жақынырақ, жарық жерде түсіріп көріңіз.";
    $(c).className="message error";
    return;
   }
