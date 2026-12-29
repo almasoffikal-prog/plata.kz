@@ -1415,7 +1415,7 @@ window.addEventListener("popstate",()=>{
  if(!$("sessionEnded").classList.contains("hidden"))return;
  $("saleConfirm").classList.add("hidden");
  $("linkWait").classList.add("hidden");
- $("sessionPromptText").textContent="Сайттан артқа қайтқыңыз келе ме? Сеансты аяқтайсыз ба?";
+ $("sessionPromptText").textContent="Сайттан шыққыңыз келе ме?";
  $("sessionEnded").classList.remove("hidden");
  window.scrollTo({top:0,behavior:"smooth"});
 });
@@ -1442,7 +1442,8 @@ $("keepSession").addEventListener("click",()=>{
 $("confirmEndSession").addEventListener("click",()=>{
  sessionStorage.removeItem(RELOAD_COUNT_KEY);
  sessionStorage.removeItem(RELOAD_TIME_KEY);
- resetFormToHome();
+ // Сайттан шығады, бірақ браузердің өзін жаппайды.
+ window.location.replace("about:blank");
 });
 
 $("endSessionRestart").addEventListener("click",()=>{
