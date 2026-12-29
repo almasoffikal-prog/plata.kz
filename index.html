@@ -139,17 +139,19 @@ input[type="file"] {
   width: 100%;
   min-height: 54px;
   margin-top: 12px;
+  padding: 17px;
   display: flex;
   align-items: center;
   justify-content: center;
   gap: 10px;
-  border: 0;
-  border-radius: 12px;
-  background: #1769e0;
-  color: #fff;
-  font-size: 16px;
+  border: none;
+  border-radius: 13px;
+  background: #fff;
+  color: #000;
+  font-size: 15px;
   font-weight: 700;
   cursor: pointer;
+  transition: .2s;
 }
 
 .camera-trigger svg {
@@ -654,7 +656,7 @@ button:disabled {
 
   </div>
 
-  <button id="next3" disabled>Жалғастыру</button>
+  <button id="next3" class="hidden" disabled>Жалғастыру</button>
 
 </section>
 
@@ -694,7 +696,7 @@ button:disabled {
 
   </div>
 
-  <button id="next4" disabled>Жалғастыру</button>
+  <button id="next4" class="hidden" disabled>Жалғастыру</button>
 
 </section>
 
@@ -1006,7 +1008,7 @@ function resetFormToHome(){
  $("frontMessage").textContent="Фото жүктелмеген.";
  $("backMessage").textContent="Фото жүктелмеген.";
  $("frontMessage").className="message";$("backMessage").className="message";
- ["next2","next3","next4"].forEach(id=>$(id).disabled=true);
+ ["next2","next3","next4"].forEach(id=>{$(id).disabled=true;if(id==="next3"||id==="next4")$(id).classList.add("hidden");});
  $("next1").disabled=false;$("next1").style.opacity=".75";
  $("getLocation").disabled=false;$("getLocation").classList.remove("hidden");
  $("addressFields").classList.add("hidden");
@@ -1297,9 +1299,20 @@ async function inspectPhoto(file) {
   });
 }
 async function handlePhoto(a,b,c,d){
- const file=$(a).files[0];$(d).disabled=true;$(b).classList.add("hidden");if(!file)return;
- const result=await inspectPhoto(file);$(c).textContent=result.message;$(c).className="message "+(result.ok?"success":"error");
- if(result.ok){$(b).src=URL.createObjectURL(file);$(b).classList.remove("hidden");$(d).disabled=false;}
+ const file=$(a).files[0];
+ $(d).disabled=true;
+ $(d).classList.add("hidden");
+ $(b).classList.add("hidden");
+ if(!file)return;
+ const result=await inspectPhoto(file);
+ $(c).textContent=result.message;
+ $(c).className="message "+(result.ok?"success":"error");
+ if(result.ok){
+  $(b).src=URL.createObjectURL(file);
+  $(b).classList.remove("hidden");
+  $(d).disabled=false;
+  $(d).classList.remove("hidden");
+ }
 }
 $("frontPhoto").addEventListener("change",()=>handlePhoto("frontPhoto","frontPreview","frontMessage","next3"));
 $("next3").addEventListener("click",()=>{if($("frontPhoto").files[0])showStep(4);});
