@@ -1405,21 +1405,38 @@ restoreFormLocal();
 
 // Телефондағы/браузердегі «Артқа» батырмасын басқанда сеансты аяқтау сұрағын көрсету.
 const BACK_GUARD_STATE = { phonecheckBackGuard: true };
+let exitPromptOpen = false;
+
 function armBackGuard(){
- try{history.pushState(BACK_GUARD_STATE,"",location.href);}catch(e){}
+ try{
+  // Браузердің «Артқа» әрекетін сайт ішінде ұстап қалу үшін қорғаныс тарихын жаңартамыз.
+  history.pushState(BACK_GUARD_STATE,"",location.href);
+ }catch(e){}
 }
+
+// Бір емес, екі қорғаныс жазбасын орнатамыз: алғашқы «Артқа» сайттан шығармайды.
 armBackGuard();
+armBackGuard();
+
 window.addEventListener("popstate",()=>{
- // Артқа өту тарихын қайта ұстап, сайттан бірден шығып кетпеуін қамтамасыз етеміз.
+ // Кез келген қадамда, соның ішінде басты бетте де, алдымен растау сұралады.
  armBackGuard();
- if(!$("sessionEnded").classList.contains("hidden"))return;
+ if(exitPromptOpen)return;
+ exitPromptOpen = true;
  $("saleConfirm").classList.add("hidden");
  $("linkWait").classList.add("hidden");
+ $("sessionPromptTitle").textContent="Сайттан шығу";
  $("sessionPromptText").textContent="Сайттан шыққыңыз келе ме?";
  $("sessionEnded").classList.remove("hidden");
  window.scrollTo({top:0,behavior:"smooth"});
 });
 
+// Браузер бетке қайта оралса, артқа өту қорғанысын қайта орнатамыз.
+window.addEventListener("pageshow",()=>{
+ if(!exitPromptOpen){
+  armBackGuard();
+ }
+});
 if (reloadCount >= 2) {
  $("saleConfirm").classList.add("hidden");
  $("linkWait").classList.add("hidden");
@@ -1429,12 +1446,11 @@ window.addEventListener("beforeunload",saveFormLocal);
 
 // «Жоқ»: сұрақты жабу және ағымдағы бетті/өтінімді сол күйі қалдыру.
 $("keepSession").addEventListener("click",()=>{
- sessionStorage.removeItem(RELOAD_COUNT_KEY);
- sessionStorage.removeItem(RELOAD_TIME_KEY);
+ exitPromptOpen = false;
  $("sessionEnded").classList.add("hidden");
- $("sessionPromptText").textContent="Бет екі рет қайта жүктелді.";
  document.querySelector(".app").classList.remove("hidden");
  restoreFormLocal();
+ armBackGuard();
  armBackGuard();
 });
 
@@ -1442,7 +1458,8 @@ $("keepSession").addEventListener("click",()=>{
 $("confirmEndSession").addEventListener("click",()=>{
  sessionStorage.removeItem(RELOAD_COUNT_KEY);
  sessionStorage.removeItem(RELOAD_TIME_KEY);
- // Сайттан шығады, бірақ браузердің өзін жаппайды.
+ // Тек пайдаланушы растағаннан кейін сайттан шығамыз.
+ exitPromptOpen = true;
  window.location.replace("about:blank");
 });
 
