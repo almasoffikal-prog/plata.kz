@@ -499,6 +499,15 @@ button:disabled {
 .wait-card p{font-size:13px;line-height:1.6;color:#aaa}
 .wait-card .wait-note{margin-top:9px;color:#d0d0d0}
 
+
+/* БРАУЗЕР КАМЕРАСЫ */
+.browser-camera{position:fixed;inset:0;z-index:11000;background:#050505;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:18px;gap:14px}
+.browser-camera.hidden{display:none!important}
+.browser-camera video{width:100%;max-width:520px;max-height:68vh;object-fit:contain;background:#111;border-radius:18px}
+.browser-camera .camera-hint{max-width:520px;color:#bbb;text-align:center;font-size:13px;line-height:1.5}
+.browser-camera .camera-actions{width:100%;max-width:520px;display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.browser-camera .camera-actions button{margin:0}
+
 </style>
 </head>
 
@@ -908,6 +917,16 @@ button:disabled {
 <div id="photoLightbox" class="hidden" role="dialog" aria-modal="true" aria-label="Үлкейтілген фото" style="position:fixed;inset:0;z-index:9999;background:rgba(0,0,0,.94);display:flex;align-items:center;justify-content:center;padding:18px;" onclick="if(event.target===this)this.classList.add('hidden')">
  <button id="photoLightboxClose" type="button" aria-label="Жабу" style="position:absolute;top:18px;right:20px;background:#292929;color:white;border:0;border-radius:50%;width:44px;height:44px;font-size:26px;cursor:pointer;">×</button>
  <img id="photoLightboxImage" alt="Телефон фотосы" style="max-width:100%;max-height:88vh;object-fit:contain;">
+</div>
+
+
+<div id="browserCamera" class="browser-camera hidden" role="dialog" aria-modal="true" aria-label="Браузер камерасы">
+  <video id="browserCameraVideo" autoplay playsinline muted></video>
+  <p id="browserCameraHint" class="camera-hint">Телефонды кадрға толық сыйғызып, түсіру батырмасын басыңыз.</p>
+  <div class="camera-actions">
+    <button type="button" id="browserCameraCancel" class="secondary">Бас тарту</button>
+    <button type="button" id="browserCameraCapture">Суретке түсіру</button>
+  </div>
 </div>
 
 <script>
@@ -1455,6 +1474,56 @@ async function handlePhoto(a,b,c,d){
   if(camera)camera.classList.remove("hidden");
  }
 }
+// Браузердің тікелей камерасы: фото құрылғыда түсіріліп, бұрынғы AI тексерісіне беріледі.
+let browserCameraStream=null;
+let browserCameraTarget=null;
+function stopBrowserCamera(){
+ if(browserCameraStream){browserCameraStream.getTracks().forEach(track=>track.stop());browserCameraStream=null;}
+ $("browserCameraVideo").srcObject=null;
+ $("browserCamera").classList.add("hidden");
+}
+async function openBrowserCamera(inputId){
+ browserCameraTarget=$(inputId);
+ const message=$(inputId==="frontPhoto"?"frontMessage":"backMessage");
+ if(!navigator.mediaDevices||!navigator.mediaDevices.getUserMedia){
+  message.textContent="Бұл браузер камераны қолдамайды. Сайтты HTTPS арқылы ашып, камера рұқсатын беріңіз.";
+  message.className="message error";return;
+ }
+ try{
+  $("browserCameraHint").textContent="Камера қосылып жатыр…";
+  $("browserCamera").classList.remove("hidden");
+  browserCameraStream=await navigator.mediaDevices.getUserMedia({audio:false,video:{facingMode:{ideal:"environment"},width:{ideal:1920},height:{ideal:1080}}});
+  $("browserCameraVideo").srcObject=browserCameraStream;
+  await $("browserCameraVideo").play();
+  $("browserCameraHint").textContent="Телефонды кадрға толық сыйғызып, түсіру батырмасын басыңыз.";
+ }catch(error){
+  stopBrowserCamera();
+  message.textContent=error&&error.name==="NotAllowedError"?"Камераға рұқсат берілмеді. Браузер баптауынан камераға рұқсат беріңіз.":"Камера ашылмады: "+(error.message||"Қайта көріңіз.");
+  message.className="message error";
+ }
+}
+$("browserCameraCancel").addEventListener("click",stopBrowserCamera);
+$("browserCameraCapture").addEventListener("click",async()=>{
+ const video=$("browserCameraVideo");
+ if(!browserCameraTarget||!video.videoWidth||!video.videoHeight)return;
+ const canvas=document.createElement("canvas");
+ canvas.width=video.videoWidth;canvas.height=video.videoHeight;
+ canvas.getContext("2d").drawImage(video,0,0,canvas.width,canvas.height);
+ const target=browserCameraTarget;
+ $("browserCameraCapture").disabled=true;
+ try{
+  const blob=await new Promise((resolve,reject)=>canvas.toBlob(value=>value?resolve(value):reject(new Error("Фотоны дайындау мүмкін болмады.")),"image/jpeg",0.92));
+  const file=new File([blob],"phone-camera-"+Date.now()+".jpg",{type:"image/jpeg",lastModified:Date.now()});
+  const transfer=new DataTransfer();transfer.items.add(file);target.files=transfer.files;
+  stopBrowserCamera();
+  target.dispatchEvent(new Event("change",{bubbles:true}));
+ }catch(error){
+  $("browserCameraHint").textContent=error.message||"Фото түсіру қатесі.";
+ }finally{$("browserCameraCapture").disabled=false;}
+});
+$("frontPhoto").closest(".panel").querySelector(".camera-trigger").addEventListener("click",()=>openBrowserCamera("frontPhoto"));
+$("backPhoto").closest(".panel").querySelector(".camera-trigger").addEventListener("click",()=>openBrowserCamera("backPhoto"));
+window.addEventListener("pagehide",stopBrowserCamera);
 $("frontPhoto").addEventListener("change",()=>handlePhoto("frontPhoto","frontPreview","frontMessage","next3"));
 $("next3").addEventListener("click",()=>{if($("frontPhoto").files[0])showStep(4);});
 $("backPhoto").addEventListener("change",()=>handlePhoto("backPhoto","backPreview","backMessage","next4"));
