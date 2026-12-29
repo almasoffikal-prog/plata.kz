@@ -1361,8 +1361,14 @@ async function handlePhoto(a,b,c,d){
   }
   const detection=await detectPhone(file);
   if(!detection.found) {
-   $(c).textContent="AI телефонды нақты тани алмады. Табылған нысандар: " + detection.best + ". Телефонды жақынырақ, жарық жерде түсіріп көріңіз.";
-   $(c).className="message error";
+   // AI кейбір телефондардың артқы жағын немесе қаптамасын тани алмауы мүмкін.
+   // Сапа тексерісінен өткен фотоны AI қатесі үшін бұғаттамаймыз.
+   $(c).textContent="AI телефонды нақты тани алмады (" + detection.best + "), бірақ фото қабылданды. Телефон толық кадрда тұрғанын өзіңіз тексеріңіз.";
+   $(c).className="message";
+   $(b).src=URL.createObjectURL(file);
+   $(b).classList.remove("hidden");
+   $(d).disabled=false;
+   $(d).classList.remove("hidden");
    return;
   }
   $(c).textContent="Телефон анықталды. Фото сапасы жарамды. " +
