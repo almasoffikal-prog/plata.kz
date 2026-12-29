@@ -139,7 +139,8 @@ async function createOffer(request, env) {
   const keys = photos.map((photo, i) => "offers/" + id + "/photo" + (i + 1) + "." + photoExt(photo.type));
   const shortId = createShortCode();
   const offerUrl = new URL("/o/" + shortId, new URL(request.url).origin).toString();
-  const whatsappUrl = "https://wa.me/77055406412?text=" + encodeURIComponent(offerUrl);
+  const whatsappMessage = "Сәлеметсіз бе! Телефонымды сатуға өтінім қалдырдым. Телефонның мәліметтері мен фотолары мына сілтемеде: " + offerUrl;
+  const whatsappUrl = "https://wa.me/77055406412?text=" + encodeURIComponent(whatsappMessage);
   const offer = {
     id, model, memory, price, address, notes,
     latitude: hasLocation ? latitude : null,
