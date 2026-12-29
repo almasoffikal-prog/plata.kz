@@ -555,7 +555,6 @@ button:disabled {
       <button data-gb="128">128 ГБ</button>
       <button data-gb="256">256 ГБ</button>
       <button data-gb="512">512 ГБ</button>
-      <button data-gb="Білмим">Білмим</button>
     </div>
 
     <p class="message">
@@ -822,7 +821,6 @@ const prices = {
   128: 3000,
   256: 4000,
   512: 5000,
-  "Білмим": 0
 };
 
 
@@ -1268,7 +1266,7 @@ let salePromptTimer=null;
 function showReceipt(){
  const parts=[$("city").value.trim(),$("street").value.trim(),$("house").value.trim()].filter(Boolean);
  $("progressBar").style.width="100%";$("stepLabel").textContent="Дайын";
- $("rModel").textContent=selectedModel;$("rStorage").textContent=selectedGB==="Білмим"?"Білмим":selectedGB+" ГБ";
+ $("rModel").textContent=selectedModel;$("rStorage").textContent=selectedGB+" ГБ";
  $("rAddress").textContent=parts.length?parts.join(", "):"Көрсетілмеген";
  $("rPrice").textContent=prices[selectedGB]===0?"Тексеруден кейін":prices[selectedGB].toLocaleString("kk-KZ")+" ₸";
  $("receiptSection").classList.remove("hidden");$("confirmPrice").textContent=prices[selectedGB]===0?"Тексеруден кейін":prices[selectedGB].toLocaleString("kk-KZ")+" ₸";
@@ -1328,7 +1326,7 @@ $("saleYes").addEventListener("click",async()=>{
   const operation=(async()=>{
    const form=new FormData();
    form.append("model",selectedModel);
-   form.append("memory",selectedGB==="Білмим"?"Білмим":selectedGB+" ГБ");
+   form.append("memory",selectedGB+" ГБ");
    form.append("price",String(price));form.append("address",address);form.append("notes","");
    if(latitude!==null&&longitude!==null){form.append("latitude",String(latitude));form.append("longitude",String(longitude));}
    const [smallFront,smallBack]=await Promise.all([
