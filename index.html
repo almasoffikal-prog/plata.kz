@@ -1458,11 +1458,11 @@ $("keepSession").addEventListener("click",()=>{
 $("confirmEndSession").addEventListener("click",()=>{
  sessionStorage.removeItem(RELOAD_COUNT_KEY);
  sessionStorage.removeItem(RELOAD_TIME_KEY);
- // Растағаннан кейін сайттың бастапқы басты бетіне қайтарамыз.
+ // Растағаннан кейін сайттың нақты негізгі URL-мекенжайына өтеміз.
  exitPromptOpen = false;
  $("sessionEnded").classList.add("hidden");
- resetFormToHome();
- armBackGuard();
+ localStorage.removeItem(FORM_SAVE_KEY);
+ window.location.replace(new URL("/", window.location.origin).href);
 });
 
 $("endSessionRestart").addEventListener("click",()=>{
