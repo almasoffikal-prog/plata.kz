@@ -1713,6 +1713,7 @@ async function handlePhoto(a,b,c,d){
  const panel=input.closest(".panel");
  const camera=panel ? panel.querySelector(".camera-trigger") : null;
  const file=input.files && input.files.length ? input.files[0] : null;
+ let photoAccepted=false;
 
  next.disabled=true;
  next.classList.add("hidden");
@@ -1752,14 +1753,16 @@ async function handlePhoto(a,b,c,d){
   message.className="message success";
   next.disabled=false;
   next.classList.remove("hidden");
+  photoAccepted=true;
  } catch(error) {
   console.error("AI фото тексеру қатесі:",error);
   const detail=(error&&(error.message||error.toString()))?String(error.message||error.toString()):"Белгісіз қате";
   message.textContent="AI тексеруі орындалмады: "+detail.slice(0,220)+". Қайта түсіріп көріңіз.";
   message.className="message error";
  } finally {
-  // Тексеру аяқталған соң камера батырмасы қайта шығады: қажет болса фотоны қайта түсіруге болады.
-  if(camera)camera.classList.remove("hidden");
+  // Фото сәтті қабылданса, камера батырмасын жасырын қалдырамыз.
+  // Қате болса ғана камераны қайта ашу мүмкіндігі көрсетіледі.
+  if(camera)camera.classList.toggle("hidden",photoAccepted);
  }
 }
 // Браузердің тікелей камерасы: фото құрылғыда түсіріліп, бұрынғы AI тексерісіне беріледі.
