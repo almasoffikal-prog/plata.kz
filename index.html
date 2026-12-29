@@ -970,16 +970,12 @@ if (navigationEntry && navigationEntry.type === "reload") {
  reloadCount += 1;
  sessionStorage.setItem(RELOAD_COUNT_KEY, String(reloadCount));
 }
+// Негізгі бетті ешқашан жасырмаймыз: растау терезесі оның үстінен шығады.
+restoreFormLocal();
 if (reloadCount >= 2) {
- document.querySelector(".app").classList.add("hidden");
  $("saleConfirm").classList.add("hidden");
  $("linkWait").classList.add("hidden");
- $("addressConfirmPage").classList.add("hidden");
- $("receiptSection").classList.add("hidden");
- $("sharedOfferPage").classList.add("hidden");
  $("sessionEnded").classList.remove("hidden");
-} else {
- restoreFormLocal();
 }
 window.addEventListener("beforeunload",saveFormLocal);
 
