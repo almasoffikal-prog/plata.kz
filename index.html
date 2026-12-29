@@ -1447,27 +1447,38 @@ function showReceipt(){
 }
 // Жіберу алдында фотоларды браузерде JPEG форматына оңтайландыру.
 async function compressOfferPhoto(file){
- if(!file)return file;
- const MAX_EDGE=1600;
+ if(!file)throw new Error("Фото таңдалмаған.");
+ if(!file.type || !file.type.startsWith("image/"))throw new Error("Файл сурет форматы емес. Камерамен қайта түсіріңіз.");
  let bitmap;
  try{
   bitmap=await createImageBitmap(file,{imageOrientation:"from-image"});
- }catch{
-  throw new Error("Фотосуретті ашу мүмкін болмады. Басқа фото таңдаңыз.");
+ }catch(error){
+  throw new Error("Бұл фото форматын браузер аша алмады (мысалы HEIC). Камерадан JPG түрінде қайта түсіріңіз.");
  }
  try{
-  const scale=Math.min(1,MAX_EDGE/Math.max(bitmap.width,bitmap.height));
-  const width=Math.max(1,Math.round(bitmap.width*scale));
-  const height=Math.max(1,Math.round(bitmap.height*scale));
-  const canvas=document.createElement("canvas");
-  canvas.width=width;canvas.height=height;
-  const ctx=canvas.getContext("2d",{alpha:false});
-  if(!ctx)throw new Error("Фотоны өңдеу мүмкін болмады.");
-  ctx.drawImage(bitmap,0,0,width,height);
-  const blob=await new Promise((resolve,reject)=>{
-   canvas.toBlob(result=>result?resolve(result):reject(new Error("Фотосуретті қысу мүмкін болмады.")),"image/jpeg",0.82);
-  });
-  return new File([blob],file.name.replace(/\.[^.]+$/,"")+".jpg",{type:"image/jpeg",lastModified:Date.now()});
+  // Cloudflare R2-ге жіберер алдында барлық форматты JPG-ге айналдырып,
+  // 8 МБ шегінен төмен ұстаймыз.
+  let edge=1440, quality=0.78, blob=null;
+  while(edge>=800){
+   const scale=Math.min(1,edge/Math.max(bitmap.width,bitmap.height));
+   const width=Math.max(1,Math.round(bitmap.width*scale));
+   const height=Math.max(1,Math.round(bitmap.height*scale));
+   const canvas=document.createElement("canvas");
+   canvas.width=width;canvas.height=height;
+   const ctx=canvas.getContext("2d",{alpha:false});
+   if(!ctx)throw new Error("Фотоны өңдеу мүмкін болмады.");
+   ctx.fillStyle="#fff";ctx.fillRect(0,0,width,height);
+   ctx.drawImage(bitmap,0,0,width,height);
+   blob=await new Promise((resolve,reject)=>{
+    canvas.toBlob(result=>result?resolve(result):reject(new Error("Фотосуретті JPG форматына айналдыру мүмкін болмады.")),"image/jpeg",quality);
+   });
+   if(blob.size<=7*1024*1024)break;
+   edge=Math.round(edge*0.82);
+   quality=Math.max(0.48,quality-0.08);
+  }
+  if(!blob || blob.size>7*1024*1024)throw new Error("Фото көлемі әлі үлкен. Анығырақ емес, кішірек өлшеммен қайта түсіріңіз.");
+  const base=(file.name||"phone-photo").replace(/\.[^.]+$/,"")||"phone-photo";
+  return new File([blob],base+".jpg",{type:"image/jpeg",lastModified:Date.now()});
  }finally{bitmap.close();}
 }
 let offerSubmitting=false;
@@ -1506,6 +1517,7 @@ $("saleYes").addEventListener("click",async()=>{
    form.append("photo1",smallFront,smallFront.name);
    form.append("photo2",smallBack,smallBack.name);
    const response=await fetch("/api/offers",{method:"POST",body:form,signal:controller.signal});
+   if(!response.ok && response.status>=500)throw new Error("Сервер фотоларды сақтай алмады (HTTP "+response.status+"). Біраздан соң қайталап көріңіз.");
    let result;
    try{result=await response.json();}
    catch{throw new Error("Серверден дұрыс жауап келмеді. Кейінірек қайталап көріңіз.");}
