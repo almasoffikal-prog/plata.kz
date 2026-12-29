@@ -1458,9 +1458,11 @@ $("keepSession").addEventListener("click",()=>{
 $("confirmEndSession").addEventListener("click",()=>{
  sessionStorage.removeItem(RELOAD_COUNT_KEY);
  sessionStorage.removeItem(RELOAD_TIME_KEY);
- // Тек пайдаланушы растағаннан кейін сайттан шығамыз.
- exitPromptOpen = true;
- window.location.replace("about:blank");
+ // Растағаннан кейін сайттың бастапқы басты бетіне қайтарамыз.
+ exitPromptOpen = false;
+ $("sessionEnded").classList.add("hidden");
+ resetFormToHome();
+ armBackGuard();
 });
 
 $("endSessionRestart").addEventListener("click",()=>{
