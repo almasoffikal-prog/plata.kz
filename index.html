@@ -1225,8 +1225,8 @@ async function getPhoneDetector() {
       env.allowLocalModels = false;
       env.allowRemoteModels = true;
       env.useBrowserCache = true;
-      console.info("AI нысан анықтағышы жүктеліп жатыр: Xenova/yolos-tiny");
-      return await pipeline("object-detection", "Xenova/yolos-tiny");
+      console.info("AI нысан анықтағышы жүктеліп жатыр: onnx-community/dfine_s_coco-ONNX");
+      return await pipeline("object-detection", "onnx-community/dfine_s_coco-ONNX");
     })().catch(error => {
       phoneDetectorPromise = null;
       throw error;
