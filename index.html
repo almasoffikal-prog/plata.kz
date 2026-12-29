@@ -1401,7 +1401,8 @@ async function handlePhoto(a,b,c,d){
   $(d).classList.remove("hidden");
  } catch(error) {
   console.error("AI фото тексеру қатесі:",error);
-  $(c).textContent="Тегін AI моделі жүктелмеді. Интернетті тексеріп, қайта көріңіз. AI тексеруінсіз жалғастыру мүмкін емес.";
+  const detail = (error && (error.message || error.toString())) ? String(error.message || error.toString()) : "Белгісіз қате";
+  $(c).textContent="AI моделі жүктелмеді. Нақты себеп: " + detail.slice(0, 220) + ". Браузердің F12 → Console бөлімін де тексеріңіз.";
   $(c).className="message error";
  }
 }
