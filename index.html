@@ -1359,10 +1359,15 @@ async function handlePhoto(a,b,c,d){
    $(c).className="message error";
    return;
   }
-  // Ауыр AI моделін фото түсірудің негізгі ағынында іске қоспаймыз:
-  // бұл әлсіз телефондарда интерфейсті қатырып тастауы мүмкін.
-  // Фото сапасы тексерілді; AI жалған теріс нәтиже беріп, фотосуретті бұғаттамайды.
-  $(c).textContent="Фото сапасы жарамды. Телефон кадрда толық тұрғанын тексеріп, жалғастырыңыз.";
+  // Қатаң режим: AI телефонды анықтамаса, келесі қадамға өткізбейміз.
+  $(c).textContent="AI телефонды тексеріп жатыр. Күте тұрыңыз...";
+  const detection=await detectPhone(file);
+  if(!detection.found) {
+   $(c).textContent="Телефон анықталмады. Басқа заттың суретін өткізуге болмайды. Телефонды толық кадрға түсіріп, қайта түсіріңіз. Анықталған нысандар: " + detection.best;
+   $(c).className="message error";
+   return;
+  }
+  $(c).textContent="Телефон анықталды. Фото сапасы жарамды.";
   $(c).className="message success";
   $(b).src=URL.createObjectURL(file);
   $(b).classList.remove("hidden");
