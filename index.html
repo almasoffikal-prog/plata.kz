@@ -759,9 +759,13 @@ button:disabled {
   </div>
 </div>
 <div id="sessionEnded" class="session-ended hidden">
-  <h1>Сеанс аяқталды</h1>
-  <p>Бет бірнеше рет қайта жүктелді. Жаңа өтінім бастау үшін төмендегі батырманы басыңыз.</p>
-  <button type="button" id="endSessionRestart" style="max-width:320px;">Сеансты аяқтау және басты бетке өту</button>
+  <h1 id="sessionPromptTitle">Сеансты аяқтайсыз ба?</h1>
+  <p id="sessionPromptText">Бет екі рет қайта жүктелді. Сеансты аяқтағыңыз келе ме?</p>
+  <div id="sessionPromptActions" style="display:flex;gap:12px;justify-content:center;flex-wrap:wrap;">
+    <button type="button" id="confirmEndSession" style="max-width:220px;">Иә, аяқтау</button>
+    <button type="button" id="keepSession" class="no" style="max-width:220px;">Жоқ, жалғастыру</button>
+  </div>
+  <button type="button" id="endSessionRestart" class="hidden" style="max-width:320px;">Жаңа өтінімді бастау</button>
 </div>
 
 <div class="footer">PhoneCheck © 2026</div>
@@ -958,7 +962,7 @@ async function restoreFormLocal(){
  if(d.receipt){showReceipt();return;}
  const step=Math.min(5,Math.max(1,Number(d.step)||1));showStep(step);
 }
-// Бір сеанстағы қайта жүктеулерді санау. Төртінші қайта жүктеуде ағымдағы өтінім жабылады.
+// Екі рет қайта жүктелгеннен кейін сеансты аяқтау туралы сұрау.
 const RELOAD_COUNT_KEY = "phonecheck_reload_count_v1";
 const navigationEntry = performance.getEntriesByType("navigation")[0];
 let reloadCount = Number(sessionStorage.getItem(RELOAD_COUNT_KEY) || "0");
@@ -966,8 +970,7 @@ if (navigationEntry && navigationEntry.type === "reload") {
  reloadCount += 1;
  sessionStorage.setItem(RELOAD_COUNT_KEY, String(reloadCount));
 }
-const sessionLimitReached = reloadCount >= 4;
-if (sessionLimitReached) {
+if (reloadCount >= 2) {
  document.querySelector(".app").classList.add("hidden");
  $("saleConfirm").classList.add("hidden");
  $("linkWait").classList.add("hidden");
@@ -980,11 +983,25 @@ if (sessionLimitReached) {
 }
 window.addEventListener("beforeunload",saveFormLocal);
 
+$("keepSession").addEventListener("click",()=>{
+ $("sessionEnded").classList.add("hidden");
+ document.querySelector(".app").classList.remove("hidden");
+ restoreFormLocal();
+});
+
+$("confirmEndSession").addEventListener("click",()=>{
+ localStorage.removeItem(FORM_SAVE_KEY);
+ indexedDB.deleteDatabase(PHOTO_DB_NAME);
+ $("sessionPromptTitle").textContent = "Сеанс аяқталды";
+ $("sessionPromptText").textContent = "Ескі өтінім жабылды. Жаңа өтінімді бастауға болады.";
+ $("sessionPromptActions").classList.add("hidden");
+ $("endSessionRestart").classList.remove("hidden");
+});
+
 $("endSessionRestart").addEventListener("click",()=>{
  sessionStorage.removeItem(RELOAD_COUNT_KEY);
  resetFormToHome();
 });
-
 
 // ҚАДАМДАР
 
