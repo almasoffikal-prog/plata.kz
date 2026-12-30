@@ -2366,54 +2366,89 @@ $("openPhoneSaleSection").addEventListener("click",()=>{
   },3000);
 });
 
-// Толық экран: скрипт HTML соңына дейін орындалғаннан кейін элементтерге байланысады.
+// Толық экран басқаруы: DOM толық жүктелгеннен кейін іске қосылады.
 function initFullscreenControls(){
   const prompt=document.getElementById("fullscreenPrompt");
   if(!prompt) return;
+
   const button=prompt.querySelector("button");
+  const target=document.documentElement;
+
+  function isFullscreen(){
+    return Boolean(
+      document.fullscreenElement ||
+      document.webkitFullscreenElement ||
+      document.msFullscreenElement
+    );
+  }
+
   function sync(){
-    const active=Boolean(document.fullscreenElement||document.webkitFullscreenElement);
+    const active=isFullscreen();
     prompt.classList.toggle("hidden",active);
     prompt.setAttribute("aria-hidden",active?"true":"false");
+    document.body.classList.toggle("fullscreen-active",active);
   }
+
   async function enter(){
+    if(isFullscreen()){
+      sync();
+      return;
+    }
+
     try{
-      const target=document.documentElement;
-      if(document.fullscreenElement||document.webkitFullscreenElement){sync();return;}
+      // Параметрсіз шақыру браузерлер арасында үйлесімдірек.
       if(target.requestFullscreen){
-        await target.requestFullscreen({navigationUI:"hide"});
+        await target.requestFullscreen();
       }else if(target.webkitRequestFullscreen){
         target.webkitRequestFullscreen();
+      }else if(target.msRequestFullscreen){
+        target.msRequestFullscreen();
       }else{
-        prompt.classList.remove("hidden");
-        console.warn("Бұл браузер Fullscreen API қолдамайды.");
+        // iOS Safari сияқты Fullscreen API жоқ браузерлерде
+        // сайтты қолдануға кедергі жасамай, экран өлшеміне бейімдейміз.
+        document.body.classList.add("fullscreen-fallback");
+        prompt.classList.add("hidden");
+        prompt.setAttribute("aria-hidden","true");
+        return;
       }
     }catch(error){
-      prompt.classList.remove("hidden");
-      console.warn("Толық экранға өту қатесі:",error);
+      console.warn("Толық экранға өту мүмкін болмады:",error);
+      // Қате болса да пайдаланушы сайтқа кіре алуы керек.
+      document.body.classList.add("fullscreen-fallback");
+      prompt.classList.add("hidden");
+      prompt.setAttribute("aria-hidden","true");
+      return;
     }
+
     sync();
   }
+
   button?.addEventListener("click",event=>{
     event.preventDefault();
     event.stopPropagation();
     enter();
   });
+
   prompt.addEventListener("click",event=>{
-    if(event.target===prompt||event.target===prompt.querySelector("img")) enter();
+    if(event.target===prompt || event.target===prompt.querySelector("img")) enter();
   });
+
   prompt.addEventListener("keydown",event=>{
-    if(event.key==="Enter"||event.key===" "){event.preventDefault();enter();}
+    if(event.key==="Enter" || event.key===" "){
+      event.preventDefault();
+      enter();
+    }
   });
+
   document.addEventListener("fullscreenchange",sync);
   document.addEventListener("webkitfullscreenchange",sync);
+  document.addEventListener("MSFullscreenChange",sync);
   sync();
 }
-if(document.readyState==="loading"){
-  document.addEventListener("DOMContentLoaded",initFullscreenControls,{once:true});
-}else{
-  initFullscreenControls();
-}
+
+// Скрипт prompt элементінен бұрын тұрса да, оны өткізіп алмау үшін
+// инициализацияны DOMContentLoaded оқиғасына байлаймыз.
+document.addEventListener("DOMContentLoaded",initFullscreenControls,{once:true});
 
 </script>
 
