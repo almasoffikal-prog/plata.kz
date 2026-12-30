@@ -1,0 +1,482 @@
+<!DOCTYPE html>
+<html lang="kk">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>PhoneCheck - Сеанс және Свайп</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        body {
+            background-color: #000000;
+            color: #ffffff;
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+            overflow: hidden;
+            touch-action: pan-y;
+        }
+        .screen {
+            transition: transform 0.35s cubic-bezier(0.25, 0.8, 0.25, 1), opacity 0.35s ease;
+            will-change: transform, opacity;
+        }
+        .swipe-hint {
+            animation: pulse-right 2s infinite;
+        }
+        @keyframes pulse-right {
+            0%, 100% { transform: translateX(0); opacity: 0.6; }
+            50% { transform: translateX(8px); opacity: 1; }
+        }
+        .modal-enter {
+            animation: modalPop 0.25s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+        }
+        @keyframes modalPop {
+            0% { opacity: 0; transform: translate(-50%, -20px) scale(0.95); }
+            100% { opacity: 1; transform: translate(-50%, 0) scale(1); }
+        }
+        .no-select {
+            user-select: none;
+            -webkit-user-select: none;
+        }
+        /* Автоматты нұсқаулық (қол анимациясы) */
+        .auto-hand-guide {
+            animation: swipeGuideHand 2.4s ease-in-out infinite;
+        }
+        @keyframes swipeGuideHand {
+            0% { transform: translate(-50px, -50%) scale(0.95); opacity: 0; }
+            15% { transform: translate(-50px, -50%) scale(1); opacity: 1; }
+            65% { transform: translate(85px, -50%) scale(1); opacity: 1; }
+            85% { transform: translate(85px, -50%) scale(0.95); opacity: 0; }
+            100% { transform: translate(-50px, -50%) scale(0.95); opacity: 0; }
+        }
+    </style>
+</head>
+<body class="h-screen w-screen flex items-center justify-center bg-black no-select">
+
+    <!-- Мобильді экран контейнері -->
+    <div id="app" class="relative w-full max-w-md h-full max-h-[850px] bg-[#0a0a0a] overflow-hidden shadow-2xl border border-zinc-900 flex flex-col">
+
+        <!-- 1. БАСТЫ БЕТ (HOME) -->
+        <div id="screen-home" class="screen absolute inset-0 flex flex-col justify-between p-6 z-10 bg-black">
+            <div class="mt-16 text-center">
+                <h1 class="text-4xl font-extrabold tracking-tight leading-tight">Қажетті бөлімді<br>таңдаңыз</h1>
+                <p class="text-zinc-500 text-sm mt-3">Бастау үшін төмендегі бөлімді басыңыз</p>
+            </div>
+
+            <div class="bg-[#161616] rounded-2xl border border-zinc-800 overflow-hidden mb-12">
+                <button id="btn-plata" onclick="startSession('Плата бағасы')" class="w-full flex items-center justify-between p-4 hover:bg-zinc-800/60 transition border-b border-zinc-800/80 text-left">
+                    <div class="flex items-center gap-4">
+                        <div class="w-11 h-11 rounded-xl bg-zinc-800 flex items-center justify-center text-white">
+                            <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" d="M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 001.065 2.572c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 00-2.572 1.065c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 00-1.065-2.572c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 001.066-2.573c-.94-1.543.826-3.31 2.37-2.37.996.608 2.296.07 2.572-1.065z"/><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"/></svg>
+                        </div>
+                        <div>
+                            <div class="font-semibold text-base">Плата бағасы</div>
+                            <div class="text-xs text-zinc-400">Құрылғы бөлшектерін есептеу</div>
+                        </div>
+                    </div>
+                    <svg class="w-5 h-5 text-zinc-500" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7"/></svg>
+                </button>
+
+                <button onclick="startSession('Телефон сату')" class="w-full flex items-center justify-between p-4 hover:bg-zinc-800/60 transition text-left">
+                    <div class="flex items-center gap-4">
+                        <div class="w-11 h-11 rounded-xl bg-blue-600 flex items-center justify-center text-white">
+                            <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" d="M12 18h.01M8 21h8a2 2 0 002-2V5a2 2 0 00-2-2H8a2 2 0 00-2 2v14a2 2 0 002 2z"/></svg>
+                        </div>
+                        <div>
+                            <div class="font-semibold text-base">Телефон сату</div>
+                            <div class="text-xs text-zinc-400">Смартфонды жылдам бағалау</div>
+                        </div>
+                    </div>
+                    <svg class="w-5 h-5 text-zinc-500" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7"/></svg>
+                </button>
+            </div>
+
+            <div class="text-center text-xs text-zinc-600">PhoneCheck © 2026</div>
+        </div>
+
+        <!-- 2. СЕАНС БЕТІ (STEP 1 & 2) -->
+        <div id="screen-session" class="screen absolute inset-0 flex flex-col justify-between p-6 z-20 bg-[#0d0d0d]" style="transform: translateX(100%);">
+            <!-- Жоғарғы прогресс -->
+            <div>
+                <div class="flex items-center justify-between mb-3">
+                    <span id="step-indicator" class="text-sm font-semibold text-white">1 / 5</span>
+                    <button onclick="triggerBackOrModal()" class="w-8 h-8 rounded-full bg-zinc-800/80 hover:bg-zinc-700 flex items-center justify-center text-zinc-300 transition">
+                        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/></svg>
+                    </button>
+                </div>
+                <div class="w-full h-1 bg-zinc-800 rounded-full overflow-hidden">
+                    <div id="progress-bar" class="h-full bg-white transition-all duration-300" style="width: 20%;"></div>
+                </div>
+
+                <!-- Свайп кеңесі -->
+                <div class="mt-4 flex items-center justify-center gap-2 bg-zinc-900/80 border border-zinc-800 rounded-full py-1.5 px-3 w-fit mx-auto">
+                    <span class="text-[11px] text-zinc-400">Экран ортасынан оңға қарай свайп жасаңыз</span>
+                    <svg class="w-3.5 h-3.5 text-zinc-300 swipe-hint" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M14 5l7 7m0 0l-7 7m7-7H3"/></svg>
+                </div>
+            </div>
+
+            <!-- 1-қадам контенті -->
+            <div id="step-1-content" class="hidden flex-1 flex-col justify-center my-4">
+                <h2 class="text-2xl font-bold mb-6">Телефоныңыз қандай?</h2>
+                <div class="flex justify-center mb-6">
+                    <div class="w-28 h-28 rounded-2xl border border-zinc-800 bg-black flex items-center justify-center">
+                        <svg class="w-16 h-16 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M12 18h.01M8 21h8a2 2 0 002-2V5a2 2 0 00-2-2H8a2 2 0 00-2 2v14a2 2 0 002 2z"/><circle cx="16" cy="16" r="4" fill="white" stroke="black" stroke-width="1.5"/><path d="M16 14.5v.01M16 16v1.5" stroke="black" stroke-width="1.5" stroke-linecap="round"/></svg>
+                    </div>
+                </div>
+                <p class="text-xs text-zinc-400 mb-3">Телефон моделін жазыңыз немесе ұсыныстардан таңдаңыз.</p>
+                <div class="bg-[#161616] border border-zinc-800 rounded-2xl p-4">
+                    <label class="text-xs text-zinc-400 block mb-2">Телефон моделі</label>
+                    <input id="phone-model-input" type="text" placeholder="Мысалы: iPhone 13" oninput="checkStep1()" class="w-full bg-zinc-900/90 border border-zinc-700 rounded-xl px-4 py-3 text-sm text-white focus:outline-none focus:border-zinc-500 placeholder-zinc-500">
+                    <p class="text-[11px] text-zinc-500 mt-2">Модель атауын енгізіп көрсеңіз, сеанс «басталған» болып саналады.</p>
+                </div>
+            </div>
+
+            <!-- 2-қадам контенті -->
+            <div id="step-2-content" class="flex-1 flex flex-col justify-center my-4">
+                <h2 class="text-2xl font-bold mb-6">Жады көлемі</h2>
+                <div class="flex justify-center mb-6">
+                    <div class="w-28 h-28 rounded-2xl border border-zinc-800 bg-black flex items-center justify-center">
+                        <!-- Сіз жіберген фотодағы телефон мен «i» белгішесі -->
+                        <svg class="w-20 h-20 text-white" viewBox="0 0 64 64" fill="none" xmlns="http://www.w3.org/2000/svg">
+                            <rect x="18" y="8" width="24" height="44" rx="5" stroke="white" stroke-width="3"/>
+                            <path d="M26 13H34" stroke="white" stroke-width="2.5" stroke-linecap="round"/>
+                            <path d="M15 20V25" stroke="white" stroke-width="2.5" stroke-linecap="round"/>
+                            <path d="M15 28V33" stroke="white" stroke-width="2.5" stroke-linecap="round"/>
+                            <path d="M45 22V28" stroke="white" stroke-width="2.5" stroke-linecap="round"/>
+                            <circle cx="42" cy="42" r="10" fill="white" stroke="black" stroke-width="2"/>
+                            <circle cx="42" cy="37.5" r="1.5" fill="black"/>
+                            <path d="M42 41.5V46.5" stroke="black" stroke-width="2.5" stroke-linecap="round"/>
+                        </svg>
+                    </div>
+                </div>
+                <p class="text-xs text-zinc-400 mb-3">Телефоныңыздың жады көлемін таңдаңыз.</p>
+                <div class="bg-[#161616] border border-zinc-800 rounded-2xl p-4">
+                    <div class="grid grid-cols-2 gap-3">
+                        <button onclick="selectStorage(this, '32 ГБ')" class="storage-btn py-3 rounded-xl bg-zinc-700 border border-white text-sm font-semibold hover:bg-zinc-600 transition">32 ГБ</button>
+                        <button onclick="selectStorage(this, '64 ГБ')" class="storage-btn py-3 rounded-xl bg-zinc-800/80 border border-zinc-700 text-sm font-semibold hover:bg-zinc-700 transition">64 ГБ</button>
+                        <button onclick="selectStorage(this, '128 ГБ')" class="storage-btn py-3 rounded-xl bg-zinc-800/80 border border-zinc-700 text-sm font-semibold hover:bg-zinc-700 transition">128 ГБ</button>
+                        <button onclick="selectStorage(this, '256 ГБ')" class="storage-btn py-3 rounded-xl bg-zinc-800/80 border border-zinc-700 text-sm font-semibold hover:bg-zinc-700 transition">256 ГБ</button>
+                        <button onclick="selectStorage(this, '512 ГБ')" class="storage-btn py-3 rounded-xl bg-zinc-800/80 border border-zinc-700 text-sm font-semibold hover:bg-zinc-700 transition">512 ГБ</button>
+                        <button onclick="selectStorage(this, '1 ТБ')" class="storage-btn py-3 rounded-xl bg-zinc-800/80 border border-zinc-700 text-sm font-semibold hover:bg-zinc-700 transition">1 ТБ</button>
+                    </div>
+                    <p class="text-[11px] text-zinc-500 mt-3">Нақты жады көлемін маман телефонды тексерген кезде салыстырады.</p>
+                </div>
+            </div>
+
+            <!-- Төменгі батырма -->
+            <div>
+                <button id="btn-continue" onclick="nextStep()" class="w-full py-4 rounded-2xl bg-zinc-500/80 text-black font-bold text-base hover:bg-zinc-300 transition active:scale-[0.98]">
+                    Жалғастыру
+                </button>
+                <div class="text-center text-xs text-zinc-600 mt-4">PhoneCheck © 2026</div>
+            </div>
+
+            <!-- Свайп кезіндегі оңға қарай жылжу индикаторы -->
+            <div id="swipe-badge" class="pointer-events-none absolute left-4 top-1/2 -translate-y-1/2 bg-white/15 backdrop-blur-md border border-white/20 rounded-full p-3 opacity-0 transition-opacity">
+                <svg class="w-6 h-6 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 19l-7-7m0 0l7-7m-7 7h18"/></svg>
+            </div>
+
+            <!-- Демонстрация кезінде қай жерден ұстап оңға жылжыту керектігін көрсететін таза нүкте (стикерсіз) -->
+            <div id="touch-dot" class="pointer-events-none hidden absolute left-1/3 top-1/2 -translate-x-1/2 -translate-y-1/2 z-40">
+                <div class="w-12 h-12 rounded-full bg-white/25 border-2 border-white/90 shadow-[0_0_20px_rgba(255,255,255,0.6)]"></div>
+            </div>
+        </div>
+
+        <!-- 3. СЕАНСТЫ АЯҚТАУ МОДАЛДЫ ТЕРЕЗЕСІ -->
+        <div id="modal-overlay" class="hidden absolute inset-0 bg-black/60 backdrop-blur-xs z-40">
+            <div class="modal-enter absolute top-6 left-1/2 -translate-x-1/2 w-[90%] bg-[#1a1a1a] border border-zinc-800 rounded-2xl p-5 shadow-2xl">
+                <h3 class="text-base font-bold text-white">Сеансты аяқтайсыз ба?</h3>
+                <p class="text-xs text-zinc-400 mt-1.5 leading-relaxed">
+                    Ағымдағы өтінімді аяқтап, басты бетке қайтқыңыз келе ме? Енгізілген деректер сақталмайды.
+                </p>
+                <div class="flex justify-end gap-2.5 mt-4">
+                    <button onclick="confirmEndSession()" class="px-6 py-2 rounded-full bg-white text-black text-sm font-semibold hover:bg-zinc-200 transition">
+                        Иә
+                    </button>
+                    <button onclick="closeModal()" class="px-6 py-2 rounded-full bg-white/90 text-black text-sm font-semibold hover:bg-zinc-200 transition">
+                        Жоқ
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        <!-- 3. БАСТАПҚЫ СҰРАҚ: АРТҚА ҚАЙТУ ҮШІН НЕ ЖАСАЙСЫЗ? -->
+        <div id="intro-overlay" class="absolute inset-0 z-50 bg-black/75 flex items-center justify-center p-6">
+            <div class="bg-[#1c1c1e] border border-zinc-700/80 rounded-2xl p-6 text-center shadow-2xl w-full max-w-xs">
+                <h3 class="text-lg font-bold text-white">Артқа қайту үшін не жасайсыз?</h3>
+                <p class="text-xs text-zinc-400 mt-2 leading-relaxed">
+                    Алдымен «Плата бағасы» бөліміне кіріп, оңға қарай жылжытып басты бетке қайту жолын көріңіз.
+                </p>
+                <button onclick="startBackDemo()" class="mt-5 w-full py-3 rounded-xl bg-white text-black text-sm font-bold hover:bg-zinc-200 transition">
+                    Көру
+                </button>
+            </div>
+        </div>
+
+        <!-- 4. АВТОМАТТЫ НҰСҚАУЛЫҚ (СВАЙП АНИМАЦИЯСЫ АЯҚТАЛҒАН СОҢ ОРТАДА ШЫҒАДЫ) -->
+        <div id="auto-guide-overlay" class="hidden absolute inset-0 z-50 bg-black/75 flex items-center justify-center p-6">
+            <div class="bg-[#1c1c1e] border border-zinc-700/80 rounded-2xl p-6 text-center shadow-2xl w-full max-w-xs">
+                <p class="text-lg font-bold text-white">Түсіндіңіз бе?</p>
+                <p class="text-xs text-zinc-400 mt-2 leading-relaxed">
+                    Экранның ортасынан оңға қарай сырғытсаңыз, дәл осылай басты бетке қайтады.
+                </p>
+                <div class="flex items-center justify-center gap-2.5 mt-5">
+                    <button onclick="replayBackDemo()" class="flex-1 py-3 rounded-xl bg-zinc-800 text-white text-xs font-semibold hover:bg-zinc-700 transition">
+                        Қайта көру
+                    </button>
+                    <button onclick="dismissAutoGuide()" class="flex-1 py-3 rounded-xl bg-white text-black text-xs font-bold hover:bg-zinc-200 transition">
+                        Түсіндім
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        <!-- Демонстрация кезінде сырттан ешнәрсе басылмауы үшін көрінбейтін қорғаныс қабаты -->
+        <div id="demo-blocker" class="hidden absolute inset-0 z-[60] pointer-events-auto touch-none select-none bg-transparent"></div>
+
+        <!-- Хабарлама (Toast) -->
+        <div id="toast-msg" class="hidden absolute bottom-20 left-1/2 -translate-x-1/2 bg-zinc-900 border border-zinc-700 text-white text-xs px-4 py-2.5 rounded-xl shadow-lg z-50 whitespace-nowrap"></div>
+
+    </div>
+
+    <script>
+        let currentScreen = 'session'; // Бет ашылғанда бірден фотодағы сеанс беті ашылады
+        let currentStep = 2;
+        let isSessionStarted = true;
+        let selectedStorage = '32 ГБ';
+
+        const screenSession = document.getElementById('screen-session');
+        const step1Content = document.getElementById('step-1-content');
+        const step2Content = document.getElementById('step-2-content');
+        const stepIndicator = document.getElementById('step-indicator');
+        const progressBar = document.getElementById('progress-bar');
+        const phoneInput = document.getElementById('phone-model-input');
+        const swipeBadge = document.getElementById('swipe-badge');
+        const toastMsg = document.getElementById('toast-msg');
+        const introOverlay = document.getElementById('intro-overlay');
+        const autoGuideOverlay = document.getElementById('auto-guide-overlay');
+        const touchDot = document.getElementById('touch-dot');
+        const demoBlocker = document.getElementById('demo-blocker');
+        let demoTimers = [];
+        let isDemoPlaying = false;
+
+        // Демонстрация кезінде барлық шертулер мен түртулерді қабылдамау
+        ['click', 'mousedown', 'touchstart', 'touchmove', 'touchend', 'pointerdown'].forEach(evt => {
+            demoBlocker.addEventListener(evt, e => {
+                e.preventDefault();
+                e.stopPropagation();
+            }, { passive: false });
+        });
+
+        // Бастапқы «Көру» батырмасын басқанда іске қосылады
+        function startBackDemo() {
+            introOverlay.classList.add('hidden');
+            replayBackDemo();
+        }
+
+        // Нұсқаулықты жабу функциясы
+        function dismissAutoGuide() {
+            autoGuideOverlay.classList.add('hidden');
+            demoBlocker.classList.add('hidden');
+        }
+
+        // 1) Алдымен Плата бағасы бөліміне кіреді -> 2) Оңға сырғып басты бетке қайтады
+        function replayBackDemo() {
+            demoTimers.forEach(t => clearTimeout(t));
+            demoTimers = [];
+            autoGuideOverlay.classList.add('hidden');
+            // Нұсқаулық кезінде сырттан ешнәрсе басылмайды және қабылданбайды
+            isDemoPlaying = true;
+            demoBlocker.classList.remove('hidden');
+
+            const btnPlata = document.getElementById('btn-plata');
+
+            // 1. Басты бет ашық тұрады
+            screenSession.style.transition = 'none';
+            screenSession.style.transform = 'translateX(100%)';
+            touchDot.classList.add('hidden');
+            currentScreen = 'home';
+
+            // 1-қадам («Телефоныңыз қандай?») дайындалады
+            step1Content.classList.remove('hidden');
+            step1Content.classList.add('flex');
+            step2Content.classList.add('hidden');
+            step2Content.classList.remove('flex');
+            stepIndicator.textContent = '1 / 5';
+            progressBar.style.width = '20%';
+            phoneInput.value = '';
+
+            // 2. «Плата бағасы» батырмасы басылғандай әсер беру
+            demoTimers.push(setTimeout(() => {
+                if (btnPlata) btnPlata.classList.add('bg-zinc-800');
+            }, 400));
+
+            // 3. «Плата бағасы» (1-қадам) бөліміне кіру
+            demoTimers.push(setTimeout(() => {
+                if (btnPlata) btnPlata.classList.remove('bg-zinc-800');
+                screenSession.style.transition = 'transform 0.55s cubic-bezier(0.25, 0.8, 0.25, 1)';
+                screenSession.style.transform = 'translateX(0)';
+                currentScreen = 'session';
+            }, 750));
+
+            // 4. Экран ортасынан ұстау нүктесін көрсетіп, оңға қарай сырғыту
+            demoTimers.push(setTimeout(() => {
+                touchDot.classList.remove('hidden');
+            }, 1450));
+
+            demoTimers.push(setTimeout(() => {
+                screenSession.style.transition = 'transform 1.2s cubic-bezier(0.32, 0.72, 0, 1)';
+                screenSession.style.transform = 'translateX(100%)';
+                currentScreen = 'home';
+            }, 1900));
+
+            // 5. Ауысу толық аяқталған соң барып «Түсіндіңіз бе?» ортада шығады
+            demoTimers.push(setTimeout(() => {
+                touchDot.classList.add('hidden');
+                isDemoPlaying = false;
+                demoBlocker.classList.add('hidden');
+                autoGuideOverlay.classList.remove('hidden');
+            }, 3200));
+        }
+
+        // Бет жүктелгенде: басты бет ашық тұрады, алдында «Артқа қайту үшін не жасайсыз?» терезесі көрсетіледі
+        window.addEventListener('DOMContentLoaded', () => {
+            screenSession.style.transition = 'none';
+            screenSession.style.transform = 'translateX(100%)';
+            currentScreen = 'home';
+        });
+
+        function showToast(text) {
+            toastMsg.textContent = text;
+            toastMsg.classList.remove('hidden');
+            setTimeout(() => toastMsg.classList.add('hidden'), 2500);
+        }
+
+        // Сеансты бастау
+        function startSession(title) {
+            currentScreen = 'session';
+            currentStep = 1;
+            isSessionStarted = false;
+            selectedStorage = null;
+            phoneInput.value = '';
+
+            step1Content.classList.remove('hidden');
+            step1Content.classList.add('flex');
+            step2Content.classList.add('hidden');
+            step2Content.classList.remove('flex');
+            stepIndicator.textContent = '1 / 5';
+            progressBar.style.width = '20%';
+
+            screenSession.style.transform = 'translateX(0)';
+        }
+
+        function checkStep1() {
+            if (phoneInput.value.trim().length > 0) {
+                isSessionStarted = true;
+            }
+        }
+
+        function selectStorage(btn, value) {
+            isSessionStarted = true;
+            selectedStorage = value;
+            document.querySelectorAll('.storage-btn').forEach(b => {
+                b.classList.remove('border-white', 'bg-zinc-700');
+                b.classList.add('border-zinc-700', 'bg-zinc-800/80');
+            });
+            btn.classList.remove('border-zinc-700', 'bg-zinc-800/80');
+            btn.classList.add('border-white', 'bg-zinc-700');
+        }
+
+        function nextStep() {
+            if (currentStep === 1) {
+                currentStep = 2;
+                isSessionStarted = true; // 2-қадамға өтсе, сеанс нақты басталды
+                step1Content.classList.add('hidden');
+                step1Content.classList.remove('flex');
+                step2Content.classList.remove('hidden');
+                step2Content.classList.add('flex');
+                stepIndicator.textContent = '2 / 5';
+                progressBar.style.width = '40%';
+            } else {
+                showToast(`Қадам аяқталды! Жады: ${selectedStorage || 'Таңдалмаған'}`);
+            }
+        }
+
+        // Басты бетке қайту немесе модал терезесін ашу
+        function triggerBackOrModal() {
+            if (isSessionStarted) {
+                // Егер сеанс басталған болса -> растау терезесін көрсету
+                screenSession.style.transform = 'translateX(0)';
+                modalOverlay.classList.remove('hidden');
+            } else {
+                // Егер ештеңе толтырылмаса -> анимациямен басты бетке қайту
+                goHomeAnimated();
+            }
+        }
+
+        function confirmEndSession() {
+            modalOverlay.classList.add('hidden');
+            goHomeAnimated();
+        }
+        // Тікелей артқа (басты бетке) қайту
+        function triggerBackOrModal() {
+            goHomeAnimated();
+        }
+
+        function goHomeAnimated() {
+            currentScreen = 'home';
+            isSessionStarted = false;
+            screenSession.style.transform = 'translateX(100%)';
+        }
+
+        // СВАЙП (ОҢҒА ЖЫЛЖЫТУ) ЛОГИКАСЫ (Mouse + Touch)
+        let startX = 0;
+        let currentX = 0;
+        let isDragging = false;
+
+        function onDragStart(clientX) {
+            if (isDemoPlaying || currentScreen !== 'session') return;
+            startX = clientX;
+            isDragging = true;
+            screenSession.style.transition = 'none';
+        }
+
+        function onDragMove(clientX) {
+            if (!isDragging) return;
+            currentX = clientX - startX;
+            // Тек оңға қарай жылжытуға рұқсат береміз
+            if (currentX > 0) {
+                screenSession.style.transform = `translateX(${currentX}px)`;
+                const opacity = Math.min(currentX / 120, 1);
+                swipeBadge.style.opacity = opacity;
+            }
+        }
+
+        function onDragEnd() {
+            if (!isDragging) return;
+            isDragging = false;
+            screenSession.style.transition = 'transform 0.35s cubic-bezier(0.25, 0.8, 0.25, 1)';
+            swipeBadge.style.opacity = '0';
+
+            // Егер экран ортасынан оңға 100px-тен артық жылжытылса
+            if (currentX > 100) {
+                triggerBackOrModal();
+            } else {
+                screenSession.style.transform = 'translateX(0)';
+            }
+            currentX = 0;
+        }
+
+        // Touch оқиғалары (Телефон үшін)
+        screenSession.addEventListener('touchstart', e => onDragStart(e.touches[0].clientX), { passive: true });
+        screenSession.addEventListener('touchmove', e => onDragMove(e.touches[0].clientX), { passive: true });
+        screenSession.addEventListener('touchend', onDragEnd);
+
+        // Mouse оқиғалары (Компьютерде тексеру үшін)
+        screenSession.addEventListener('mousedown', e => {
+            if (e.target.tagName !== 'INPUT' && e.target.tagName !== 'BUTTON') {
+                onDragStart(e.clientX);
+            }
+        });
+        window.addEventListener('mousemove', e => onDragMove(e.clientX));
+        window.addEventListener('mouseup', onDragEnd);
+    </script>
+</body>
+</html>
