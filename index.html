@@ -2176,11 +2176,23 @@ $("openBoardSection").addEventListener("click",()=>{
 
   window.scrollTo({top:0,behavior:"smooth"});
 });
+let phoneSaleReturnTimer=null;
 $("openPhoneSaleSection").addEventListener("click",()=>{
-  $("phoneSaleStatus").classList.remove("hidden");
-  $("phoneSaleStatus").textContent="Телефон сату бөлімі ашылды.";
+  const notice=$("temporaryUnavailable");
+  if(!notice) return;
+  if(phoneSaleReturnTimer) clearTimeout(phoneSaleReturnTimer);
+  notice.classList.remove("hidden");
+  window.scrollTo({top:0,behavior:"instant"});
+  phoneSaleReturnTimer=setTimeout(()=>{
+    notice.classList.add("hidden");
+    phoneSaleReturnTimer=null;
+  },3000);
 });
 
 </script>
+
+<div id="temporaryUnavailable" class="hidden" role="status" aria-label="Сайт уақытша қолжетімсіз" style="position:fixed;inset:0;z-index:10000;background:#000;display:flex;align-items:center;justify-content:center;overflow:hidden;">
+  <img src="./%D0%A1%D0%B0%D0%B9%D1%82%20%D1%83%D0%B0%D2%9B%D1%8B%D1%82%D1%88%D0%B0%20%D2%9B%D0%BE%D0%BB%D0%B6%D0%B5%D1%82%D1%96%D0%BC%D1%81%D1%96%D0%B7.png" alt="Бұл бет әзірге қолжетімді емес. Жақын арада қолжетімді болады." style="display:block;width:100%;height:100%;object-fit:contain;">
+</div>
 </body>
 </html>
