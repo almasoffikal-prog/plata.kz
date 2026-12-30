@@ -2601,6 +2601,8 @@ function initFullscreenControls(){
   function sync(){
     const active=isIOS ? isStandalone : isFullscreen();
     prompt.classList.toggle("hidden",active);
+    // Inline display:flex бұрын .hidden класын басып кететін; экран күйіне сай тікелей басқарамыз.
+    prompt.style.display=active ? "none" : "flex";
     prompt.setAttribute("aria-hidden",active?"true":"false");
     document.body.classList.toggle("fullscreen-active",active);
   }
