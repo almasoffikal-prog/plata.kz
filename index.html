@@ -2599,23 +2599,10 @@ function initFullscreenControls(){
   }
 
   function sync(){
-    const active=isIOS ? isStandalone : isFullscreen();
+    const active=isFullscreen() || (isIOS && isStandalone);
     prompt.classList.toggle("hidden",active);
     prompt.setAttribute("aria-hidden",active?"true":"false");
     document.body.classList.toggle("fullscreen-active",active);
-  }
-
-  // iOS Safari сайтқа арналған Fullscreen API-ді қолдамайды.
-  if(isIOS){
-    if(isStandalone){
-      sync();
-    }else{
-      prompt.classList.remove("hidden");
-      prompt.setAttribute("aria-hidden","false");
-      showMessage("iPhone: Safari ішіндегі «Бөлісу» → «Басты экранға қосу» арқылы орнатып, сайтты белгішеден ашыңыз.");
-      if(button) button.textContent="Қосу жолын көрсету";
-    }
-    return;
   }
 
   function enterFullscreen(){
@@ -2631,7 +2618,9 @@ function initFullscreenControls(){
 
     const request = root.requestFullscreen || root.webkitRequestFullscreen;
     if(typeof request!=="function"){
-      showMessage("Бұл браузер толық экран режимін қолдамайды. Edge браузерінде F11 пернесін басып көріңіз.");
+      showMessage(isIOS
+        ? "Бұл iPhone браузері сайтты батырмамен толық экранға шығара алмайды. Safari мәзірінен «Басты экранға қосу» жасап, белгішеден ашыңыз."
+        : "Бұл браузер толық экран режимін қолдамайды. Edge браузерінде F11 пернесін басып көріңіз.");
       return;
     }
 
