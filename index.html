@@ -725,6 +725,52 @@ body:has(#mainMenu:not(.hidden)){background:#f2f2f7;padding:0;color:#000}
 .iphone-upload-step #next3:disabled,.iphone-upload-step #next4:disabled{opacity:.35}
 @media(max-width:480px){.iphone-upload-step h1{font-size:29px}.iphone-upload-card{height:270px}}
 
+
+/* Exact PhoneCheck iPhone Pro photo interface — UI only */
+.pc-photo-step{background:#000;color:#f5f5f7;min-height:calc(100vh - 24px);padding:0!important}
+.pc-photo-main{width:100%;max-width:448px;margin:0 auto;padding:28px 20px 24px;min-height:70vh;display:flex;flex-direction:column;justify-content:center}
+.pc-photo-header{text-align:center;margin:0 0 24px}
+.pc-photo-header h1{font-size:32px!important;font-weight:600!important;letter-spacing:-1px!important;line-height:1.18;margin:0 0 9px!important;color:#fff}
+.pc-photo-header p{font-size:15px;line-height:1.55;color:#8e8e93;max-width:300px;margin:0 auto}
+.pc-photo-upload-area{margin:0 0 4px}
+.pc-photo-panel{padding:0!important;background:transparent!important;border:0!important;box-shadow:none!important}
+.pc-camera-input{position:absolute;width:1px;height:1px;opacity:0;pointer-events:none}
+.pc-upload-card{position:relative;width:100%;height:270px;border-radius:28px;background:#141416;border:1px solid rgba(255,255,255,.09);box-shadow:0 20px 50px rgba(0,0,0,.8);overflow:hidden;display:flex;align-items:center;justify-content:center;cursor:pointer;transition:border-color .2s}
+.pc-upload-card:hover{border-color:rgba(255,255,255,.16)}
+.pc-empty-state{position:relative;width:100%;height:100%;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:24px}
+.pc-viewfinder{position:relative;width:138px;height:200px;display:flex;align-items:center;justify-content:center}
+.pc-corner{position:absolute;width:20px;height:20px;border-color:rgba(255,255,255,.4);border-style:solid;transition:border-color .2s}
+.pc-upload-card:hover .pc-corner{border-color:rgba(255,255,255,.8)}
+.pc-tl{top:0;left:0;border-width:2px 0 0 2px;border-radius:10px 0 0}
+.pc-tr{top:0;right:0;border-width:2px 2px 0 0;border-radius:0 10px 0 0}
+.pc-bl{bottom:0;left:0;border-width:0 0 2px 2px;border-radius:0 0 0 10px}
+.pc-br{bottom:0;right:0;border-width:0 2px 2px 0;border-radius:0 0 10px}
+.pc-phone-front,.pc-phone-back{position:relative;width:96px;height:168px;border:2.5px solid rgba(255,255,255,.25);border-radius:22px;background:linear-gradient(180deg,rgba(255,255,255,.06),rgba(255,255,255,.01));display:flex;flex-direction:column;align-items:center;justify-content:center;overflow:hidden;box-shadow:inset 0 0 18px rgba(255,255,255,.025);transition:transform .3s}
+.pc-upload-card:hover .pc-phone-front,.pc-upload-card:hover .pc-phone-back{transform:scale(1.03)}
+.pc-dynamic-island{position:absolute;top:9px;width:28px;height:8px;border-radius:9px;background:#000;border:1px solid rgba(255,255,255,.15)}
+.pc-camera-symbol{font-size:26px;color:rgba(255,255,255,.65)}
+.pc-home-indicator{position:absolute;bottom:8px;width:32px;height:2.5px;border-radius:5px;background:rgba(255,255,255,.25)}
+.pc-camera-cluster{position:absolute;top:10px;left:10px;display:grid;grid-template-columns:repeat(2,12px);gap:5px;padding:6px;border-radius:11px;border:1px solid rgba(255,255,255,.2);background:rgba(0,0,0,.4)}
+.pc-camera-cluster i{width:12px;height:12px;border-radius:50%;background:#000;border:1px solid rgba(255,255,255,.5)}
+.pc-apple-mark{color:rgba(255,255,255,.5);font-size:18px}
+.pc-scan-line{position:absolute;left:10px;right:10px;top:0;height:1.5px;background:linear-gradient(90deg,transparent,rgba(255,255,255,.7),transparent);animation:pcScanLine 2.8s cubic-bezier(.4,0,.6,1) infinite}
+@keyframes pcScanLine{0%{transform:translateY(0);opacity:0}15%,85%{opacity:.6}100%{transform:translateY(155px);opacity:0}}
+.pc-preview-state{position:absolute;inset:0;background:#0c0c0e;animation:pcFadeIn .35s cubic-bezier(.16,1,.3,1) forwards}
+@keyframes pcFadeIn{from{opacity:0;transform:scale(.96)}to{opacity:1;transform:scale(1)}}
+.pc-preview-image{display:block;width:100%;height:100%;max-height:none;object-fit:contain;padding:12px;margin:0;background:#0c0c0e;border-radius:0}
+.pc-status-badge{position:absolute;top:14px;left:14px;display:flex;align-items:center;gap:7px;padding:5px 12px;border-radius:20px;background:rgba(0,0,0,.6);backdrop-filter:blur(12px);border:1px solid rgba(255,255,255,.1);font-size:11px;font-weight:500;color:#fff}
+.pc-status-dot{width:6px;height:6px;border-radius:50%;background:#30d158}
+.pc-remove-photo{position:absolute;top:14px;right:14px;width:32px;height:32px;margin:0;padding:0;border-radius:50%;background:rgba(0,0,0,.6);backdrop-filter:blur(12px);border:1px solid rgba(255,255,255,.15);color:#fff;font-size:23px;line-height:1;display:flex;align-items:center;justify-content:center}
+.pc-ai-overlay{position:absolute;inset:0;background:rgba(0,0,0,.55);backdrop-filter:blur(5px);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;z-index:10}
+.pc-ai-spinner{width:40px;height:40px;border-radius:50%;border:2px solid rgba(255,255,255,.2);border-top-color:#fff;animation:pcSpin .8s linear infinite}
+@keyframes pcSpin{to{transform:rotate(360deg)}}
+.pc-ai-label{padding:6px 16px;border-radius:30px;background:rgba(0,0,0,.7);border:1px solid rgba(255,255,255,.15);font-size:13px;font-weight:500;letter-spacing:.2px;color:#fff}
+.pc-camera-button{min-height:56px!important;margin-top:14px!important;padding:15px 20px!important;border-radius:18px!important;background:#f5f5f7!important;color:#000!important;font-size:16px!important;font-weight:600!important;display:flex!important;align-items:center!important;justify-content:center!important;gap:10px!important;box-shadow:0 8px 24px rgba(255,255,255,.12)}
+.pc-camera-icon{font-size:23px;line-height:1}
+.pc-photo-message{min-height:22px;text-align:center;margin:12px 0 0!important;font-size:12px;color:#929299}
+.pc-photo-message.loading{justify-content:center}
+@media(max-width:480px){.pc-photo-main{padding:24px 20px 20px}.pc-photo-header h1{font-size:30px!important}.pc-upload-card{height:270px}}
+
 </style>
 </head>
 
@@ -921,64 +967,87 @@ body:has(#mainMenu:not(.hidden)){background:#f2f2f7;padding:0;color:#000}
 </section>
 
 
-<!-- 3-БЕТ: АЛДЫҢҒЫ ФОТО -->
-<section class="step hidden photo-step iphone-upload-step" id="step3">
-  <div class="photo-step-top"><span>1 / 2</span><span class="photo-step-track"><i></i></span></div>
-  <h1>Алдыңғы беті</h1>
-  <p class="subtitle">Экран толық көрінетіндей етіп, жарық жерде түзу түсіріңіз.</p>
-  <div class="panel iphone-upload-panel">
-    <input type="file" id="frontPhoto" accept="image/*" capture="environment" class="camera-file-input" aria-label="Алдыңғы беттің фотосы">
-    <div class="iphone-upload-card" id="frontUploadCard" role="button" tabindex="0" aria-label="Алдыңғы бетті суретке түсіру">
-      <div class="upload-empty-state">
-        <div class="viewfinder">
-          <span class="corner tl"></span><span class="corner tr"></span><span class="corner bl"></span><span class="corner br"></span>
-          <div class="phone-outline"><span class="dynamic-island"></span><span class="camera-symbol">⌖</span><span class="home-line"></span></div>
-          <div class="scan-line"></div>
-        </div>
-        <span class="upload-hint">Телефонды осы жерге орналастырыңыз</span>
+<!-- 3-БЕТ: АЛДЫҢҒЫ БЕТІ -->
+<section class="step hidden photo-step pc-photo-step" id="step3">
+ <main class="pc-photo-main">
+  <header class="pc-photo-header">
+   <h1>Алдыңғы беті</h1>
+   <p>Экран толық көрінетіндей етіп жарық жерде, түзу түсіріңіз.</p>
+  </header>
+  <section class="pc-photo-upload-area">
+   <div class="panel pc-photo-panel">
+    <input type="file" id="frontPhoto" accept="image/*" capture="environment" class="pc-camera-input" aria-label="Алдыңғы беті">
+    <div id="frontUploadCard" role="button" tabindex="0" aria-label="Телефонның алдыңғы беті фотосын түсіру" class="pc-upload-card">
+     <div class="upload-empty-state pc-empty-state">
+      <div class="pc-viewfinder">
+       <span class="pc-corner pc-tl"></span><span class="pc-corner pc-tr"></span>
+       <span class="pc-corner pc-bl"></span><span class="pc-corner pc-br"></span>
+       
+ <div class="pc-phone-front">
+  <div class="pc-dynamic-island"></div><div class="pc-camera-symbol">◎</div><div class="pc-home-indicator"></div>
+ </div>
+       <span class="pc-scan-line"></span>
       </div>
-      <div class="upload-preview-state hidden" id="frontPreviewState">
-        <img id="frontPreview" class="preview" alt="Телефонның алдыңғы беті">
-        <div class="upload-status"><span class="status-dot"></span><span id="frontStatusText">Фото дайын</span></div>
-        <button type="button" class="remove-photo" id="removeFrontPhoto" aria-label="Фотоны өшіру">×</button>
-        <div class="upload-scanning hidden" id="frontScanning"><span class="upload-spinner"></span><b>ЖИ тексеруде...</b></div>
+     </div>
+     <div class="upload-preview-state hidden pc-preview-state" id="frontPreviewState">
+      <img id="frontPreview" class="preview pc-preview-image" alt="Алдыңғы беті" src="">
+      <div class="pc-status-badge"><span class="pc-status-dot"></span><span>Алдыңғы беті дайын</span></div>
+      <button type="button" class="pc-remove-photo" id="removeFrontPhoto" aria-label="Фотоны өшіру">×</button>
+      <div class="upload-scanning hidden pc-ai-overlay" id="frontScanning">
+       <span class="pc-ai-spinner"></span>
+       <span class="pc-ai-label">ЖИ тексеруде...</span>
       </div>
+     </div>
     </div>
-    <button type="button" class="camera-trigger"><span class="camera-glyph">◎</span> Камераны ашу</button>
-    <p id="frontMessage" class="message">Фото жүктелмеген.</p>
-  </div>
-  <button id="next3" class="hidden" disabled>Жалғастыру</button>
+    <button type="button" class="camera-trigger pc-camera-button">
+     <span class="pc-camera-icon">◎</span><span>Камераны ашу</span>
+    </button>
+    <p id="frontMessage" class="message pc-photo-message">Фото жүктелмеген.</p>
+   </div>
+  </section>
+ </main>
 </section>
 
-<!-- 4-БЕТ: АРТҚЫ ФОТО -->
-<section class="step hidden photo-step iphone-upload-step" id="step4">
-  <div class="photo-step-top"><span>2 / 2</span><span class="photo-step-track"><i></i></span></div>
-  <h1>Артқы беті</h1>
-  <p class="subtitle">Камера блогы мен артқы қақпақ толық көрінетіндей түсіріңіз.</p>
-  <div class="panel iphone-upload-panel">
-    <input type="file" id="backPhoto" accept="image/*" capture="environment" class="camera-file-input" aria-label="Артқы беттің фотосы">
-    <div class="iphone-upload-card" id="backUploadCard" role="button" tabindex="0" aria-label="Артқы бетті суретке түсіру">
-      <div class="upload-empty-state">
-        <div class="viewfinder">
-          <span class="corner tl"></span><span class="corner tr"></span><span class="corner bl"></span><span class="corner br"></span>
-          <div class="phone-outline back-phone"><span class="camera-cluster"><i></i><i></i><i></i></span><span class="apple-mark">●</span></div>
-          <div class="scan-line"></div>
-        </div>
-        <span class="upload-hint">Телефонның артқы жағын орналастырыңыз</span>
+<!-- 4-БЕТ: АРТҚЫ БЕТІ -->
+<section class="step hidden photo-step pc-photo-step" id="step4">
+ <main class="pc-photo-main">
+  <header class="pc-photo-header">
+   <h1>Артқы беті</h1>
+   <p>Камера блогы мен артқы қақпақ анық көрінетіндей түсіріңіз.</p>
+  </header>
+  <section class="pc-photo-upload-area">
+   <div class="panel pc-photo-panel">
+    <input type="file" id="backPhoto" accept="image/*" capture="environment" class="pc-camera-input" aria-label="Артқы беті">
+    <div id="backUploadCard" role="button" tabindex="0" aria-label="Телефонның артқы беті фотосын түсіру" class="pc-upload-card">
+     <div class="upload-empty-state pc-empty-state">
+      <div class="pc-viewfinder">
+       <span class="pc-corner pc-tl"></span><span class="pc-corner pc-tr"></span>
+       <span class="pc-corner pc-bl"></span><span class="pc-corner pc-br"></span>
+       
+ <div class="pc-phone-back">
+  <div class="pc-camera-cluster"><i></i><i></i><i></i></div><div class="pc-apple-mark">●</div><div class="pc-home-indicator"></div>
+ </div>
+       <span class="pc-scan-line"></span>
       </div>
-      <div class="upload-preview-state hidden" id="backPreviewState">
-        <img id="backPreview" class="preview" alt="Телефонның артқы беті">
-        <div class="upload-status"><span class="status-dot"></span><span id="backStatusText">Фото дайын</span></div>
-        <button type="button" class="remove-photo" id="removeBackPhoto" aria-label="Фотоны өшіру">×</button>
-        <div class="upload-scanning hidden" id="backScanning"><span class="upload-spinner"></span><b>ЖИ тексеруде...</b></div>
+     </div>
+     <div class="upload-preview-state hidden pc-preview-state" id="backPreviewState">
+      <img id="backPreview" class="preview pc-preview-image" alt="Артқы беті" src="">
+      <div class="pc-status-badge"><span class="pc-status-dot"></span><span>Артқы беті дайын</span></div>
+      <button type="button" class="pc-remove-photo" id="removeBackPhoto" aria-label="Фотоны өшіру">×</button>
+      <div class="upload-scanning hidden pc-ai-overlay" id="backScanning">
+       <span class="pc-ai-spinner"></span>
+       <span class="pc-ai-label">ЖИ тексеруде...</span>
       </div>
+     </div>
     </div>
-    <button type="button" class="camera-trigger"><span class="camera-glyph">◎</span> Камераны ашу</button>
-    <p id="backMessage" class="message">Фото жүктелмеген.</p>
-  </div>
-  <button id="next4" class="hidden" disabled>Жалғастыру</button>
+    <button type="button" class="camera-trigger pc-camera-button">
+     <span class="pc-camera-icon">◎</span><span>Камераны ашу</span>
+    </button>
+    <p id="backMessage" class="message pc-photo-message">Фото жүктелмеген.</p>
+   </div>
+  </section>
+ </main>
 </section>
-
 
 <!-- 6-БЕТ: ГЕОЛОКАЦИЯ -->
 
