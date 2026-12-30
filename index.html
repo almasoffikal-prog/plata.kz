@@ -2375,6 +2375,16 @@ function initFullscreenControls(){
 
   const button=prompt.querySelector("button");
   const target=document.documentElement;
+  let lastFullscreenState=null;
+  let status=prompt.querySelector("#fullscreenStatus");
+
+  if(!status){
+    status=document.createElement("p");
+    status.id="fullscreenStatus";
+    status.setAttribute("role","status");
+    status.style.cssText="max-width:520px;margin:0;padding:8px 16px;color:#fff;text-align:center;font:14px/1.45 system-ui,sans-serif;";
+    prompt.appendChild(status);
+  }
 
   function isFullscreen(){
     return Boolean(
@@ -2384,11 +2394,21 @@ function initFullscreenControls(){
     );
   }
 
+  function showStatus(message){
+    status.textContent=message||"";
+    status.hidden=!message;
+  }
+
   function sync(){
     const active=isFullscreen();
     prompt.classList.toggle("hidden",active);
     prompt.setAttribute("aria-hidden",active?"true":"false");
     document.body.classList.toggle("fullscreen-active",active);
+
+    if(lastFullscreenState===true && !active){
+      showStatus("Толық экран режимінен шықтыңыз. Жалғастыру үшін қайтадан «Толық экранға өту» батырмасын басыңыз.");
+    }
+    lastFullscreenState=active;
   }
 
   async function enter(){
@@ -2398,7 +2418,11 @@ function initFullscreenControls(){
     }
 
     try{
-      // Параметрсіз шақыру браузерлер арасында үйлесімдірек.
+      if(!document.fullscreenEnabled && !target.webkitRequestFullscreen && !target.msRequestFullscreen){
+        showStatus("Бұл браузер сайтты толық экранға шығара алмайды. iPhone құрылғысында Safari мәзірінен «Бөлісу» → «Басты экранға қосу» әрекетін орындаңыз.");
+        return;
+      }
+
       if(target.requestFullscreen){
         await target.requestFullscreen();
       }else if(target.webkitRequestFullscreen){
@@ -2406,23 +2430,20 @@ function initFullscreenControls(){
       }else if(target.msRequestFullscreen){
         target.msRequestFullscreen();
       }else{
-        // iOS Safari сияқты Fullscreen API жоқ браузерлерде
-        // сайтты қолдануға кедергі жасамай, экран өлшеміне бейімдейміз.
-        document.body.classList.add("fullscreen-fallback");
-        prompt.classList.add("hidden");
-        prompt.setAttribute("aria-hidden","true");
+        showStatus("Бұл браузер толық экран режимін қолдамайды. iPhone құрылғысында сайтты «Басты экранға қосу» арқылы ашыңыз.");
         return;
+      }
+
+      showStatus("");
+      sync();
+      if(!isFullscreen()){
+        showStatus("Браузер толық экранға өтуді қабылдамады. Батырманы қайта басыңыз немесе сайтты қолдайтын браузерден ашыңыз.");
       }
     }catch(error){
       console.warn("Толық экранға өту мүмкін болмады:",error);
-      // Қате болса да пайдаланушы сайтқа кіре алуы керек.
-      document.body.classList.add("fullscreen-fallback");
-      prompt.classList.add("hidden");
-      prompt.setAttribute("aria-hidden","true");
-      return;
+      showStatus("Браузер толық экранға өтуге рұқсат бермеді. Қайтадан батырманы басыңыз.");
+      sync();
     }
-
-    sync();
   }
 
   button?.addEventListener("click",event=>{
@@ -2442,9 +2463,19 @@ function initFullscreenControls(){
     }
   });
 
-  document.addEventListener("fullscreenchange",sync);
-  document.addEventListener("webkitfullscreenchange",sync);
-  document.addEventListener("MSFullscreenChange",sync);
+  function handleFullscreenChange(){
+    sync();
+  }
+
+  document.addEventListener("fullscreenchange",handleFullscreenChange);
+  document.addEventListener("webkitfullscreenchange",handleFullscreenChange);
+  document.addEventListener("MSFullscreenChange",handleFullscreenChange);
+
+  // Браузер терезесі қайта ашылғанда толық экран күйін қайта тексереміз.
+  document.addEventListener("visibilitychange",()=>{if(!document.hidden)sync();});
+  window.addEventListener("focus",sync);
+  window.addEventListener("pageshow",sync);
+
   sync();
 }
 
