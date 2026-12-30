@@ -828,6 +828,76 @@ body:has(#mainMenu:not(.hidden)){background:#f2f2f7;padding:0;color:#000}
 @media(max-height:700px){.phone-photo-layout{padding-top:18px;padding-bottom:18px}.phone-photo-header{margin-bottom:16px}.phone-photo-card{height:245px}.phone-photo-viewfinder{height:180px}.phone-photo-device{height:154px}}
 @media(max-width:380px){.phone-photo-layout{padding-left:16px;padding-right:16px}.phone-photo-header h1{font-size:29px}.phone-photo-card{height:260px}}
 
+
+/* PhoneCheck iPhone Pro reference interface — visual-only overrides.
+   Existing photo validation, upload handlers and step navigation remain unchanged. */
+.phone-photo-layout{
+  max-width:528px;
+  min-height:calc(100svh - 24px);
+  padding:clamp(28px,7vh,64px) 20px 28px;
+}
+.phone-photo-header{
+  max-width:none;
+  display:grid;
+  grid-template-columns:minmax(0, .9fr) minmax(0, 1.25fr);
+  align-items:center;
+  gap:18px;
+  text-align:left;
+  margin:0 0 clamp(34px,6vh,48px);
+}
+.phone-photo-header h1{
+  max-width:190px;
+  font-size:40px;
+  line-height:1.1;
+  letter-spacing:-1.35px;
+  margin:0;
+}
+.phone-photo-header p{
+  max-width:260px;
+  font-size:15px;
+  line-height:1.8;
+}
+.phone-photo-card{
+  height:363px;
+  border-radius:35px;
+  background:linear-gradient(150deg,#18181a 0%,#111113 72%,#101012 100%);
+  border-color:rgba(255,255,255,.11);
+  box-shadow:0 20px 50px rgba(0,0,0,.68);
+}
+.phone-photo-empty{gap:18px;padding:22px}
+.phone-photo-viewfinder{width:187px;height:257px}
+.phone-photo-corner{width:29px;height:29px;border-color:rgba(255,255,255,.62)}
+.phone-photo-device{width:123px;height:217px;border-radius:29px}
+.phone-photo-island{top:10px;width:35px;height:9px}
+.phone-photo-camera-symbol{font-size:31px}
+.phone-photo-home-indicator{bottom:10px;width:39px}
+.phone-photo-scan-line{left:12px;right:12px}
+.phone-photo-hint{font-size:14px}
+.phone-photo-primary,.phone-photo-next{
+  min-height:70px;
+  margin-top:20px;
+  border-radius:20px;
+  font-size:18px;
+}
+.phone-photo-primary svg{width:23px;height:23px}
+.phone-photo-message{font-size:13px!important;margin-top:14px!important}
+@media(max-width:560px){
+  .phone-photo-layout{max-width:528px;padding-left:20px;padding-right:20px}
+  .phone-photo-header{grid-template-columns:minmax(0,.9fr) minmax(0,1.15fr);gap:12px}
+  .phone-photo-header h1{font-size:clamp(29px,7vw,38px)}
+  .phone-photo-header p{font-size:13px;line-height:1.65}
+  .phone-photo-card{height:clamp(300px,44vh,363px)}
+  .phone-photo-viewfinder{height:clamp(210px,30vh,257px)}
+  .phone-photo-device{height:clamp(178px,25vh,217px)}
+}
+@media(max-height:700px){
+  .phone-photo-layout{padding-top:18px;padding-bottom:18px}
+  .phone-photo-header{margin-bottom:18px}
+  .phone-photo-card{height:270px}
+  .phone-photo-viewfinder{height:195px}
+  .phone-photo-device{height:166px}
+}
+
 </style>
 </head>
 
