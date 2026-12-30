@@ -1,0 +1,23 @@
+{
+  "name": "Плата бағасы",
+  "short_name": "Плата бағасы",
+  "description": "Телефон платасының бағасын біліңіз.",
+  "lang": "kk",
+  "start_url": "/",
+  "scope": "/",
+  "display": "standalone",
+  "display_override": [
+    "standalone"
+  ],
+  "orientation": "portrait",
+  "background_color": "#080808",
+  "theme_color": "#080808",
+  "icons": [
+    {
+      "src": "/%D0%98%D0%BA%D0%BE%D0%BD%D0%BA%D0%B0%20PhoneCheck_%20%D1%81%D0%BC%D0%B0%D1%80%D1%82%D1%84%D0%BE%D0%BD%20%D1%81%20%D0%B3%D0%B0%D0%BB%D0%BE%D1%87%D0%BA%D0%BE%D0%B9.png",
+      "sizes": "any",
+      "type": "image/png",
+      "purpose": "any"
+    }
+  ]
+}
