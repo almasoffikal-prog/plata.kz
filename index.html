@@ -2447,30 +2447,20 @@ function initFullscreenControls(){
   if(!prompt) return;
 
   const button=prompt.querySelector("button");
+  const root=document.documentElement;
   const isIOS=/iPhone|iPad|iPod/i.test(navigator.userAgent);
   const isStandalone=window.navigator.standalone===true ||
     window.matchMedia("(display-mode: standalone)").matches;
 
-  // iPhone Safari Fullscreen API-ді қолдамайды: нұсқаулықты жасырудың орнына көрсетеміз.
-  // Басты экранға орнатылған standalone нұсқада ғана prompt жасырылуы керек.
-  if(isIOS){
-    const active=isStandalone;
-    prompt.classList.toggle("hidden",active);
-    prompt.setAttribute("aria-hidden",active?"true":"false");
-    document.body.classList.remove("fullscreen-active","fullscreen-fallback");
-    if(!active){
-      showIOSInstallHelp();
-      if(button) button.textContent="Қосу жолын көрсету";
+  function showMessage(text){
+    let message=prompt.querySelector("#fullscreenStatus");
+    if(!message){
+      message=document.createElement("p");
+      message.id="fullscreenStatus";
+      message.style.cssText="max-width:520px;margin:0;padding:8px 18px;color:#fff;text-align:center;font:14px/1.5 system-ui,sans-serif;";
+      prompt.appendChild(message);
     }
-    return;
-  }
-
-  function showIOSInstallHelp(){
-    const message=prompt.querySelector("#fullscreenStatus") || document.createElement("p");
-    message.id="fullscreenStatus";
-    message.style.cssText="max-width:520px;margin:0;padding:8px 18px;color:#fff;text-align:center;font:14px/1.5 system-ui,sans-serif;";
-    message.textContent="iPhone толық экран режимі: Safari ішіндегі «Бөлісу» батырмасын басыңыз → «Басты экранға қосу» → «Қосу». Содан кейін сайтты басты экрандағы белгішеден ашыңыз.";
-    if(!message.parentNode) prompt.appendChild(message);
+    message.textContent=text;
   }
 
   function isFullscreen(){
@@ -2484,65 +2474,95 @@ function initFullscreenControls(){
     document.body.classList.toggle("fullscreen-active",active);
   }
 
-  async function enter(){
-    if(isIOS){
-      if(isStandalone){
-        sync();
-      }else{
-        showIOSInstallHelp();
-      }
+  // iOS Safari сайтқа арналған Fullscreen API-ді қолдамайды.
+  if(isIOS){
+    if(isStandalone){
+      sync();
+    }else{
+      prompt.classList.remove("hidden");
+      prompt.setAttribute("aria-hidden","false");
+      showMessage("iPhone: Safari ішіндегі «Бөлісу» → «Басты экранға қосу» арқылы орнатып, сайтты белгішеден ашыңыз.");
+      if(button) button.textContent="Қосу жолын көрсету";
+    }
+    return;
+  }
+
+  function enterFullscreen(){
+    // Бұл функция click оқиғасының өзінен тікелей шақырылады:
+    // requestFullscreen user activation жоғалмай тұрып орындалады.
+    if(isFullscreen()){
+      sync();
+      return;
+    }
+
+    if(!window.isSecureContext){
+      showMessage("Қауіпсіз HTTPS байланысы қажет. Сайтты https:// арқылы ашыңыз.");
+      return;
+    }
+
+    if(document.fullscreenEnabled===false && !root.webkitRequestFullscreen){
+      showMessage("Бұл браузерде толық экранға рұқсат жоқ. Браузер баптауларын тексеріңіз.");
       return;
     }
 
     try{
-      if(document.documentElement.requestFullscreen){
-        await document.documentElement.requestFullscreen();
-      }else if(document.documentElement.webkitRequestFullscreen){
-        document.documentElement.webkitRequestFullscreen();
+      let result;
+      if(root.requestFullscreen){
+        try{
+          result=root.requestFullscreen({navigationUI:"hide"});
+        }catch(optionError){
+          result=root.requestFullscreen();
+        }
+      }else if(root.webkitRequestFullscreen){
+        result=root.webkitRequestFullscreen();
       }else{
-        const message=prompt.querySelector("#fullscreenStatus") || document.createElement("p");
-        message.id="fullscreenStatus";
-        message.style.cssText="max-width:520px;margin:0;padding:8px 18px;color:#fff;text-align:center;font:14px/1.5 system-ui,sans-serif;";
-        message.textContent="Бұл браузер толық экран режимін қолдамайды.";
-        if(!message.parentNode) prompt.appendChild(message);
+        showMessage("Бұл браузер Fullscreen API-ді қолдамайды. Компьютерде F11 пернесін қолданыңыз.");
         return;
       }
-      sync();
+
+      if(result && typeof result.then==="function"){
+        result.then(sync).catch(error=>{
+          console.warn("Fullscreen request rejected:",error);
+          showMessage("Толық экран ашылмады ("+(error.name||"қате")+"). Бетті кәдімгі браузер терезесінде ашып, батырманы қайта басыңыз.");
+        });
+      }else{
+        sync();
+      }
     }catch(error){
-      console.warn("Fullscreen error:",error);
-      const message=prompt.querySelector("#fullscreenStatus") || document.createElement("p");
-      message.id="fullscreenStatus";
-      message.style.cssText="max-width:520px;margin:0;padding:8px 18px;color:#fff;text-align:center;font:14px/1.5 system-ui,sans-serif;";
-      message.textContent="Толық экранға өту мүмкін болмады. Батырманы қайта басыңыз.";
-      if(!message.parentNode) prompt.appendChild(message);
+      console.warn("Fullscreen request failed:",error);
+      showMessage("Толық экран ашылмады ("+(error.name||"қате")+"). Браузер рұқсатын тексеріңіз.");
     }
   }
 
-  button?.addEventListener("click",event=>{
-    event.preventDefault();
-    event.stopPropagation();
-    enter();
-  });
+  if(button){
+    button.addEventListener("click",event=>{
+      event.preventDefault();
+      event.stopPropagation();
+      enterFullscreen();
+    });
+  }
+
   prompt.addEventListener("click",event=>{
-    if(event.target===prompt || event.target===prompt.querySelector("img")) enter();
-  });
-  prompt.addEventListener("keydown",event=>{
-    if(event.key==="Enter" || event.key===" "){event.preventDefault();enter();}
+    if(event.target===prompt || event.target===prompt.querySelector("img")){
+      enterFullscreen();
+    }
   });
 
-  const onChange=()=>sync();
-  document.addEventListener("fullscreenchange",onChange);
-  document.addEventListener("webkitfullscreenchange",onChange);
-  document.addEventListener("visibilitychange",()=>{if(!document.hidden)sync();});
+  prompt.addEventListener("keydown",event=>{
+    if(event.key==="Enter" || event.key===" "){
+      event.preventDefault();
+      enterFullscreen();
+    }
+  });
+
+  document.addEventListener("fullscreenchange",sync);
+  document.addEventListener("webkitfullscreenchange",sync);
+  document.addEventListener("fullscreenerror",()=>showMessage("Браузер толық экран режиміне рұқсат бермеді."));
   window.addEventListener("pageshow",sync);
   window.addEventListener("focus",sync);
-
   sync();
-  if(isIOS && !isStandalone) showIOSInstallHelp();
 }
 
-// Скрипт prompt элементінен бұрын тұрса да, оны өткізіп алмау үшін
-// инициализацияны DOMContentLoaded оқиғасына байлаймыз.
 document.addEventListener("DOMContentLoaded",initFullscreenControls,{once:true});
 
 </script>
