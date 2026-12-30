@@ -2366,52 +2366,54 @@ $("openPhoneSaleSection").addEventListener("click",()=>{
   },3000);
 });
 
-// Толық экран режимі: батырмаға тікелей байланыс және экраннан шыққандағы қайта шақыру.
-const fullscreenPrompt=document.getElementById("fullscreenPrompt");
-const fullscreenButton=fullscreenPrompt?.querySelector("button");
-function syncFullscreenPrompt(){
-  if(!fullscreenPrompt) return;
-  const active=Boolean(document.fullscreenElement);
-  fullscreenPrompt.classList.toggle("hidden",active);
-  fullscreenPrompt.setAttribute("aria-hidden",active?"true":"false");
-}
-async function enterFullscreen(){
-  try{
-    if(document.fullscreenElement) return;
-    const target=document.documentElement;
-    if(target.requestFullscreen){
-      await target.requestFullscreen({navigationUI:"hide"});
-    }else if(target.webkitRequestFullscreen){
-      target.webkitRequestFullscreen();
-    }else{
-      // Кейбір мобильді браузерлер толық экран API-сын қолдамайды.
-      fullscreenPrompt?.classList.remove("hidden");
+// Толық экран: скрипт HTML соңына дейін орындалғаннан кейін элементтерге байланысады.
+function initFullscreenControls(){
+  const prompt=document.getElementById("fullscreenPrompt");
+  if(!prompt) return;
+  const button=prompt.querySelector("button");
+  function sync(){
+    const active=Boolean(document.fullscreenElement||document.webkitFullscreenElement);
+    prompt.classList.toggle("hidden",active);
+    prompt.setAttribute("aria-hidden",active?"true":"false");
+  }
+  async function enter(){
+    try{
+      const target=document.documentElement;
+      if(document.fullscreenElement||document.webkitFullscreenElement){sync();return;}
+      if(target.requestFullscreen){
+        await target.requestFullscreen({navigationUI:"hide"});
+      }else if(target.webkitRequestFullscreen){
+        target.webkitRequestFullscreen();
+      }else{
+        prompt.classList.remove("hidden");
+        console.warn("Бұл браузер Fullscreen API қолдамайды.");
+      }
+    }catch(error){
+      prompt.classList.remove("hidden");
+      console.warn("Толық экранға өту қатесі:",error);
     }
-  }catch(error){
-    fullscreenPrompt?.classList.remove("hidden");
-    console.warn("Fullscreen request failed:",error);
+    sync();
   }
-  syncFullscreenPrompt();
-}
-fullscreenButton?.addEventListener("click",(event)=>{
-  event.preventDefault();
-  event.stopPropagation();
-  enterFullscreen();
-});
-fullscreenPrompt?.addEventListener("click",(event)=>{
-  if(event.target===fullscreenPrompt || event.target===fullscreenPrompt.querySelector("img")){
-    enterFullscreen();
-  }
-});
-fullscreenPrompt?.addEventListener("keydown",(event)=>{
-  if(event.key==="Enter"||event.key===" "){
+  button?.addEventListener("click",event=>{
     event.preventDefault();
-    enterFullscreen();
-  }
-});
-document.addEventListener("fullscreenchange",syncFullscreenPrompt);
-document.addEventListener("webkitfullscreenchange",syncFullscreenPrompt);
-syncFullscreenPrompt();
+    event.stopPropagation();
+    enter();
+  });
+  prompt.addEventListener("click",event=>{
+    if(event.target===prompt||event.target===prompt.querySelector("img")) enter();
+  });
+  prompt.addEventListener("keydown",event=>{
+    if(event.key==="Enter"||event.key===" "){event.preventDefault();enter();}
+  });
+  document.addEventListener("fullscreenchange",sync);
+  document.addEventListener("webkitfullscreenchange",sync);
+  sync();
+}
+if(document.readyState==="loading"){
+  document.addEventListener("DOMContentLoaded",initFullscreenControls,{once:true});
+}else{
+  initFullscreenControls();
+}
 
 </script>
 
