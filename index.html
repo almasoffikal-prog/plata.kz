@@ -828,240 +828,7 @@ body:has(#mainMenu:not(.hidden)){background:#f2f2f7;padding:0;color:#000}
 @media(max-height:700px){.phone-photo-layout{padding-top:18px;padding-bottom:18px}.phone-photo-header{margin-bottom:16px}.phone-photo-card{height:245px}.phone-photo-viewfinder{height:180px}.phone-photo-device{height:154px}}
 @media(max-width:380px){.phone-photo-layout{padding-left:16px;padding-right:16px}.phone-photo-header h1{font-size:29px}.phone-photo-card{height:260px}}
 
-
-
-/* PhoneCheck iPhone Pro — тек 3/4-қадамның интерфейсі; фото тексеру логикасына тимейді */
-#step3,#step4{width:100%;max-width:100%;padding:0!important;margin:0 auto!important;background:#000;color:#f5f5f7}
-#step3>main,#step4>main{
- width:100%!important;max-width:448px!important;min-height:calc(100svh - 50px)!important;
- margin:0 auto!important;padding:28px 20px 24px!important;
- display:flex!important;flex-direction:column!important;justify-content:center!important;
-}
-#step3>main>header,#step4>main>header{
- display:block!important;text-align:center!important;margin:0 0 24px!important;padding:0!important;
-}
-#step3>main>header h1,#step4>main>header h1{
- font-family:-apple-system,BlinkMacSystemFont,"SF Pro Display","SF Pro Text",sans-serif!important;
- font-size:32px!important;font-weight:600!important;letter-spacing:-1px!important;
- line-height:1.18!important;color:#fff!important;margin:0 0 9px!important;
-}
-#step3>main>header p,#step4>main>header p{
- max-width:300px!important;margin:0 auto!important;color:#8e8e93!important;
- font-size:15px!important;line-height:1.55!important;
-}
-#step3 .panel,#step4 .panel{padding:0!important;margin:0!important;border:0!important;background:transparent!important;box-shadow:none!important}
-#step3>main>div.panel{display:contents!important}
-#step3>main>div.panel>section,#step4>main>section:first-of-type{
- display:block!important;flex:0 0 auto!important;width:100%!important;
- margin:0 0 4px!important;padding:0!important;
-}
-#frontUploadCard,#backUploadCard{
- position:relative!important;display:flex!important;align-items:center!important;justify-content:center!important;
- width:100%!important;height:270px!important;min-height:270px!important;max-height:270px!important;flex:none!important;
- border-radius:28px!important;background:#141416!important;
- border:1px solid rgba(255,255,255,.09)!important;
- box-shadow:0 20px 50px rgba(0,0,0,.8)!important;overflow:hidden!important;
-}
-#step3 .upload-empty-state,#step4 .upload-empty-state{
- position:relative!important;width:100%!important;height:100%!important;
- display:flex!important;flex-direction:column!important;align-items:center!important;justify-content:center!important;
- padding:24px!important;gap:0!important;
-}
-#step3 .upload-empty-state>div,#step4 .upload-empty-state>div{
- position:relative!important;width:138px!important;height:200px!important;
- display:flex!important;align-items:center!important;justify-content:center!important;
-}
-#step3 .upload-empty-state>div>div,#step4 .upload-empty-state>div>div{
- width:96px!important;height:168px!important;min-height:168px!important;
- border:2.5px solid rgba(255,255,255,.25)!important;border-radius:22px!important;
- background:linear-gradient(180deg,rgba(255,255,255,.06),rgba(255,255,255,.01))!important;
- overflow:hidden!important;box-shadow:inset 0 0 18px rgba(255,255,255,.025)!important;
-}
-#step3 .upload-empty-state>span,#step4 .upload-empty-state>span{
- display:block!important;margin:12px 0 0!important;color:#77777f!important;
- font-size:12px!important;text-align:center!important;line-height:1.4!important;
-}
-#frontPreviewState,#backPreviewState{
- position:absolute!important;inset:0!important;width:100%!important;height:100%!important;
- background:#0c0c0e!important;
-}
-#frontPreview,#backPreview{
- display:block!important;width:100%!important;height:100%!important;max-height:none!important;
- min-height:0!important;object-fit:contain!important;padding:12px!important;margin:0!important;
- background:#0c0c0e!important;border:0!important;border-radius:0!important;
-}
-#frontPreviewState>div:first-of-type,#backPreviewState>div:first-of-type{
- position:absolute!important;top:14px!important;left:14px!important;
- padding:5px 12px!important;border-radius:20px!important;background:rgba(0,0,0,.6)!important;
- border:1px solid rgba(255,255,255,.1)!important;
-}
-#removeFrontPhoto,#removeBackPhoto{
- position:absolute!important;top:14px!important;right:14px!important;z-index:5!important;
- width:32px!important;height:32px!important;min-height:32px!important;margin:0!important;padding:0!important;
- display:flex!important;align-items:center!important;justify-content:center!important;
- border-radius:50%!important;background:rgba(0,0,0,.6)!important;
- border:1px solid rgba(255,255,255,.15)!important;color:#fff!important;font-size:22px!important;
-}
-#frontScanning,#backScanning{
- position:absolute!important;inset:0!important;z-index:10!important;
- background:rgba(0,0,0,.55)!important;backdrop-filter:blur(5px)!important;
- display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;
-}
-#frontScanning.hidden,#backScanning.hidden{display:none!important}
-#step3 .camera-trigger,#step4 .camera-trigger{
- width:100%!important;min-height:56px!important;margin:14px 0 0!important;padding:15px 20px!important;
- border:0!important;border-radius:18px!important;background:#f5f5f7!important;color:#08080a!important;
- font-size:16px!important;font-weight:600!important;display:flex!important;
- align-items:center!important;justify-content:center!important;gap:10px!important;
- box-shadow:0 8px 24px rgba(255,255,255,.12)!important;
-}
-#step3 .camera-trigger svg,#step4 .camera-trigger svg{width:21px!important;height:21px!important;flex:none!important}
-#step3 .camera-trigger:active,#step4 .camera-trigger:active{transform:scale(.98)!important;opacity:.88!important}
-#frontMessage,#backMessage{
- min-height:22px!important;margin:12px 0 0!important;padding:0 2px!important;
- text-align:center!important;font-size:12px!important;line-height:1.5!important;color:#929299!important;
-}
-#step3 #next3,#step4 #next4{
- width:100%!important;min-height:56px!important;margin:14px 0 0!important;padding:15px 20px!important;
- border:0!important;border-radius:17px!important;background:#fff!important;color:#000!important;
- font-size:16px!important;font-weight:650!important;
-}
-#step3 #next3:disabled,#step4 #next4:disabled{opacity:.35!important}
-@media(max-height:700px){
- #step3>main,#step4>main{min-height:calc(100svh - 50px)!important;padding-top:18px!important;padding-bottom:18px!important}
- #step3>main>header,#step4>main>header{margin-bottom:16px!important}
- #frontUploadCard,#backUploadCard{height:245px!important;min-height:245px!important;max-height:245px!important}
-}
-@media(max-width:380px){
- #step3>main,#step4>main{padding-left:16px!important;padding-right:16px!important}
- #step3>main>header h1,#step4>main>header h1{font-size:29px!important}
-}
-
-
-/* PhoneCheck camera screen — match the supplied reference without changing upload logic */
-#step3>main,#step4>main{
-  width:100%!important;
-  max-width:520px!important;
-  min-height:calc(100svh - 50px)!important;
-  margin:0 auto!important;
-  padding:20px 0!important;
-  display:flex!important;
-  flex-direction:column!important;
-  justify-content:center!important;
-}
-#step3>main>header,#step4>main>header{
-  display:grid!important;
-  grid-template-columns:1fr 1fr!important;
-  align-items:center!important;
-  gap:14px!important;
-  margin:0 0 42px!important;
-  text-align:initial!important;
-}
-#step3>main>header h1,#step4>main>header h1{
-  margin:0!important;
-  text-align:right!important;
-  font-size:40px!important;
-  line-height:1.08!important;
-  letter-spacing:-1.4px!important;
-  font-weight:750!important;
-}
-#step3>main>header p,#step4>main>header p{
-  width:auto!important;
-  max-width:250px!important;
-  margin:0!important;
-  text-align:left!important;
-  color:#929299!important;
-  font-size:16px!important;
-  line-height:1.65!important;
-}
-#step3 #frontUploadCard,#step4 #backUploadCard{
-  width:100%!important;
-  height:363px!important;
-  min-height:0!important;
-  flex:none!important;
-  border-radius:30px!important;
-  background:linear-gradient(145deg,#171719,#111113)!important;
-  border:1px solid rgba(255,255,255,.12)!important;
-  box-shadow:0 18px 48px rgba(0,0,0,.42)!important;
-}
-#step3 .upload-empty-state,#step4 .upload-empty-state{
-  padding:22px!important;
-  gap:14px!important;
-}
-#step3 .upload-empty-state>span,#step4 .upload-empty-state>span{
-  color:#85858d!important;
-  font-size:14px!important;
-}
-#step3 .camera-trigger,#step4 .camera-trigger{
-  min-height:70px!important;
-  margin-top:0!important;
-  padding:18px 22px!important;
-  border-radius:20px!important;
-  background:#f5f5f7!important;
-  color:#08080a!important;
-  font-size:19px!important;
-  font-weight:700!important;
-  box-shadow:0 9px 26px rgba(255,255,255,.12)!important;
-}
-#step3 .camera-trigger svg,#step4 .camera-trigger svg{
-  width:24px!important;height:24px!important;
-}
-#step3 #frontMessage,#step4 #backMessage{
-  min-height:20px!important;
-  margin:14px 0 0!important;
-  color:#929299!important;
-  font-size:13px!important;
-  text-align:center!important;
-}
-#step3 #next3,#step4 #next4{
-  min-height:58px!important;
-  margin-top:12px!important;
-  border-radius:17px!important;
-  background:#f5f5f7!important;
-  color:#08080a!important;
-}
-@media(max-width:600px){
-  #step3>main,#step4>main{
-    max-width:520px!important;
-    min-height:calc(100svh - 50px)!important;
-    padding:16px 0!important;
-  }
-  #step3>main>header,#step4>main>header{
-    gap:10px!important;
-    margin-bottom:28px!important;
-  }
-  #step3>main>header h1,#step4>main>header h1{
-    font-size:clamp(27px,7vw,36px)!important;
-  }
-  #step3>main>header p,#step4>main>header p{
-    font-size:clamp(12px,3.5vw,14px)!important;
-    line-height:1.55!important;
-  }
-  #step3 #frontUploadCard,#step4 #backUploadCard{
-    height:clamp(280px,43svh,350px)!important;
-  }
-  #step3 .camera-trigger,#step4 .camera-trigger{
-    min-height:62px!important;
-    font-size:17px!important;
-  }
-}
-@media(max-width:360px){
-  #step3>main>header,#step4>main>header{
-    grid-template-columns:1fr!important;
-    gap:8px!important;
-    text-align:center!important;
-  }
-  #step3>main>header h1,#step4>main>header h1,
-  #step3>main>header p,#step4>main>header p{
-    text-align:center!important;
-    max-width:none!important;
-    margin:0 auto!important;
-  }
-}
-
 </style>
-<script>tailwind = { config: { corePlugins: { preflight: false } } };</script>
-<script src="https://cdn.tailwindcss.com"></script>
 </head>
 
 <body>
@@ -1258,122 +1025,100 @@ body:has(#mainMenu:not(.hidden)){background:#f2f2f7;padding:0;color:#000}
 
 
 <!-- 3-БЕТ: АЛДЫҢҒЫ БЕТІ -->
-<section class="step hidden" id="step3">
- <main class="w-full max-w-md mx-auto px-5 py-7 min-h-[100dvh] flex flex-col justify-center">
-  <header class="text-center mb-6">
-   <h1 class="text-[32px] font-semibold tracking-[-0.03em] text-white leading-tight mb-2">Алдыңғы беті</h1>
-   <p class="text-[15px] text-[#8E8E93] leading-relaxed max-w-[300px] mx-auto">Экран толық көрінетіндей етіп жарық жерде, түзу түсіріңіз.</p>
+<section class="step hidden phone-photo-screen" id="step3">
+ <main class="phone-photo-layout">
+  <header class="phone-photo-header">
+   <h1>Алдыңғы беті</h1>
+   <p>Экран толық көрінетіндей етіп жарық жерде, түзу түсіріңіз.</p>
   </header>
 
-  <div class="panel" style="display:contents">
-   <input type="file" id="frontPhoto" accept="image/*" capture="environment" class="hidden" aria-label="Алдыңғы беті">
-
-   <section class="mb-5">
-    <div id="frontUploadCard" role="button" tabindex="0" class="relative w-full h-[270px] rounded-[28px] bg-[#141416] border border-white/[0.09] shadow-[0_20px_50px_rgba(0,0,0,0.8)] overflow-hidden flex items-center justify-center cursor-pointer group transition-colors hover:border-white/[0.16]">
-     <div class="upload-empty-state relative w-full h-full flex flex-col items-center justify-center p-6">
-      <div class="relative w-[138px] h-[200px] flex items-center justify-center">
-       <span class="absolute top-0 left-0 w-5 h-5 border-t-2 border-l-2 border-white/40 rounded-tl-xl transition-all group-hover:border-white/80"></span>
-       <span class="absolute top-0 right-0 w-5 h-5 border-t-2 border-r-2 border-white/40 rounded-tr-xl transition-all group-hover:border-white/80"></span>
-       <span class="absolute bottom-0 left-0 w-5 h-5 border-b-2 border-l-2 border-white/40 rounded-bl-xl transition-all group-hover:border-white/80"></span>
-       <span class="absolute bottom-0 right-0 w-5 h-5 border-b-2 border-r-2 border-white/40 rounded-br-xl transition-all group-hover:border-white/80"></span>
-       <div class="relative w-[96px] h-[168px] rounded-[22px] border-[2.5px] border-white/25 bg-gradient-to-b from-white/[0.06] to-white/[0.01] flex flex-col items-center pt-2.5 overflow-hidden shadow-inner transition-transform duration-300 group-hover:scale-[1.03]">
-        <div class="w-7 h-2 rounded-full bg-black border border-white/15"></div>
-        <div class="absolute left-0 right-0 top-0 h-[1.5px] bg-gradient-to-r from-transparent via-white/70 to-transparent animate-scan"></div>
-        <div class="mt-auto mb-auto flex flex-col items-center gap-1.5 opacity-60 group-hover:opacity-100 transition-opacity">
-         <svg xmlns="http://www.w3.org/2000/svg" class="w-6 h-6 text-white" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.6">
-          <path stroke-linecap="round" stroke-linejoin="round" d="M3 9a2 2 0 012-2h.93a2 2 0 001.664-.89l.812-1.22A2 2 0 0110.07 4h3.86a2 2 0 011.664.89l.812 1.22A2 2 0 0118.07 7H19a2 2 0 012 2v9a2 2 0 01-2 2H5a2 2 0 01-2-2V9z"/>
-          <path stroke-linecap="round" stroke-linejoin="round" d="M15 13a3 3 0 11-6 0 3 3 0 016 0z"/>
-         </svg>
-        </div>
-        <div class="w-8 h-[2.5px] rounded-full bg-white/25 mb-2"></div>
+  <section class="phone-photo-camera-section">
+   <div class="panel phone-photo-panel">
+    <input type="file" id="frontPhoto" accept="image/*" capture="environment" class="camera-file-input pc-camera-input" aria-label="Алдыңғы беті">
+    <div id="frontUploadCard" role="button" tabindex="0" aria-label="Телефонның алдыңғы беті фотосын түсіру" class="phone-photo-card">
+     <div class="upload-empty-state phone-photo-empty">
+      <div class="phone-photo-viewfinder">
+       <span class="phone-photo-corner top-left"></span>
+       <span class="phone-photo-corner top-right"></span>
+       <span class="phone-photo-corner bottom-left"></span>
+       <span class="phone-photo-corner bottom-right"></span>
+       <div class="phone-photo-device front">
+        <div class="phone-photo-island"></div><div class="phone-photo-camera-symbol">◎</div>
+        <div class="phone-photo-home-indicator"></div>
        </div>
+       <span class="phone-photo-scan-line"></span>
       </div>
-      <span class="text-[12px] text-[#77777F] text-center mt-3">Телефонды кадрға толық сыйғызыңыз</span>
+      <span class="phone-photo-hint">Телефонды кадрға толық сыйғызыңыз</span>
      </div>
 
-     <div id="frontPreviewState" class="hidden absolute inset-0 w-full h-full bg-[#0C0C0E] animate-ios-in">
-      <img id="frontPreview" src="" alt="Алдыңғы беті" class="w-full h-full object-contain p-3">
-      <div class="absolute top-3.5 left-3.5 flex items-center gap-1.5 px-3 py-1 rounded-full bg-black/60 backdrop-blur-md border border-white/10">
-       <span class="w-1.5 h-1.5 rounded-full bg-[#30D158]"></span>
-       <span class="text-[11px] font-medium text-white">Дайын</span>
-      </div>
-      <button type="button" id="removeFrontPhoto" class="absolute top-3.5 right-3.5 w-8 h-8 rounded-full bg-black/60 backdrop-blur-md border border-white/15 text-white flex items-center justify-center ios-tap" title="Фотоны өшіру" aria-label="Фотоны өшіру">
-       <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.2"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/></svg>
-      </button>
-      <div id="frontScanning" class="hidden absolute inset-0 bg-black/55 backdrop-blur-sm flex flex-col items-center justify-center gap-3 z-10">
-       <div class="w-10 h-10 rounded-full border-2 border-white/20 border-t-white animate-spin"></div>
-       <div class="flex items-center gap-2 px-4 py-1.5 rounded-full bg-black/70 border border-white/15">
-        <span class="w-2 h-2 rounded-full bg-blue-400 animate-pulse"></span>
-        <span class="text-[13px] font-medium text-white tracking-wide">ЖИ тексеруде...</span>
-       </div>
+     <div class="upload-preview-state hidden phone-photo-preview" id="frontPreviewState">
+      <img id="frontPreview" class="preview hidden phone-photo-preview-image" alt="Алдыңғы беті" src="">
+      <div class="phone-photo-status"><span></span><span>Алдыңғы беті дайын</span></div>
+      <button type="button" class="remove-photo phone-photo-remove" id="removeFrontPhoto" aria-label="Фотоны өшіру">×</button>
+      <div class="upload-scanning hidden phone-photo-scanning" id="frontScanning">
+       <span class="phone-photo-spinner"></span>
+       <span>ЖИ тексеруде...</span>
       </div>
      </div>
     </div>
-   </section>
 
-   <section class="flex flex-col gap-2.5">
-    <button type="button" class="camera-trigger ios-tap group w-full py-4 px-5 rounded-[18px] bg-white text-black font-semibold text-[16px] tracking-[-0.01em] flex items-center justify-center gap-2.5 shadow-[0_8px_24px_rgba(255,255,255,0.12)] transition-all duration-300">
-     <svg xmlns="http://www.w3.org/2000/svg" class="w-5 h-5 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
-      <path stroke-linecap="round" stroke-linejoin="round" d="M3 9a2 2 0 012-2h.93a2 2 0 001.664-.89l.812-1.22A2 2 0 0110.07 4h3.86a2 2 0 011.664.89l.812 1.22A2 2 0 0118.07 7H19a2 2 0 012 2v9a2 2 0 01-2 2H5a2 2 0 01-2-2V9z"/>
-      <path stroke-linecap="round" stroke-linejoin="round" d="M15 13a3 3 0 11-6 0 3 3 0 016 0z"/>
-     </svg>
+    <button type="button" class="camera-trigger phone-photo-primary">
+     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="M3 8.5A2.5 2.5 0 0 1 5.5 6h2l1.4-2h6.2l1.4 2h2A2.5 2.5 0 0 1 21 8.5v9a2.5 2.5 0 0 1-2.5 2.5h-13A2.5 2.5 0 0 1 3 17.5z"/><circle cx="12" cy="13" r="3.5"/></svg>
      <span>Камераны ашу</span>
     </button>
-   </section>
-  </div>
-
-  <p id="frontMessage" class="message text-[13px] text-[#8E8E93] mt-3 text-center">Фото жүктелмеген.</p>
-  <button type="button" id="next3" disabled class="hidden w-full py-4 px-5 mt-3 rounded-[18px] bg-white text-black font-semibold text-[16px]">Жалғастыру <span>→</span></button>
+    <p id="frontMessage" class="message phone-photo-message">Фото жүктелмеген.</p>
+    <button type="button" id="next3" disabled class="hidden phone-photo-next">Жалғастыру <span aria-hidden="true">→</span></button>
+   </div>
+  </section>
  </main>
 </section>
 
-
 <!-- 4-БЕТ: АРТҚЫ БЕТІ -->
-<section class="step hidden" id="step4">
- <main class="w-full max-w-none px-4 py-5 min-h-[100dvh] flex flex-col justify-center">
-  <header class="text-center mb-6">
-   <h1 class="text-[32px] font-semibold tracking-[-0.03em] text-white leading-tight mb-2">Артқы беті</h1>
-   <p class="text-[15px] text-[#8E8E93] leading-relaxed w-full max-w-none mx-auto">Камера блогы мен артқы қақпақ анық көрінетіндей түсіріңіз.</p>
+<section class="step hidden phone-photo-screen" id="step4">
+ <main class="phone-photo-layout">
+  <header class="phone-photo-header">
+   <h1>Артқы беті</h1>
+   <p>Камера блогы мен артқы қақпақ анық көрінетіндей түсіріңіз.</p>
   </header>
-  <section class="mb-5 flex-1 flex">
-   <input type="file" id="backPhoto" accept="image/*" capture="environment" class="hidden" aria-label="Артқы беті">
-   <div id="backUploadCard" role="button" tabindex="0" class="relative w-full min-h-[270px] flex-1 rounded-[28px] bg-[#141416] border border-white/[0.09] shadow-[0_20px_50px_rgba(0,0,0,0.8)] overflow-hidden flex items-center justify-center cursor-pointer group transition-colors">
-    <div class="upload-empty-state relative w-full h-full flex flex-col items-center justify-center p-6">
-     <div class="relative w-[138px] h-[200px] flex items-center justify-center">
-      <span class="absolute top-0 left-0 w-5 h-5 border-t-2 border-l-2 border-white/40 rounded-tl-xl"></span>
-      <span class="absolute top-0 right-0 w-5 h-5 border-t-2 border-r-2 border-white/40 rounded-tr-xl"></span>
-      <span class="absolute bottom-0 left-0 w-5 h-5 border-b-2 border-l-2 border-white/40 rounded-bl-xl"></span>
-      <span class="absolute bottom-0 right-0 w-5 h-5 border-b-2 border-r-2 border-white/40 rounded-br-xl"></span>
-      <div class="relative w-[96px] h-[168px] rounded-[22px] border-[2.5px] border-white/25 bg-gradient-to-b from-white/[0.06] to-white/[0.01] flex flex-col items-center pt-2.5 overflow-hidden shadow-inner">
-      <div class="absolute top-3 left-3 grid grid-cols-2 gap-1 p-1.5 rounded-xl bg-black/40 border border-white/15"><i class="w-3 h-3 rounded-full bg-black border border-white/30"></i><i class="w-3 h-3 rounded-full bg-black border border-white/30"></i><i class="w-3 h-3 rounded-full bg-black border border-white/30"></i></div>
-      <div class="absolute left-0 right-0 top-0 h-[1.5px] bg-gradient-to-r from-transparent via-white/70 to-transparent animate-scan"></div>
-      <div class="mt-auto mb-auto text-2xl text-white/20">●</div>
-      <div class="w-8 h-[2.5px] rounded-full bg-white/25 mb-2"></div>
-    </div>
+
+  <section class="phone-photo-camera-section">
+   <div class="panel phone-photo-panel">
+    <input type="file" id="backPhoto" accept="image/*" capture="environment" class="camera-file-input pc-camera-input" aria-label="Артқы беті">
+    <div id="backUploadCard" role="button" tabindex="0" aria-label="Телефонның артқы беті фотосын түсіру" class="phone-photo-card">
+     <div class="upload-empty-state phone-photo-empty">
+      <div class="phone-photo-viewfinder">
+       <span class="phone-photo-corner top-left"></span>
+       <span class="phone-photo-corner top-right"></span>
+       <span class="phone-photo-corner bottom-left"></span>
+       <span class="phone-photo-corner bottom-right"></span>
+       <div class="phone-photo-device back">
+        <div class="phone-photo-camera-cluster"><i></i><i></i><i></i></div><div class="phone-photo-brand-mark">●</div>
+        <div class="phone-photo-home-indicator"></div>
+       </div>
+       <span class="phone-photo-scan-line"></span>
+      </div>
+      <span class="phone-photo-hint">Телефонды кадрға толық сыйғызыңыз</span>
      </div>
-     <span class="text-[12px] text-[#77777F] text-center mt-3">Телефонды кадрға толық сыйғызыңыз</span>
-    </div>
-    <div id="backPreviewState" class="hidden absolute inset-0 w-full h-full bg-[#0C0C0E]">
-     <img id="backPreview" src="" alt="Артқы беті" class="w-full h-full object-contain p-3">
-     <div class="absolute top-3.5 left-3.5 flex items-center gap-1.5 px-3 py-1 rounded-full bg-black/60 border border-white/10">
-      <span class="w-1.5 h-1.5 rounded-full bg-[#30D158]"></span><span class="text-[11px] font-medium text-white">Дайын</span>
-     </div>
-     <button type="button" id="removeBackPhoto" class="absolute top-3.5 right-3.5 w-8 h-8 rounded-full bg-black/60 border border-white/15 text-white flex items-center justify-center" aria-label="Фотоны өшіру">×</button>
-     <div id="backScanning" class="hidden absolute inset-0 bg-black/55 backdrop-blur-sm flex flex-col items-center justify-center gap-3 z-10">
-      <div class="w-10 h-10 rounded-full border-2 border-white/20 border-t-white animate-spin"></div>
-      <div class="flex items-center gap-2 px-4 py-1.5 rounded-full bg-black/70 border border-white/15"><span class="w-2 h-2 rounded-full bg-blue-400 animate-pulse"></span><span class="text-[13px] font-medium text-white">ЖИ тексеруде...</span></div>
+
+     <div class="upload-preview-state hidden phone-photo-preview" id="backPreviewState">
+      <img id="backPreview" class="preview hidden phone-photo-preview-image" alt="Артқы беті" src="">
+      <div class="phone-photo-status"><span></span><span>Артқы беті дайын</span></div>
+      <button type="button" class="remove-photo phone-photo-remove" id="removeBackPhoto" aria-label="Фотоны өшіру">×</button>
+      <div class="upload-scanning hidden phone-photo-scanning" id="backScanning">
+       <span class="phone-photo-spinner"></span>
+       <span>ЖИ тексеруде...</span>
+      </div>
      </div>
     </div>
+
+    <button type="button" class="camera-trigger phone-photo-primary">
+     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="M3 8.5A2.5 2.5 0 0 1 5.5 6h2l1.4-2h6.2l1.4 2h2A2.5 2.5 0 0 1 21 8.5v9a2.5 2.5 0 0 1-2.5 2.5h-13A2.5 2.5 0 0 1 3 17.5z"/><circle cx="12" cy="13" r="3.5"/></svg>
+     <span>Камераны ашу</span>
+    </button>
+    <p id="backMessage" class="message phone-photo-message">Фото жүктелмеген.</p>
+    <button type="button" id="next4" disabled class="hidden phone-photo-next">Жалғастыру <span aria-hidden="true">→</span></button>
    </div>
   </section>
-  <section class="flex flex-col gap-2.5">
-   <button type="button" class="camera-trigger w-full py-4 px-5 rounded-[18px] bg-white text-black font-semibold text-[16px] flex items-center justify-center gap-2.5 shadow-[0_8px_24px_rgba(255,255,255,0.12)]">
-    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" class="w-5 h-5"><path stroke-linecap="round" stroke-linejoin="round" d="M3 9a2 2 0 012-2h.93a2 2 0 001.664-.89l.812-1.22A2 2 0 0110.07 4h3.86a2 2 0 011.664.89l.812 1.22A2 2 0 0018.07 7H19a2 2 0 012 2v9a2 2 0 01-2 2H5a2 2 0 01-2-2V9z"/><path stroke-linecap="round" stroke-linejoin="round" d="M15 13a3 3 0 11-6 0 3 3 0 016 0z"/></svg>
-    <span>Камераны ашу</span>
-   </button>
-  </section>
-  <p id="backMessage" class="message text-[13px] text-[#8E8E93] mt-3 text-center">Фото жүктелмеген.</p>
-  <button type="button" id="next4" disabled class="hidden w-full py-4 px-5 mt-3 rounded-[18px] bg-white text-black font-semibold text-[16px]">Жалғастыру <span>→</span></button>
  </main>
 </section>
 
@@ -2592,107 +2337,7 @@ $("saleYes").addEventListener("click",async()=>{
  const popup=window.open("about:blank","_blank");
  if(popup){
   popup.document.open();
-  popup.document.write(`<!doctype html><html lang="kk"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Өтінім дайындалып жатыр</title><style>*{box-sizing:border-box}body{margin:0;min-height:100vh;display:grid;place-items:center;background:#101010;color:#fff;font-family:Arial,sans-serif;padding:22px}.card{width:min(100%,380px);text-align:center;padding:32px 24px;background:#1b1b1b;border:1px solid #333;border-radius:22px}.spin{width:48px;height:48px;margin:0 auto 22px;border:4px solid #454545;border-top-color:#fff;border-radius:50%;animation:spin .8s linear infinite}@keyframes spin{to{transform:rotate(360deg)}}h2{font-size:21px;margin:0 0 12px}p{font-size:14px;line-height:1.6;color:#bbb;margin:0}
-/* PhoneCheck photo screen — final responsive layout matching the supplied reference */
-body:has(#step3:not(.hidden)),body:has(#step4:not(.hidden)){
-  min-height:100dvh!important;padding:0!important;background:#080808!important;overflow-x:hidden;
-}
-.app:has(#step3:not(.hidden)),.app:has(#step4:not(.hidden)){
-  width:100%!important;max-width:none!important;margin:0!important;
-}
-.app:has(#step3:not(.hidden))>header,.app:has(#step4:not(.hidden))>header,
-.app:has(#step3:not(.hidden))>.progress,.app:has(#step4:not(.hidden))>.progress{
-  display:none!important;
-}
-#step3:not(.hidden),#step4:not(.hidden){
-  display:block!important;width:100%!important;min-height:100dvh!important;
-  margin:0!important;padding:0!important;background:#080808!important;color:#f5f5f7!important;
-}
-#step3>main,#step4>main{
-  box-sizing:border-box!important;width:min(100%,520px)!important;max-width:520px!important;
-  min-height:100dvh!important;margin:0 auto!important;padding:clamp(28px,7vh,72px) 16px 28px!important;
-  display:flex!important;flex-direction:column!important;justify-content:center!important;
-}
-#step3>main>header,#step4>main>header{
-  display:grid!important;grid-template-columns:minmax(0,.9fr) minmax(0,1.35fr)!important;
-  align-items:center!important;gap:18px!important;width:100%!important;
-  margin:0 0 clamp(28px,5vh,48px)!important;text-align:left!important;
-}
-#step3>main>header h1,#step4>main>header h1{
-  margin:0!important;color:#f5f5f7!important;font-size:clamp(30px,5vw,40px)!important;
-  font-weight:750!important;letter-spacing:-1.5px!important;line-height:1.08!important;
-  overflow-wrap:normal!important;
-}
-#step3>main>header p,#step4>main>header p{
-  max-width:none!important;margin:0!important;color:#929299!important;
-  font-size:15px!important;line-height:1.65!important;font-weight:400!important;
-}
-#step3>main>div.panel,#step4>main>section:first-of-type{
-  display:block!important;width:100%!important;margin:0 0 18px!important;padding:0!important;
-  flex:0 0 auto!important;background:transparent!important;border:0!important;box-shadow:none!important;
-}
-#step3>main>div.panel>section,#step4>main>section:first-of-type{
-  width:100%!important;margin:0!important;padding:0!important;
-}
-#frontUploadCard,#backUploadCard{
-  box-sizing:border-box!important;display:flex!important;position:relative!important;
-  width:100%!important;height:clamp(300px,42vh,362px)!important;min-height:300px!important;
-  max-height:362px!important;flex:none!important;align-items:center!important;justify-content:center!important;
-  overflow:hidden!important;border:1px solid #303033!important;border-radius:34px!important;
-  background:linear-gradient(145deg,#171719,#111113)!important;
-  box-shadow:none!important;
-}
-#step3 .upload-empty-state,#step4 .upload-empty-state{
-  display:flex!important;width:100%!important;height:100%!important;min-height:0!important;
-  flex-direction:column!important;align-items:center!important;justify-content:center!important;
-  gap:0!important;padding:20px!important;
-}
-#step3 .upload-empty-state>div:first-child,#step4 .upload-empty-state>div:first-child{
-  position:relative!important;width:188px!important;height:250px!important;max-width:100%!important;
-  display:flex!important;align-items:center!important;justify-content:center!important;
-}
-#step3 .upload-empty-state>div:first-child>span,#step4 .upload-empty-state>div:first-child>span{
-  width:28px!important;height:28px!important;
-}
-#step3 .upload-empty-state>div:first-child>div,#step4 .upload-empty-state>div:first-child>div{
-  width:122px!important;height:216px!important;border-radius:30px!important;
-}
-#step3 .upload-empty-state>span:last-child,#step4 .upload-empty-state>span:last-child{
-  margin-top:14px!important;color:#77777f!important;font-size:13px!important;text-align:center!important;
-}
-#step3 .camera-trigger,#step4 .camera-trigger{
-  box-sizing:border-box!important;width:100%!important;min-height:70px!important;height:70px!important;
-  margin:0!important;padding:16px 20px!important;border:0!important;border-radius:20px!important;
-  display:flex!important;align-items:center!important;justify-content:center!important;gap:12px!important;
-  background:#f5f5f7!important;color:#111!important;font-size:18px!important;font-weight:700!important;
-  box-shadow:0 10px 30px rgba(255,255,255,.09)!important;
-}
-#step3 .camera-trigger svg,#step4 .camera-trigger svg{width:24px!important;height:24px!important;stroke:#111!important}
-#frontMessage,#backMessage{
-  margin:0!important;padding:0!important;text-align:center!important;color:#85858d!important;
-  font-size:13px!important;line-height:1.5!important;
-}
-#step3 #next3:not(.hidden),#step4 #next4:not(.hidden){
-  display:block!important;width:100%!important;min-height:58px!important;margin:16px 0 0!important;
-  border:0!important;border-radius:18px!important;background:#f5f5f7!important;color:#111!important;
-  font-size:16px!important;font-weight:700!important;
-}
-#step3 .message.loading,#step4 .message.loading{color:#ddd!important}
-@media(max-width:480px){
-  #step3>main,#step4>main{padding:28px 16px max(24px,env(safe-area-inset-bottom))!important}
-  #step3>main>header,#step4>main>header{grid-template-columns:minmax(0,.92fr) minmax(0,1.25fr)!important;gap:12px!important;margin-bottom:28px!important}
-  #step3>main>header h1,#step4>main>header h1{font-size:clamp(27px,8vw,34px)!important;letter-spacing:-1.2px!important}
-  #step3>main>header p,#step4>main>header p{font-size:13px!important;line-height:1.55!important}
-  #frontUploadCard,#backUploadCard{height:clamp(280px,43vh,350px)!important;min-height:280px!important;border-radius:28px!important}
-  #step3 .upload-empty-state>div:first-child,#step4 .upload-empty-state>div:first-child{height:220px!important}
-}
-@media(max-height:680px){
-  #step3>main,#step4>main{padding-top:18px!important;padding-bottom:18px!important}
-  #step3>main>header,#step4>main>header{margin-bottom:18px!important}
-  #frontUploadCard,#backUploadCard{height:270px!important;min-height:270px!important}
-}
-
-</style><div class="card"><div class="spin"></div><h2>Өтініміңіз қабылданып жатыр…</h2><p>Телефон мәліметтері мен фотолар сақталуда. Дайын болғанда WhatsApp ашылады.</p></div></html>`);
+  popup.document.write(`<!doctype html><html lang="kk"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Өтінім дайындалып жатыр</title><style>*{box-sizing:border-box}body{margin:0;min-height:100vh;display:grid;place-items:center;background:#101010;color:#fff;font-family:Arial,sans-serif;padding:22px}.card{width:min(100%,380px);text-align:center;padding:32px 24px;background:#1b1b1b;border:1px solid #333;border-radius:22px}.spin{width:48px;height:48px;margin:0 auto 22px;border:4px solid #454545;border-top-color:#fff;border-radius:50%;animation:spin .8s linear infinite}@keyframes spin{to{transform:rotate(360deg)}}h2{font-size:21px;margin:0 0 12px}p{font-size:14px;line-height:1.6;color:#bbb;margin:0}</style><div class="card"><div class="spin"></div><h2>Өтініміңіз қабылданып жатыр…</h2><p>Телефон мәліметтері мен фотолар сақталуда. Дайын болғанда WhatsApp ашылады.</p></div></html>`);
   popup.document.close();
  }else{
   $("linkWait").classList.remove("hidden");
@@ -2800,20 +2445,24 @@ function initFullscreenControls(){
   if(!prompt) return;
 
   const button=prompt.querySelector("button");
-  const root=document.documentElement;
   const isIOS=/iPhone|iPad|iPod/i.test(navigator.userAgent);
   const isStandalone=window.navigator.standalone===true ||
     window.matchMedia("(display-mode: standalone)").matches;
 
-  function showMessage(text){
-    let message=prompt.querySelector("#fullscreenStatus");
-    if(!message){
-      message=document.createElement("p");
-      message.id="fullscreenStatus";
-      message.style.cssText="max-width:520px;margin:0;padding:8px 18px;color:#fff;text-align:center;font:14px/1.5 system-ui,sans-serif;";
-      prompt.appendChild(message);
-    }
-    message.textContent=text;
+  // iPhone-да толық экранға өту талабын мүлде көрсетпейміз.
+  if(isIOS){
+    prompt.classList.add("hidden");
+    prompt.setAttribute("aria-hidden","true");
+    document.body.classList.remove("fullscreen-active","fullscreen-fallback");
+    return;
+  }
+
+  function showIOSInstallHelp(){
+    const message=prompt.querySelector("#fullscreenStatus") || document.createElement("p");
+    message.id="fullscreenStatus";
+    message.style.cssText="max-width:520px;margin:0;padding:8px 18px;color:#fff;text-align:center;font:14px/1.5 system-ui,sans-serif;";
+    message.textContent="iPhone толық экран режимі: Safari ішіндегі «Бөлісу» батырмасын басыңыз → «Басты экранға қосу» → «Қосу». Содан кейін сайтты басты экрандағы белгішеден ашыңыз.";
+    if(!message.parentNode) prompt.appendChild(message);
   }
 
   function isFullscreen(){
@@ -2821,90 +2470,71 @@ function initFullscreenControls(){
   }
 
   function sync(){
-    const active=isFullscreen() || (isIOS && isStandalone);
+    const active=isIOS ? isStandalone : isFullscreen();
     prompt.classList.toggle("hidden",active);
     prompt.setAttribute("aria-hidden",active?"true":"false");
     document.body.classList.toggle("fullscreen-active",active);
   }
 
-  function enterFullscreen(){
-    if(isFullscreen()){
-      sync();
+  async function enter(){
+    if(isIOS){
+      if(isStandalone){
+        sync();
+      }else{
+        showIOSInstallHelp();
+      }
       return;
     }
 
-    if(!window.isSecureContext){
-      showMessage("HTTPS қауіпсіз байланысы қажет. Сайтты https://plata-kz.pages.dev арқылы ашыңыз.");
-      return;
-    }
-
-    const request = root.requestFullscreen || root.webkitRequestFullscreen;
-    if(typeof request!=="function"){
-      showMessage(isIOS
-        ? "Бұл iPhone браузері сайтты батырмамен толық экранға шығара алмайды. Safari мәзірінен «Басты экранға қосу» жасап, белгішеден ашыңыз."
-        : "Бұл браузер толық экран режимін қолдамайды. Edge браузерінде F11 пернесін басып көріңіз.");
-      return;
-    }
-
-    // Сұрауды батырманың click оқиғасының ішінде, await қолданбай бірден жібереміз.
     try{
-      let result;
-      try{
-        result=request.call(root);
-      }catch(firstError){
-        showMessage("Браузер толық экранға рұқсат бермеді: "+(firstError.name||firstError.message||"белгісіз қате"));
-        console.warn("Fullscreen sync error:",firstError);
+      if(document.documentElement.requestFullscreen){
+        await document.documentElement.requestFullscreen();
+      }else if(document.documentElement.webkitRequestFullscreen){
+        document.documentElement.webkitRequestFullscreen();
+      }else{
+        const message=prompt.querySelector("#fullscreenStatus") || document.createElement("p");
+        message.id="fullscreenStatus";
+        message.style.cssText="max-width:520px;margin:0;padding:8px 18px;color:#fff;text-align:center;font:14px/1.5 system-ui,sans-serif;";
+        message.textContent="Бұл браузер толық экран режимін қолдамайды.";
+        if(!message.parentNode) prompt.appendChild(message);
         return;
       }
-
-      if(result && typeof result.then==="function"){
-        result.then(()=>{
-          sync();
-          if(!isFullscreen()){
-            showMessage("Браузер толық экранды қоспады. Android Chrome мәзірін немесе Edge рұқсаттарын тексеріңіз.");
-          }
-        }).catch(error=>{
-          console.warn("Fullscreen promise rejected:",error);
-          showMessage("Толық экранға өтуге браузер тыйым салды: "+(error.name||error.message||"белгісіз қате"));
-        });
-      }else{
-        sync();
-      }
+      sync();
     }catch(error){
-      console.warn("Fullscreen request failed:",error);
-      showMessage("Толық экран қатесі: "+(error.name||error.message||"белгісіз қате"));
+      console.warn("Fullscreen error:",error);
+      const message=prompt.querySelector("#fullscreenStatus") || document.createElement("p");
+      message.id="fullscreenStatus";
+      message.style.cssText="max-width:520px;margin:0;padding:8px 18px;color:#fff;text-align:center;font:14px/1.5 system-ui,sans-serif;";
+      message.textContent="Толық экранға өту мүмкін болмады. Батырманы қайта басыңыз.";
+      if(!message.parentNode) prompt.appendChild(message);
     }
   }
 
-  if(button){
-    button.addEventListener("click",event=>{
-      event.preventDefault();
-      event.stopPropagation();
-      enterFullscreen();
-    });
-  }
-
+  button?.addEventListener("click",event=>{
+    event.preventDefault();
+    event.stopPropagation();
+    enter();
+  });
   prompt.addEventListener("click",event=>{
-    if(event.target===prompt || event.target===prompt.querySelector("img")){
-      enterFullscreen();
-    }
+    if(event.target===prompt || event.target===prompt.querySelector("img")) enter();
   });
-
   prompt.addEventListener("keydown",event=>{
-    if(event.key==="Enter" || event.key===" "){
-      event.preventDefault();
-      enterFullscreen();
-    }
+    if(event.key==="Enter" || event.key===" "){event.preventDefault();enter();}
   });
 
-  document.addEventListener("fullscreenchange",sync);
-  document.addEventListener("webkitfullscreenchange",sync);
-  document.addEventListener("fullscreenerror",()=>showMessage("Браузер толық экран режиміне рұқсат бермеді."));
+  const onChange=()=>sync();
+  document.addEventListener("fullscreenchange",onChange);
+  document.addEventListener("webkitfullscreenchange",onChange);
+  document.addEventListener("visibilitychange",()=>{if(!document.hidden)sync();});
   window.addEventListener("pageshow",sync);
   window.addEventListener("focus",sync);
+
   sync();
+  if(isIOS && !isStandalone) showIOSInstallHelp();
 }
 
+// Скрипт prompt элементінен бұрын тұрса да, оны өткізіп алмау үшін
+// инициализацияны DOMContentLoaded оқиғасына байлаймыз.
 document.addEventListener("DOMContentLoaded",initFullscreenControls,{once:true});
 
 </script>
@@ -2917,6 +2547,5 @@ document.addEventListener("DOMContentLoaded",initFullscreenControls,{once:true})
   <img src="./%D0%A2%D0%BE%D0%BB%D1%8B%D2%9B%20%D1%8D%D0%BA%D1%80%D0%B0%D0%BD%D2%93%D0%B0%20%D3%A9%D1%82%D1%96%D2%A3%D1%96%D0%B7.png" alt="Толық экранға өтіңіз" style="display:block;width:100%;height:calc(100% - 76px);max-height:calc(100dvh - 88px);object-fit:contain;object-position:center;pointer-events:none;">
   <button type="button" style="flex:0 0 56px;width:min(86%,360px);margin:0;padding:14px 22px;border:1px solid rgba(255,255,255,.28);border-radius:16px;background:rgba(25,25,28,.92);color:#fff;font-size:17px;font-weight:700;backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);">Толық экранға өту</button>
 </div>
-<!-- Cloudflare Pages redeploy trigger: 2026-12-31 -->
 </body>
 </html>
