@@ -2384,6 +2384,14 @@ function initFullscreenControls(){
   const isStandalone=window.navigator.standalone===true ||
     window.matchMedia("(display-mode: standalone)").matches;
 
+  // iPhone-да толық экранға өту талабын мүлде көрсетпейміз.
+  if(isIOS){
+    prompt.classList.add("hidden");
+    prompt.setAttribute("aria-hidden","true");
+    document.body.classList.remove("fullscreen-active","fullscreen-fallback");
+    return;
+  }
+
   function showIOSInstallHelp(){
     const message=prompt.querySelector("#fullscreenStatus") || document.createElement("p");
     message.id="fullscreenStatus";
