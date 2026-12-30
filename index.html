@@ -651,20 +651,11 @@ body:has(#mainMenu:not(.hidden)){background:#f2f2f7;padding:0;color:#000}
 
 #step1 .device-info-values{display:none!important}
 
-/* Суреттің өзіне салынған «Модель / ГБ» жазуын жабу */
-#step1 .device-info-visual:after{
-  content:"";
-  position:absolute;
-  z-index:2;
-  left:35%;
-  right:34%;
-  top:39%;
-  height:20%;
-  background:#000;
-  border-radius:4px;
-  pointer-events:none;
-}
 
+/* Жаңа телефон белгішесі: қара фон, ақ белгі, ешқандай жазусыз */
+#step1 .device-info-visual{position:relative!important;width:min(100%,190px)!important;aspect-ratio:1/1!important;height:auto!important;margin:0 auto 18px!important;padding:0!important;overflow:hidden!important;background:#000!important;border:1px solid #444!important;border-radius:18px!important;box-shadow:none!important}
+#step1 .device-info-icon{display:block!important;width:100%!important;height:100%!important;padding:10px!important;object-fit:contain!important;filter:invert(1)!important}
+#step1 .device-info-values{display:none!important}
 </style>
 </head>
 
