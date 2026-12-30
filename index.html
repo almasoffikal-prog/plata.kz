@@ -1028,52 +1028,74 @@ body:has(#mainMenu:not(.hidden)){background:#f2f2f7;padding:0;color:#000}
 
 <!-- 3-БЕТ: АЛДЫҢҒЫ БЕТІ -->
 <section class="step hidden" id="step3">
- <main class="w-full max-w-none px-4 py-5 min-h-[100dvh] flex flex-col justify-center">
+ <main class="w-full max-w-md mx-auto px-5 py-7 min-h-[100dvh] flex flex-col justify-center">
   <header class="text-center mb-6">
    <h1 class="text-[32px] font-semibold tracking-[-0.03em] text-white leading-tight mb-2">Алдыңғы беті</h1>
-   <p class="text-[15px] text-[#8E8E93] leading-relaxed w-full max-w-none mx-auto">Экран толық көрінетіндей етіп жарық жерде, түзу түсіріңіз.</p>
+   <p class="text-[15px] text-[#8E8E93] leading-relaxed max-w-[300px] mx-auto">Экран толық көрінетіндей етіп жарық жерде, түзу түсіріңіз.</p>
   </header>
-  <section class="mb-5 flex-1 flex">
+
+  <div class="panel" style="display:contents">
    <input type="file" id="frontPhoto" accept="image/*" capture="environment" class="hidden" aria-label="Алдыңғы беті">
-   <div id="frontUploadCard" role="button" tabindex="0" class="relative w-full min-h-[270px] flex-1 rounded-[28px] bg-[#141416] border border-white/[0.09] shadow-[0_20px_50px_rgba(0,0,0,0.8)] overflow-hidden flex items-center justify-center cursor-pointer group transition-colors">
-    <div class="upload-empty-state relative w-full h-full flex flex-col items-center justify-center p-6">
-     <div class="relative w-[138px] h-[200px] flex items-center justify-center">
-      <span class="absolute top-0 left-0 w-5 h-5 border-t-2 border-l-2 border-white/40 rounded-tl-xl"></span>
-      <span class="absolute top-0 right-0 w-5 h-5 border-t-2 border-r-2 border-white/40 rounded-tr-xl"></span>
-      <span class="absolute bottom-0 left-0 w-5 h-5 border-b-2 border-l-2 border-white/40 rounded-bl-xl"></span>
-      <span class="absolute bottom-0 right-0 w-5 h-5 border-b-2 border-r-2 border-white/40 rounded-br-xl"></span>
-      <div class="relative w-[96px] h-[168px] rounded-[22px] border-[2.5px] border-white/25 bg-gradient-to-b from-white/[0.06] to-white/[0.01] flex flex-col items-center pt-2.5 overflow-hidden shadow-inner">
-      <div class="w-7 h-2 rounded-full bg-black border border-white/15"></div>
-      <div class="absolute left-0 right-0 top-0 h-[1.5px] bg-gradient-to-r from-transparent via-white/70 to-transparent animate-scan"></div>
-      <div class="mt-auto mb-auto flex flex-col items-center gap-1.5 opacity-70"><svg xmlns="http://www.w3.org/2000/svg" class="w-6 h-6 text-white" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.6"><path stroke-linecap="round" stroke-linejoin="round" d="M3 9a2 2 0 012-2h.93a2 2 0 001.664-.89l.812-1.22A2 2 0 0110.07 4h3.86a2 2 0 011.664.89l.812 1.22A2 2 0 0018.07 7H19a2 2 0 012 2v9a2 2 0 01-2 2H5a2 2 0 01-2-2V9z"/><path stroke-linecap="round" stroke-linejoin="round" d="M15 13a3 3 0 11-6 0 3 3 0 016 0z"/></svg></div>
-      <div class="w-8 h-[2.5px] rounded-full bg-white/25 mb-2"></div>
-    </div>
+
+   <section class="mb-5">
+    <div id="frontUploadCard" role="button" tabindex="0" class="relative w-full h-[270px] rounded-[28px] bg-[#141416] border border-white/[0.09] shadow-[0_20px_50px_rgba(0,0,0,0.8)] overflow-hidden flex items-center justify-center cursor-pointer group transition-colors hover:border-white/[0.16]">
+     <div class="upload-empty-state relative w-full h-full flex flex-col items-center justify-center p-6">
+      <div class="relative w-[138px] h-[200px] flex items-center justify-center">
+       <span class="absolute top-0 left-0 w-5 h-5 border-t-2 border-l-2 border-white/40 rounded-tl-xl transition-all group-hover:border-white/80"></span>
+       <span class="absolute top-0 right-0 w-5 h-5 border-t-2 border-r-2 border-white/40 rounded-tr-xl transition-all group-hover:border-white/80"></span>
+       <span class="absolute bottom-0 left-0 w-5 h-5 border-b-2 border-l-2 border-white/40 rounded-bl-xl transition-all group-hover:border-white/80"></span>
+       <span class="absolute bottom-0 right-0 w-5 h-5 border-b-2 border-r-2 border-white/40 rounded-br-xl transition-all group-hover:border-white/80"></span>
+       <div class="relative w-[96px] h-[168px] rounded-[22px] border-[2.5px] border-white/25 bg-gradient-to-b from-white/[0.06] to-white/[0.01] flex flex-col items-center pt-2.5 overflow-hidden shadow-inner transition-transform duration-300 group-hover:scale-[1.03]">
+        <div class="w-7 h-2 rounded-full bg-black border border-white/15"></div>
+        <div class="absolute left-0 right-0 top-0 h-[1.5px] bg-gradient-to-r from-transparent via-white/70 to-transparent animate-scan"></div>
+        <div class="mt-auto mb-auto flex flex-col items-center gap-1.5 opacity-60 group-hover:opacity-100 transition-opacity">
+         <svg xmlns="http://www.w3.org/2000/svg" class="w-6 h-6 text-white" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.6">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M3 9a2 2 0 012-2h.93a2 2 0 001.664-.89l.812-1.22A2 2 0 0110.07 4h3.86a2 2 0 011.664.89l.812 1.22A2 2 0 0118.07 7H19a2 2 0 012 2v9a2 2 0 01-2 2H5a2 2 0 01-2-2V9z"/>
+          <path stroke-linecap="round" stroke-linejoin="round" d="M15 13a3 3 0 11-6 0 3 3 0 016 0z"/>
+         </svg>
+        </div>
+        <div class="w-8 h-[2.5px] rounded-full bg-white/25 mb-2"></div>
+       </div>
+      </div>
+      <span class="text-[12px] text-[#77777F] text-center mt-3">Телефонды кадрға толық сыйғызыңыз</span>
      </div>
-     <span class="text-[12px] text-[#77777F] text-center mt-3">Телефонды кадрға толық сыйғызыңыз</span>
-    </div>
-    <div id="frontPreviewState" class="hidden absolute inset-0 w-full h-full bg-[#0C0C0E]">
-     <img id="frontPreview" src="" alt="Алдыңғы беті" class="w-full h-full object-contain p-3">
-     <div class="absolute top-3.5 left-3.5 flex items-center gap-1.5 px-3 py-1 rounded-full bg-black/60 border border-white/10">
-      <span class="w-1.5 h-1.5 rounded-full bg-[#30D158]"></span><span class="text-[11px] font-medium text-white">Дайын</span>
+
+     <div id="frontPreviewState" class="hidden absolute inset-0 w-full h-full bg-[#0C0C0E] animate-ios-in">
+      <img id="frontPreview" src="" alt="Алдыңғы беті" class="w-full h-full object-contain p-3">
+      <div class="absolute top-3.5 left-3.5 flex items-center gap-1.5 px-3 py-1 rounded-full bg-black/60 backdrop-blur-md border border-white/10">
+       <span class="w-1.5 h-1.5 rounded-full bg-[#30D158]"></span>
+       <span class="text-[11px] font-medium text-white">Дайын</span>
+      </div>
+      <button type="button" id="removeFrontPhoto" class="absolute top-3.5 right-3.5 w-8 h-8 rounded-full bg-black/60 backdrop-blur-md border border-white/15 text-white flex items-center justify-center ios-tap" title="Фотоны өшіру" aria-label="Фотоны өшіру">
+       <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.2"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/></svg>
+      </button>
+      <div id="frontScanning" class="hidden absolute inset-0 bg-black/55 backdrop-blur-sm flex flex-col items-center justify-center gap-3 z-10">
+       <div class="w-10 h-10 rounded-full border-2 border-white/20 border-t-white animate-spin"></div>
+       <div class="flex items-center gap-2 px-4 py-1.5 rounded-full bg-black/70 border border-white/15">
+        <span class="w-2 h-2 rounded-full bg-blue-400 animate-pulse"></span>
+        <span class="text-[13px] font-medium text-white tracking-wide">ЖИ тексеруде...</span>
+       </div>
+      </div>
      </div>
-     <button type="button" id="removeFrontPhoto" class="absolute top-3.5 right-3.5 w-8 h-8 rounded-full bg-black/60 border border-white/15 text-white flex items-center justify-center" aria-label="Фотоны өшіру">×</button>
-     <div id="frontScanning" class="hidden absolute inset-0 bg-black/55 backdrop-blur-sm flex flex-col items-center justify-center gap-3 z-10">
-      <div class="w-10 h-10 rounded-full border-2 border-white/20 border-t-white animate-spin"></div>
-      <div class="flex items-center gap-2 px-4 py-1.5 rounded-full bg-black/70 border border-white/15"><span class="w-2 h-2 rounded-full bg-blue-400 animate-pulse"></span><span class="text-[13px] font-medium text-white">ЖИ тексеруде...</span></div>
-     </div>
     </div>
-   </div>
-  </section>
-  <section class="flex flex-col gap-2.5">
-   <button type="button" class="camera-trigger w-full py-4 px-5 rounded-[18px] bg-white text-black font-semibold text-[16px] flex items-center justify-center gap-2.5 shadow-[0_8px_24px_rgba(255,255,255,0.12)]">
-    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" class="w-5 h-5"><path stroke-linecap="round" stroke-linejoin="round" d="M3 9a2 2 0 012-2h.93a2 2 0 001.664-.89l.812-1.22A2 2 0 0110.07 4h3.86a2 2 0 011.664.89l.812 1.22A2 2 0 0018.07 7H19a2 2 0 012 2v9a2 2 0 01-2 2H5a2 2 0 01-2-2V9z"/><path stroke-linecap="round" stroke-linejoin="round" d="M15 13a3 3 0 11-6 0 3 3 0 016 0z"/></svg>
-    <span>Камераны ашу</span>
-   </button>
-  </section>
+   </section>
+
+   <section class="flex flex-col gap-2.5">
+    <button type="button" class="camera-trigger ios-tap group w-full py-4 px-5 rounded-[18px] bg-white text-black font-semibold text-[16px] tracking-[-0.01em] flex items-center justify-center gap-2.5 shadow-[0_8px_24px_rgba(255,255,255,0.12)] transition-all duration-300">
+     <svg xmlns="http://www.w3.org/2000/svg" class="w-5 h-5 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+      <path stroke-linecap="round" stroke-linejoin="round" d="M3 9a2 2 0 012-2h.93a2 2 0 001.664-.89l.812-1.22A2 2 0 0110.07 4h3.86a2 2 0 011.664.89l.812 1.22A2 2 0 0118.07 7H19a2 2 0 012 2v9a2 2 0 01-2 2H5a2 2 0 01-2-2V9z"/>
+      <path stroke-linecap="round" stroke-linejoin="round" d="M15 13a3 3 0 11-6 0 3 3 0 016 0z"/>
+     </svg>
+     <span>Камераны ашу</span>
+    </button>
+   </section>
+  </div>
+
   <p id="frontMessage" class="message text-[13px] text-[#8E8E93] mt-3 text-center">Фото жүктелмеген.</p>
   <button type="button" id="next3" disabled class="hidden w-full py-4 px-5 mt-3 rounded-[18px] bg-white text-black font-semibold text-[16px]">Жалғастыру <span>→</span></button>
  </main>
 </section>
+
 
 <!-- 4-БЕТ: АРТҚЫ БЕТІ -->
 <section class="step hidden" id="step4">
