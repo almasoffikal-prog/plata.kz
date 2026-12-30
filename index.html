@@ -2366,29 +2366,51 @@ $("openPhoneSaleSection").addEventListener("click",()=>{
   },3000);
 });
 
-// Толық экран режимі: экраннан шыққанда қайта кіру нұсқауы көрсетіледі.
+// Толық экран режимі: батырмаға тікелей байланыс және экраннан шыққандағы қайта шақыру.
+const fullscreenPrompt=document.getElementById("fullscreenPrompt");
+const fullscreenButton=fullscreenPrompt?.querySelector("button");
 function syncFullscreenPrompt(){
-  const prompt=document.getElementById("fullscreenPrompt");
-  if(prompt) prompt.classList.toggle("hidden",Boolean(document.fullscreenElement));
+  if(!fullscreenPrompt) return;
+  const active=Boolean(document.fullscreenElement);
+  fullscreenPrompt.classList.toggle("hidden",active);
+  fullscreenPrompt.setAttribute("aria-hidden",active?"true":"false");
 }
-document.addEventListener("fullscreenchange",syncFullscreenPrompt);
-document.addEventListener("click",async(event)=>{
-  if(!event.target.closest("#fullscreenPrompt")) return;
+async function enterFullscreen(){
   try{
-    if(!document.fullscreenElement) await document.documentElement.requestFullscreen();
+    if(document.fullscreenElement) return;
+    const target=document.documentElement;
+    if(target.requestFullscreen){
+      await target.requestFullscreen({navigationUI:"hide"});
+    }else if(target.webkitRequestFullscreen){
+      target.webkitRequestFullscreen();
+    }else{
+      // Кейбір мобильді браузерлер толық экран API-сын қолдамайды.
+      fullscreenPrompt?.classList.remove("hidden");
+    }
   }catch(error){
-    // Құрылғы/браузер толық экранды қолдамаса, батырма көрініп тұрады.
+    fullscreenPrompt?.classList.remove("hidden");
+    console.warn("Fullscreen request failed:",error);
   }
   syncFullscreenPrompt();
+}
+fullscreenButton?.addEventListener("click",(event)=>{
+  event.preventDefault();
+  event.stopPropagation();
+  enterFullscreen();
 });
-document.addEventListener("keydown",async(event)=>{
-  const prompt=document.getElementById("fullscreenPrompt");
-  if(prompt && !prompt.classList.contains("hidden") && (event.key==="Enter"||event.key===" ")){
-    event.preventDefault();
-    try{await document.documentElement.requestFullscreen();}catch(error){}
-    syncFullscreenPrompt();
+fullscreenPrompt?.addEventListener("click",(event)=>{
+  if(event.target===fullscreenPrompt || event.target===fullscreenPrompt.querySelector("img")){
+    enterFullscreen();
   }
 });
+fullscreenPrompt?.addEventListener("keydown",(event)=>{
+  if(event.key==="Enter"||event.key===" "){
+    event.preventDefault();
+    enterFullscreen();
+  }
+});
+document.addEventListener("fullscreenchange",syncFullscreenPrompt);
+document.addEventListener("webkitfullscreenchange",syncFullscreenPrompt);
 syncFullscreenPrompt();
 
 </script>
