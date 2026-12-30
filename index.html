@@ -2451,11 +2451,17 @@ function initFullscreenControls(){
   const isStandalone=window.navigator.standalone===true ||
     window.matchMedia("(display-mode: standalone)").matches;
 
-  // iPhone-да толық экранға өту талабын мүлде көрсетпейміз.
+  // iPhone Safari Fullscreen API-ді қолдамайды: нұсқаулықты жасырудың орнына көрсетеміз.
+  // Басты экранға орнатылған standalone нұсқада ғана prompt жасырылуы керек.
   if(isIOS){
-    prompt.classList.add("hidden");
-    prompt.setAttribute("aria-hidden","true");
+    const active=isStandalone;
+    prompt.classList.toggle("hidden",active);
+    prompt.setAttribute("aria-hidden",active?"true":"false");
     document.body.classList.remove("fullscreen-active","fullscreen-fallback");
+    if(!active){
+      showIOSInstallHelp();
+      if(button) button.textContent="Қосу жолын көрсету";
+    }
     return;
   }
 
