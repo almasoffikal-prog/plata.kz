@@ -650,6 +650,21 @@ body:has(#mainMenu:not(.hidden)){background:#f2f2f7;padding:0;color:#000}
 @media(max-width:600px){#step1{padding:0;margin-top:0}#step1 .panel{padding:18px}}
 
 #step1 .device-info-values{display:none!important}
+
+/* Суреттің өзіне салынған «Модель / ГБ» жазуын жабу */
+#step1 .device-info-visual:after{
+  content:"";
+  position:absolute;
+  z-index:2;
+  left:35%;
+  right:34%;
+  top:39%;
+  height:20%;
+  background:#000;
+  border-radius:4px;
+  pointer-events:none;
+}
+
 </style>
 </head>
 
