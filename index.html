@@ -935,6 +935,25 @@ body:has(#mainMenu:not(.hidden)){background:#f2f2f7;padding:0;color:#000}
 .plata-onboarding-dots span.active{background:#0a84ff}
 #plataOnboardingNext{width:100%;margin:0;border:0;border-radius:14px;padding:16px;background:#fff;color:#111;font-size:15px;font-weight:750}
 
+
+/* Tutorial demo modelled on phonecheck.html */
+#plataDemo{position:fixed;inset:0;z-index:30001;background:rgba(0,0,0,.86);backdrop-filter:blur(12px);display:flex;flex-direction:column;align-items:center;justify-content:center;padding:24px}
+#plataDemo.hidden{display:none!important}
+.plata-demo-phone{position:relative;width:min(82vw,330px);height:430px;max-height:62vh;overflow:hidden;border:1px solid #414148;border-radius:28px;background:#080808;box-shadow:0 24px 80px #000}
+.plata-demo-home,.plata-demo-step{position:absolute;inset:0;padding:28px 20px;background:#080808;transition:transform .85s cubic-bezier(.25,.8,.25,1)}
+.plata-demo-home{z-index:2}
+.plata-demo-step{z-index:1;transform:translateX(100%)}
+.plata-demo-label{font-size:10px;letter-spacing:1.5px;color:#777;font-weight:800;margin-bottom:36px}
+.plata-demo-home h3,.plata-demo-step h3{font-size:27px;line-height:1.2;font-weight:800;margin:0 0 32px}
+.plata-demo-menu{display:flex;align-items:center;gap:12px;padding:18px;border:1px solid #333;border-radius:16px;background:#19191c;font-size:14px}
+.plata-demo-menu span{margin-left:auto;color:#999;font-size:24px}
+.plata-demo-input{padding:16px;border:1px solid #45454b;border-radius:13px;color:#ddd;background:#19191c}
+.plata-demo-next{margin-top:18px;padding:15px;border-radius:13px;background:#ddd;color:#111;text-align:center;font-weight:800}
+.plata-demo-finger{position:absolute;left:24%;top:55%;font-size:34px;color:#fff;text-shadow:0 0 18px #fff;opacity:0;z-index:4}
+.plata-demo-finger.play{animation:plataFingerSwipe 1.25s ease-in-out forwards}
+@keyframes plataFingerSwipe{0%{transform:translateX(-10px);opacity:0}15%{opacity:1}75%{transform:translateX(170px);opacity:1}100%{transform:translateX(170px);opacity:0}}
+.plata-demo-caption{max-width:350px;margin:20px 0 0;color:#ddd;text-align:center;font-size:13px;line-height:1.5}
+
 </style>
 </head>
 
@@ -943,12 +962,27 @@ body:has(#mainMenu:not(.hidden)){background:#f2f2f7;padding:0;color:#000}
 <div id="plataOnboarding" role="dialog" aria-modal="true" aria-labelledby="plataOnboardingTitle">
  <div class="plata-onboarding-card">
   <div class="plata-onboarding-symbol" id="plataOnboardingSymbol" aria-hidden="true">⇢</div>
-  <div class="plata-onboarding-kicker" id="plataOnboardingKicker">PHONECHECK · НҰСҚАУЛЫҚ 1/2</div>
-  <h2 id="plataOnboardingTitle">Артқа қалай қайтуға болады?</h2>
-  <p id="plataOnboardingText">Алдыңғы қадамға оралу үшін экранның ортасынан <b>оңға қарай сырғытыңыз</b>. Экран қозғалыс кезінде алдыңғы беттің көрінісін көрсетеді. Сырғыту жеткілікті болса, артқа өтесіз.</p>
+  <div class="plata-onboarding-kicker" id="plataOnboardingKicker">PHONECHECK · ҚОШ КЕЛДІҢІЗ</div>
+  <h2 id="plataOnboardingTitle">Артқа қайту үшін не жасайсыз?</h2>
+  <p id="plataOnboardingText">Сайтта алдыңғы бетке қайту үшін экранның ортасынан <b>оңға қарай сырғытыңыз</b>. Қазір қалай жұмыс істейтінін қысқа көрсетеміз.</p>
   <div class="plata-onboarding-dots"><span class="active" id="plataOnboardingDot1"></span><span id="plataOnboardingDot2"></span></div>
-  <button type="button" id="plataOnboardingNext">Түсіндім</button>
+  <button type="button" id="plataOnboardingNext">Көру</button>
  </div>
+</div>
+<div id="plataDemo" class="hidden" aria-hidden="true">
+ <div class="plata-demo-phone">
+  <div class="plata-demo-home" id="plataDemoHome">
+   <div class="plata-demo-label">PHONECHECK</div><h3>Қажетті бөлімді<br>таңдаңыз</h3>
+   <div class="plata-demo-menu">⚙️ <b>Плата бағасы</b><span>›</span></div>
+  </div>
+  <div class="plata-demo-step" id="plataDemoStep">
+   <div class="plata-demo-label">1 / 5</div><h3>Телефоныңыз қандай?</h3>
+   <div class="plata-demo-input">iPhone 13</div><div class="plata-demo-next">Жалғастыру</div>
+   <div class="plata-demo-finger" id="plataDemoFinger">●</div>
+  </div>
+  <div class="plata-demo-swipe">←</div>
+ </div>
+ <p class="plata-demo-caption">Модель енгізу беті ашылады → экранды оңға сырғыту → басты бетке қайту</p>
 </div>
 
 
@@ -2760,30 +2794,68 @@ document.addEventListener("DOMContentLoaded",initFullscreenControls,{once:true})
 <script>
 (function(){
  const modal=document.getElementById("plataOnboarding");
- if(!modal)return;
- let page=1;
+ const demo=document.getElementById("plataDemo");
+ if(!modal||!demo)return;
  const title=document.getElementById("plataOnboardingTitle");
- const text=document.getElementById("plataOnboardingText");
+ const copy=document.getElementById("plataOnboardingText");
  const symbol=document.getElementById("plataOnboardingSymbol");
  const kicker=document.getElementById("plataOnboardingKicker");
  const next=document.getElementById("plataOnboardingNext");
  const d1=document.getElementById("plataOnboardingDot1");
  const d2=document.getElementById("plataOnboardingDot2");
- next.addEventListener("click",function(){
-  if(page===1){
-   page=2;
-   symbol.textContent="✓";
-   kicker.textContent="PHONECHECK · НҰСҚАУЛЫҚ 2/2";
+ const home=document.getElementById("plataDemoHome");
+ const step=document.getElementById("plataDemoStep");
+ const finger=document.getElementById("plataDemoFinger");
+ const KEY="phonecheck_first_visit_tutorial_v2";
+ let timers=[],demoFinished=false;
+ function later(fn,ms){timers.push(setTimeout(fn,ms));}
+ function clearTimers(){timers.forEach(clearTimeout);timers=[];}
+ function openModal(){modal.classList.remove("hidden");document.body.style.overflow="hidden";}
+ function runDemo(){
+  clearTimers();demoFinished=false;
+  modal.classList.add("hidden");demo.classList.remove("hidden");
+  home.style.transition="none";step.style.transition="none";
+  home.style.transform="translateX(0)";step.style.transform="translateX(100%)";
+  finger.classList.remove("play");void finger.offsetWidth;
+  later(()=>{step.style.transition="transform .8s cubic-bezier(.25,.8,.25,1)";home.style.transition="transform .8s cubic-bezier(.25,.8,.25,1)";step.style.transform="translateX(0)";home.style.transform="translateX(-100%)";},650);
+  later(()=>{finger.classList.add("play");},1450);
+  later(()=>{step.style.transition="transform 1.05s cubic-bezier(.32,.72,0,1)";step.style.transform="translateX(100%)";home.style.transform="translateX(0)";},1900);
+  later(()=>{demo.classList.add("hidden");showDemoQuestion();},3050);
+ }
+ function showDemoQuestion(){
+  demoFinished=true;pageOneResult=true;
+  title.textContent="Түсіндіңіз бе?";
+  kicker.textContent="АРТҚА ҚАЙТУ · ДЕМОНСТРАЦИЯ";
+  symbol.textContent="⇢";
+  copy.textContent="«Плата бағасы» бөліміне кіргенде модель енгізу беті ашылады. Экранның ортасынан оңға сырғытсаңыз, алдыңғы бетке қайтасыз.";
+  d1.classList.add("active");d2.classList.remove("active");
+  next.textContent="Түсіндім";
+  openModal();
+ }
+ let pageOneResult=false;
+ next.addEventListener("click",()=>{
+  if(!demoFinished){
+   runDemo();
+   return;
+  }
+  if(pageOneResult){
+   pageOneResult=false;
+   demoFinished=false;
    title.textContent="Сеанс дегеніміз не?";
-   text.innerHTML="Сеанс — телефонды тексеруге арналған бір өтінімнің толық процесі. Модельді енгізіп, жад көлемін таңдайсыз, телефонның фотоларын қосып, мекенжайды көрсетіп, өтінімді аяқтайсыз. <br><br><b>Сеансты аяқтау:</b> экранды оңға сырғытыңыз. Растау терезесінде «Иә» батырмасын бассаңыз, ағымдағы өтінім жабылып, басты бетке ораласыз. «Жоқ» десеңіз, жұмысты жалғастырасыз.";
+   kicker.textContent="PHONECHECK · СЕАНСТЫ АЯҚТАУ";
+   symbol.textContent="✓";
+   copy.innerHTML="Сеанс — бір телефонды тексеруге арналған өтінімнің толық процесі: модельді енгізу, жадыны таңдау, екі жақтың фотосын қосу және мекенжайды көрсету.<br><br><b>Сеансты аяқтау:</b> кез келген қадамда оңға сырғытыңыз. «Сеансты аяқтайсыз ба?» терезесінде «Иә» бассаңыз, өтінім жабылып, басты бетке қайтасыз. «Жоқ» бассаңыз, енгізген деректеріңізбен жалғастырасыз.";
    d1.classList.remove("active");d2.classList.add("active");
    next.textContent="Түсіндім, бастау";
-  }else{
-   modal.classList.add("hidden");
-   document.body.style.overflow="";
+   return;
   }
+  try{localStorage.setItem(KEY,"1");}catch(e){}
+  modal.classList.add("hidden");document.body.style.overflow="";
  });
- document.body.style.overflow="hidden";
+ try{
+  if(localStorage.getItem(KEY)==="1"){modal.classList.add("hidden");}
+  else{openModal();}
+ }catch(e){openModal();}
 })();
 </script>
 
