@@ -630,6 +630,42 @@ body:has(#mainMenu:not(.hidden)){background:#f2f2f7;padding:0;color:#000}
  .ios-icon-gray{background:linear-gradient(145deg,#3a3a3c,#2c2c2e)}
 }
 
+
+/* PhoneCheck — 1-қадамның жаңартылған интерфейсі */
+.app{max-width:560px}
+#step1{padding:clamp(18px,3.5vw,30px);margin:8px auto 28px;border:1px solid rgba(255,255,255,.09);border-radius:28px;background:radial-gradient(ellipse at 50% 0%,rgba(83,115,255,.12),transparent 48%),linear-gradient(160deg,#15171d 0%,#0d0e12 70%);box-shadow:0 24px 80px rgba(0,0,0,.42)}
+#step1 h1{text-align:center;font-size:clamp(27px,5vw,34px);font-weight:800;letter-spacing:-1.2px;margin:6px 0 20px}
+#step1 h1:before{content:"1-ҚАДАМ  /  ҚҰРЫЛҒЫ";display:block;margin-bottom:12px;color:#8da6ff;font-size:11px;font-weight:800;letter-spacing:2px}
+#step1 .device-info-visual{width:174px;margin:0 auto 18px;border:1px solid rgba(145,166,255,.35)!important;border-radius:26px;background:linear-gradient(145deg,#202638,#090a0e);box-shadow:0 12px 35px rgba(65,91,210,.16),inset 0 1px 0 rgba(255,255,255,.08)}
+#step1 .device-info-icon{padding:12px;filter:grayscale(1) brightness(1.18);opacity:.95}
+#step1 .device-info-values{left:24%;right:24%;top:40%;gap:5px;text-shadow:0 2px 8px #000;font-size:13px}
+#step1 .device-info-values strong{font-size:13px}
+#step1 .device-info-values span{font-size:12px;color:#c8d3ff}
+#step1 .subtitle{text-align:center;max-width:410px;margin:0 auto 24px;color:#a0a5b3;font-size:14px;line-height:1.65}
+#step1 .panel{padding:22px;border:1px solid rgba(255,255,255,.09);border-radius:20px;background:rgba(255,255,255,.045);box-shadow:inset 0 1px 0 rgba(255,255,255,.035)}
+#step1 label{font-size:13px;font-weight:700;color:#e3e6ef;margin-bottom:11px}
+#step1 #modelInput{height:58px;margin-bottom:12px;padding:0 18px;border:1px solid #343846;border-radius:15px;background:#0d0f15;color:#fff;font-size:16px;transition:border-color .2s,box-shadow .2s}
+#step1 #modelInput::placeholder{color:#747b8b}
+#step1 #modelInput:focus{border-color:#8098ff;box-shadow:0 0 0 4px rgba(112,139,255,.13)}
+#step1 #modelMessage{margin:3px 0 0;color:#8992a5;font-size:12px;line-height:1.5}
+#step1 #next1{width:100%;min-height:58px;margin-top:12px;border:1px solid rgba(255,255,255,.14);border-radius:16px;background:linear-gradient(135deg,#91a7ff,#657ef0);color:#080d20;font-size:16px;font-weight:800;letter-spacing:.1px;box-shadow:0 9px 25px rgba(91,119,255,.2);transition:transform .18s,filter .18s,opacity .18s}
+#step1 #next1:not(:disabled):active{transform:scale(.985);filter:brightness(1.08)}
+#step1 #next1:disabled{background:#292c35;color:#777e8e;border-color:#383b46;box-shadow:none;opacity:1;cursor:not-allowed}
+#mainProgress{height:6px;margin:0 auto 26px;max-width:560px;background:#242733;border-radius:99px}
+#mainProgress .progress-bar{background:linear-gradient(90deg,#748cff,#b0bdff);border-radius:99px;box-shadow:0 0 12px rgba(116,140,255,.45)}
+#stepLabel{font-size:13px;font-weight:750;letter-spacing:.5px;color:#aeb9dc}
+.app>header{margin-bottom:14px}
+@media(max-width:600px){
+ body{padding:16px 12px}
+ #step1{padding:20px 16px;margin-top:4px;border-radius:23px}
+ #step1 .device-info-visual{width:154px}
+ #step1 .panel{padding:18px}
+ #step1 #next1{min-height:56px}
+}
+@media(min-width:900px){
+ #step1{margin-top:18px}
+}
+
 </style>
 </head>
 
