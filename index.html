@@ -1847,69 +1847,83 @@ $("endSessionRestart").addEventListener("click",()=>{
 /* SWIPE_BACK_NAVIGATION */
 (function initSwipeBackNavigation(){
   let startX=0,startY=0,lastX=0,lastY=0,tracking=false,claimed=false;
-  const edgeWidth=42,triggerDistance=92,verticalLimit=68;
+  let currentPage=null,previewPage=null,originStep=0;
+  const triggerRatio=0.28,minimumDistance=112,verticalLimit=76;
   const ignored='input,textarea,select,button,a,[contenteditable="true"],.camera-trigger,.phone-photo-card';
 
+  function visibleStep(){
+    return [1,2,3,4,5].find(n=>!$("step"+n).classList.contains("hidden"))||0;
+  }
+  function clearPreview(){
+    if(currentPage){currentPage.style.transform="";currentPage.style.transition="";}
+    if(previewPage){previewPage.remove();previewPage=null;}
+    currentPage=null;originStep=0;
+  }
+  function makePreview(step){
+    const source=step>1?$("step"+(step-1)):null;
+    if(!source)return;
+    previewPage=source.cloneNode(true);
+    previewPage.removeAttribute("id");
+    previewPage.querySelectorAll("[id]").forEach(el=>el.removeAttribute("id"));
+    previewPage.querySelectorAll("button,input,select,textarea,a").forEach(el=>{el.disabled=true;el.tabIndex=-1;});
+    previewPage.setAttribute("aria-hidden","true");
+    Object.assign(previewPage.style,{
+      display:"block",position:"fixed",inset:"0",zIndex:"1",overflowY:"auto",
+      pointerEvents:"none",transform:"translateX(-18px)",opacity:"0.72",
+      background:getComputedStyle(document.body).backgroundColor||"#080808"
+    });
+    document.body.appendChild(previewPage);
+    currentPage=$("step"+step);
+    currentPage.style.position="relative";
+    currentPage.style.zIndex="2";
+    currentPage.style.willChange="transform";
+  }
   document.addEventListener("touchstart",event=>{
-    if(event.touches.length!==1 || exitPromptOpen || allowExitNavigation) {
-      tracking=false;return;
-    }
+    if(event.touches.length!==1||exitPromptOpen||allowExitNavigation){tracking=false;return;}
     const t=event.touches[0];
-    if(event.target.closest && event.target.closest(ignored)){tracking=false;return;}
-    startX=lastX=t.clientX;
-    startY=lastY=t.clientY;
-    tracking=startX<=edgeWidth;
-    claimed=false;
+    if(event.target.closest&&event.target.closest(ignored)){tracking=false;return;}
+    originStep=visibleStep();
+    if(!originStep){tracking=false;return;}
+    startX=lastX=t.clientX;startY=lastY=t.clientY;
+    tracking=true;claimed=false;
+    makePreview(originStep);
   },{passive:true});
-
   document.addEventListener("touchmove",event=>{
-    if(!tracking || event.touches.length!==1) return;
-    const t=event.touches[0];
-    lastX=t.clientX;lastY=t.clientY;
+    if(!tracking||event.touches.length!==1)return;
+    const t=event.touches[0];lastX=t.clientX;lastY=t.clientY;
     const dx=lastX-startX,dy=lastY-startY;
-    if(dx>12 && Math.abs(dy)<verticalLimit){
+    if(dx>10&&Math.abs(dy)<verticalLimit){
       claimed=true;
-      if(event.cancelable) event.preventDefault();
+      if(currentPage){
+        currentPage.style.transition="none";
+        currentPage.style.transform="translateX("+Math.min(dx,window.innerWidth*.82)+"px)";
+      }
+      if(previewPage){
+        previewPage.style.opacity=String(Math.min(.96,.72+dx/window.innerWidth*.25));
+        previewPage.style.transform="translateX("+(-18+Math.min(dx*.12,18))+"px)";
+      }
+      if(event.cancelable)event.preventDefault();
     }
   },{passive:false});
-
   document.addEventListener("touchend",()=>{
-    if(!tracking){return;}
+    if(!tracking)return;
     const dx=lastX-startX,dy=lastY-startY;
     tracking=false;
-    if(!claimed || dx<triggerDistance || Math.abs(dy)>verticalLimit) return;
-    handleSwipeBack();
+    const shouldGo=claimed&&dx>=Math.max(minimumDistance,window.innerWidth*triggerRatio)&&Math.abs(dy)<=verticalLimit;
+    clearPreview();
+    if(shouldGo)handleSwipeBack();
   },{passive:true});
-
-  document.addEventListener("touchcancel",()=>{tracking=false;claimed=false;},{passive:true});
-
+  document.addEventListener("touchcancel",()=>{tracking=false;clearPreview();claimed=false;},{passive:true});
   function handleSwipeBack(){
-    if(exitPromptOpen || allowExitNavigation) return;
-    if(!$("sharedOfferPage").classList.contains("hidden")){
-      allowExitNavigation=true;history.back();return;
-    }
-    if(hasFormProgress()){
-      armBackGuard();
-      openBackConfirmation("finish-session");
-      return;
-    }
-    const visibleStep=[1,2,3,4,5].find(n=>!$("step"+n).classList.contains("hidden"));
-    if(visibleStep && visibleStep>1){
-      showStep(visibleStep-1);
-      return;
-    }
-    if(visibleStep===1 || !isHomeScreen()){
-      resetFormToHome();
-      armBackGuard();
-      return;
-    }
-    // Басты бетте белсенді өтінім жоқ болса, сайттың алдындағы бетке қайту.
-    if(history.length>2){
-      allowExitNavigation=true;
-      history.go(-2); // қорғаныс жазбасы мен сайт бетін өткізіп жіберу
-    }
+    if(exitPromptOpen||allowExitNavigation)return;
+    if(!$("sharedOfferPage").classList.contains("hidden")){allowExitNavigation=true;history.back();return;}
+    if(hasFormProgress()){armBackGuard();openBackConfirmation("finish-session");return;}
+    const step=visibleStep();
+    if(step>1){showStep(step-1);return;}
+    if(step===1||!isHomeScreen()){resetFormToHome();armBackGuard();return;}
+    if(history.length>2){allowExitNavigation=true;history.go(-2);}
   }
-})();
+})();;
 
 // ҚАДАМДАР
 
