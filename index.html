@@ -2189,10 +2189,35 @@ $("openPhoneSaleSection").addEventListener("click",()=>{
   },3000);
 });
 
+// Толық экран режимі: экраннан шыққанда қайта кіру нұсқауы көрсетіледі.
+const fullscreenPrompt=$("fullscreenPrompt");
+function syncFullscreenPrompt(){
+  if(!fullscreenPrompt) return;
+  fullscreenPrompt.classList.toggle("hidden",Boolean(document.fullscreenElement));
+}
+document.addEventListener("fullscreenchange",syncFullscreenPrompt);
+if(fullscreenPrompt){
+  fullscreenPrompt.addEventListener("click",async()=>{
+    try{
+      if(!document.fullscreenElement){
+        await document.documentElement.requestFullscreen();
+      }
+    }catch(error){
+      // Браузер толық экранға рұқсат бермесе, нұсқау экраны ашық қалады.
+    }
+    syncFullscreenPrompt();
+  });
+}
+syncFullscreenPrompt();
+
 </script>
 
 <div id="temporaryUnavailable" class="hidden" role="status" aria-label="Сайт уақытша қолжетімсіз" style="position:fixed;inset:0;z-index:10000;background:#000;display:flex;align-items:center;justify-content:center;overflow:hidden;">
   <img src="./%D0%A1%D0%B0%D0%B9%D1%82%20%D1%83%D0%B0%D2%9B%D1%8B%D1%82%D1%88%D0%B0%20%D2%9B%D0%BE%D0%BB%D0%B6%D0%B5%D1%82%D1%96%D0%BC%D1%81%D1%96%D0%B7.png" alt="Бұл бет әзірге қолжетімді емес. Жақын арада қолжетімді болады." style="display:block;width:100%;height:100%;object-fit:contain;">
+</div>
+
+<div id="fullscreenPrompt" role="button" tabindex="0" aria-label="Толық экранға өтіңіз" style="position:fixed;inset:0;z-index:20000;background:#000;display:flex;align-items:center;justify-content:center;overflow:hidden;cursor:pointer;touch-action:manipulation;">
+  <img src="./%D0%A2%D0%BE%D0%BB%D1%8B%D2%9B%20%D1%8D%D0%BA%D1%80%D0%B0%D0%BD%D2%93%D0%B0%20%D3%A9%D1%82%D1%96%D2%A3%D1%96%D0%B7.png" alt="Толық экранға өтіңіз. Экранды түртіңіз." style="display:block;width:100%;height:100%;object-fit:contain;pointer-events:none;">
 </div>
 </body>
 </html>
