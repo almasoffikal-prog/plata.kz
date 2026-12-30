@@ -2488,49 +2488,49 @@ function initFullscreenControls(){
   }
 
   function enterFullscreen(){
-    // Бұл функция click оқиғасының өзінен тікелей шақырылады:
-    // requestFullscreen user activation жоғалмай тұрып орындалады.
     if(isFullscreen()){
       sync();
       return;
     }
 
     if(!window.isSecureContext){
-      showMessage("Қауіпсіз HTTPS байланысы қажет. Сайтты https:// арқылы ашыңыз.");
+      showMessage("HTTPS қауіпсіз байланысы қажет. Сайтты https://plata-kz.pages.dev арқылы ашыңыз.");
       return;
     }
 
-    if(document.fullscreenEnabled===false && !root.webkitRequestFullscreen){
-      showMessage("Бұл браузерде толық экранға рұқсат жоқ. Браузер баптауларын тексеріңіз.");
+    const request = root.requestFullscreen || root.webkitRequestFullscreen;
+    if(typeof request!=="function"){
+      showMessage("Бұл браузер толық экран режимін қолдамайды. Edge браузерінде F11 пернесін басып көріңіз.");
       return;
     }
 
+    // Сұрауды батырманың click оқиғасының ішінде, await қолданбай бірден жібереміз.
     try{
       let result;
-      if(root.requestFullscreen){
-        try{
-          result=root.requestFullscreen({navigationUI:"hide"});
-        }catch(optionError){
-          result=root.requestFullscreen();
-        }
-      }else if(root.webkitRequestFullscreen){
-        result=root.webkitRequestFullscreen();
-      }else{
-        showMessage("Бұл браузер Fullscreen API-ді қолдамайды. Компьютерде F11 пернесін қолданыңыз.");
+      try{
+        result=request.call(root);
+      }catch(firstError){
+        showMessage("Браузер толық экранға рұқсат бермеді: "+(firstError.name||firstError.message||"белгісіз қате"));
+        console.warn("Fullscreen sync error:",firstError);
         return;
       }
 
       if(result && typeof result.then==="function"){
-        result.then(sync).catch(error=>{
-          console.warn("Fullscreen request rejected:",error);
-          showMessage("Толық экран ашылмады ("+(error.name||"қате")+"). Бетті кәдімгі браузер терезесінде ашып, батырманы қайта басыңыз.");
+        result.then(()=>{
+          sync();
+          if(!isFullscreen()){
+            showMessage("Браузер толық экранды қоспады. Android Chrome мәзірін немесе Edge рұқсаттарын тексеріңіз.");
+          }
+        }).catch(error=>{
+          console.warn("Fullscreen promise rejected:",error);
+          showMessage("Толық экранға өтуге браузер тыйым салды: "+(error.name||error.message||"белгісіз қате"));
         });
       }else{
         sync();
       }
     }catch(error){
       console.warn("Fullscreen request failed:",error);
-      showMessage("Толық экран ашылмады ("+(error.name||"қате")+"). Браузер рұқсатын тексеріңіз.");
+      showMessage("Толық экран қатесі: "+(error.name||error.message||"белгісіз қате"));
     }
   }
 
