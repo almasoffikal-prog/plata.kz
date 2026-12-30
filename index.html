@@ -680,6 +680,51 @@ body:has(#mainMenu:not(.hidden)){background:#f2f2f7;padding:0;color:#000}
   filter:invert(1)!important;
 }
 #step2 .device-info-values{display:none!important}
+
+/* iPhone Pro photo uploader UI */
+.iphone-upload-step{max-width:560px;margin-left:auto;margin-right:auto}
+.iphone-upload-step h1{font-size:32px;font-weight:700;letter-spacing:-1.1px;margin:18px 0 8px;color:#f5f5f7}
+.iphone-upload-step .subtitle{font-size:14px;color:#929299;line-height:1.55;margin:0 0 22px}
+.photo-step-top{display:flex;align-items:center;gap:16px;color:#f5f5f7;font-size:13px;font-weight:650;margin:0 0 10px}
+.photo-step-track{height:4px;flex:1;border-radius:20px;background:#29292d;overflow:hidden}
+.photo-step-track i{display:block;width:50%;height:100%;border-radius:20px;background:#f5f5f7}
+#step4 .photo-step-track i{margin-left:50%}
+.iphone-upload-panel{padding:0!important;background:transparent!important;border:0!important;box-shadow:none!important}
+.iphone-upload-step .camera-file-input{position:absolute;width:1px;height:1px;opacity:0;pointer-events:none}
+.iphone-upload-card{position:relative;width:100%;height:300px;border-radius:26px;background:#141416;border:1px solid rgba(255,255,255,.1);overflow:hidden;display:flex;align-items:center;justify-content:center;cursor:pointer;box-shadow:0 18px 44px rgba(0,0,0,.3)}
+.upload-empty-state{width:100%;height:100%;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:18px}
+.viewfinder{position:relative;width:164px;height:218px;display:flex;align-items:center;justify-content:center}
+.corner{position:absolute;width:24px;height:24px;border-color:rgba(255,255,255,.68);border-style:solid}
+.corner.tl{top:0;left:0;border-width:2px 0 0 2px;border-radius:10px 0 0}
+.corner.tr{top:0;right:0;border-width:2px 2px 0 0;border-radius:0 10px 0 0}
+.corner.bl{bottom:0;left:0;border-width:0 0 2px 2px;border-radius:0 0 0 10px}
+.corner.br{bottom:0;right:0;border-width:0 2px 2px 0;border-radius:0 0 10px}
+.phone-outline{position:relative;width:104px;height:184px;border:2px solid #85858c;border-radius:25px;background:linear-gradient(160deg,#29292e,#09090b);display:flex;align-items:center;justify-content:center;box-shadow:inset 0 0 22px rgba(255,255,255,.035)}
+.dynamic-island{position:absolute;top:9px;width:31px;height:7px;border-radius:9px;background:#050506;border:1px solid #555}
+.camera-symbol{font-size:36px;color:#a5a5ac}
+.home-line{position:absolute;bottom:8px;width:31px;height:3px;border-radius:5px;background:#777}
+.back-phone{background:linear-gradient(145deg,#303036,#101013)}
+.camera-cluster{position:absolute;top:12px;left:11px;width:44px;height:48px;border-radius:13px;background:#19191d;border:1px solid #56565d;display:grid;grid-template-columns:repeat(2,14px);gap:5px;padding:6px}
+.camera-cluster i{width:13px;height:13px;border-radius:50%;background:#08080a;border:2px solid #777}
+.apple-mark{font-size:17px;color:#999}
+.scan-line{position:absolute;left:12px;right:12px;top:8px;height:1px;background:linear-gradient(90deg,transparent,#fff,transparent);opacity:.5;animation:photoScan 2.8s ease-in-out infinite}
+@keyframes photoScan{0%{transform:translateY(0);opacity:0}15%,85%{opacity:.65}100%{transform:translateY(195px);opacity:0}}
+.upload-hint{font-size:12px;color:#85858d;text-align:center}
+.upload-preview-state{position:absolute;inset:0;background:#08080a}
+.upload-preview-state .preview{display:block;width:100%;height:100%;max-height:none;object-fit:contain;margin:0;padding:12px;background:#08080a;border-radius:0}
+.upload-status{position:absolute;top:13px;left:13px;padding:7px 11px;border-radius:30px;background:rgba(0,0,0,.68);border:1px solid #ffffff20;display:flex;align-items:center;gap:7px;font-size:11px;color:white}
+.status-dot{width:7px;height:7px;border-radius:50%;background:#30d158}
+.remove-photo{position:absolute;top:10px;right:10px;width:34px;height:34px;padding:0;margin:0;border-radius:50%;background:rgba(0,0,0,.7);border:1px solid #ffffff30;color:#fff;font-size:25px;line-height:1}
+.upload-scanning{position:absolute;inset:0;background:rgba(0,0,0,.58);backdrop-filter:blur(5px);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;color:#fff;font-size:13px}
+.upload-spinner{width:38px;height:38px;border-radius:50%;border:2px solid #ffffff35;border-top-color:#fff;animation:uploadSpin .8s linear infinite}
+@keyframes uploadSpin{to{transform:rotate(360deg)}}
+.iphone-upload-step .camera-trigger{min-height:56px;margin-top:14px;border-radius:16px;background:#f5f5f7;color:#08080a;font-size:15px}
+.camera-glyph{font-size:23px;line-height:1}
+.iphone-upload-step .message{min-height:22px;text-align:center;margin:12px 0 0;font-size:12px;color:#929299}
+.iphone-upload-step #next3,.iphone-upload-step #next4{min-height:56px;border-radius:16px;background:#fff;color:#000;font-size:16px;font-weight:700;margin-top:14px}
+.iphone-upload-step #next3:disabled,.iphone-upload-step #next4:disabled{opacity:.35}
+@media(max-width:480px){.iphone-upload-step h1{font-size:29px}.iphone-upload-card{height:270px}}
+
 </style>
 </head>
 
@@ -877,80 +922,61 @@ body:has(#mainMenu:not(.hidden)){background:#f2f2f7;padding:0;color:#000}
 
 
 <!-- 3-БЕТ: АЛДЫҢҒЫ ФОТО -->
-
-<section class="step hidden photo-step" id="step3">
-
+<section class="step hidden photo-step iphone-upload-step" id="step3">
+  <div class="photo-step-top"><span>1 / 2</span><span class="photo-step-track"><i></i></span></div>
   <h1>Алдыңғы беті</h1>
-
-  <p class="subtitle">
-    Телефонның алдыңғы бетін анық көрінетін етіп түсіріңіз.
-  </p>
-
-  <div class="panel">
-
-    <label>Алдыңғы беттің фотосы</label>
-
-    <input
-      type="file"
-      id="frontPhoto"
-      accept="image/*"
-      class="camera-file-input"
-      aria-label="Алдыңғы бетті камерамен түсіру"
-    >
-    <button type="button" class="camera-trigger">
-      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h3l1.5-2h7L17 7h3a1 1 0 0 1 1 1v11H3V8a1 1 0 0 1 1-1Z"/><circle cx="12" cy="13" r="4"/></svg>
-      Камераны ашу
-    </button>
-
-    <img id="frontPreview" class="preview hidden" alt="Алдыңғы бет">
-
-    <p id="frontMessage" class="message">
-      Фото жүктелмеген.
-    </p>
-
+  <p class="subtitle">Экран толық көрінетіндей етіп, жарық жерде түзу түсіріңіз.</p>
+  <div class="panel iphone-upload-panel">
+    <input type="file" id="frontPhoto" accept="image/*" capture="environment" class="camera-file-input" aria-label="Алдыңғы беттің фотосы">
+    <div class="iphone-upload-card" id="frontUploadCard" role="button" tabindex="0" aria-label="Алдыңғы бетті суретке түсіру">
+      <div class="upload-empty-state">
+        <div class="viewfinder">
+          <span class="corner tl"></span><span class="corner tr"></span><span class="corner bl"></span><span class="corner br"></span>
+          <div class="phone-outline"><span class="dynamic-island"></span><span class="camera-symbol">⌖</span><span class="home-line"></span></div>
+          <div class="scan-line"></div>
+        </div>
+        <span class="upload-hint">Телефонды осы жерге орналастырыңыз</span>
+      </div>
+      <div class="upload-preview-state hidden" id="frontPreviewState">
+        <img id="frontPreview" class="preview" alt="Телефонның алдыңғы беті">
+        <div class="upload-status"><span class="status-dot"></span><span id="frontStatusText">Фото дайын</span></div>
+        <button type="button" class="remove-photo" id="removeFrontPhoto" aria-label="Фотоны өшіру">×</button>
+        <div class="upload-scanning hidden" id="frontScanning"><span class="upload-spinner"></span><b>ЖИ тексеруде...</b></div>
+      </div>
+    </div>
+    <button type="button" class="camera-trigger"><span class="camera-glyph">◎</span> Камераны ашу</button>
+    <p id="frontMessage" class="message">Фото жүктелмеген.</p>
   </div>
-
   <button id="next3" class="hidden" disabled>Жалғастыру</button>
-
 </section>
 
-
 <!-- 4-БЕТ: АРТҚЫ ФОТО -->
-
-<section class="step hidden photo-step" id="step4">
-
+<section class="step hidden photo-step iphone-upload-step" id="step4">
+  <div class="photo-step-top"><span>2 / 2</span><span class="photo-step-track"><i></i></span></div>
   <h1>Артқы беті</h1>
-
-  <p class="subtitle">
-    Телефонның артқы бетін суретке түсіріңіз.
-  </p>
-
-  <div class="panel">
-
-    <label>Артқы беттің фотосы</label>
-
-    <input
-      type="file"
-      id="backPhoto"
-      accept="image/*"
-      class="camera-file-input"
-      aria-label="Артқы бетті камерамен түсіру"
-    >
-    <button type="button" class="camera-trigger">
-      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h3l1.5-2h7L17 7h3a1 1 0 0 1 1 1v11H3V8a1 1 0 0 1 1-1Z"/><circle cx="12" cy="13" r="4"/></svg>
-      Камераны ашу
-    </button>
-
-    <img id="backPreview" class="preview hidden" alt="Артқы бет">
-
-    <p id="backMessage" class="message">
-      Фото жүктелмеген.
-    </p>
-
+  <p class="subtitle">Камера блогы мен артқы қақпақ толық көрінетіндей түсіріңіз.</p>
+  <div class="panel iphone-upload-panel">
+    <input type="file" id="backPhoto" accept="image/*" capture="environment" class="camera-file-input" aria-label="Артқы беттің фотосы">
+    <div class="iphone-upload-card" id="backUploadCard" role="button" tabindex="0" aria-label="Артқы бетті суретке түсіру">
+      <div class="upload-empty-state">
+        <div class="viewfinder">
+          <span class="corner tl"></span><span class="corner tr"></span><span class="corner bl"></span><span class="corner br"></span>
+          <div class="phone-outline back-phone"><span class="camera-cluster"><i></i><i></i><i></i></span><span class="apple-mark">●</span></div>
+          <div class="scan-line"></div>
+        </div>
+        <span class="upload-hint">Телефонның артқы жағын орналастырыңыз</span>
+      </div>
+      <div class="upload-preview-state hidden" id="backPreviewState">
+        <img id="backPreview" class="preview" alt="Телефонның артқы беті">
+        <div class="upload-status"><span class="status-dot"></span><span id="backStatusText">Фото дайын</span></div>
+        <button type="button" class="remove-photo" id="removeBackPhoto" aria-label="Фотоны өшіру">×</button>
+        <div class="upload-scanning hidden" id="backScanning"><span class="upload-spinner"></span><b>ЖИ тексеруде...</b></div>
+      </div>
+    </div>
+    <button type="button" class="camera-trigger"><span class="camera-glyph">◎</span> Камераны ашу</button>
+    <p id="backMessage" class="message">Фото жүктелмеген.</p>
   </div>
-
   <button id="next4" class="hidden" disabled>Жалғастыру</button>
-
 </section>
 
 
@@ -1877,12 +1903,21 @@ async function handlePhoto(a,b,c,d){
  }
 
  if(camera)camera.classList.add("hidden");
+ const previewState=$(a==="frontPhoto"?"frontPreviewState":"backPreviewState");
+ const scanning=$(a==="frontPhoto"?"frontScanning":"backScanning");
+ const empty=panel.querySelector(".upload-empty-state");
+ if(empty)empty.classList.add("hidden");
+ if(previewState)previewState.classList.remove("hidden");
+ if(scanning)scanning.classList.remove("hidden");
  message.textContent="AI телефонды тексеріп жатыр…";
  message.className="message loading";
 
  try {
   const quality=await inspectPhoto(file);
   if(!quality.ok) {
+   if(scanning)scanning.classList.add("hidden");
+   if(previewState)previewState.classList.add("hidden");
+   if(empty)empty.classList.remove("hidden");
    message.textContent=quality.message;
    message.className="message error";
    return;
@@ -1892,6 +1927,9 @@ async function handlePhoto(a,b,c,d){
   message.className="message loading";
   const detection=await detectPhone(file);
   if(!detection.found) {
+   if(scanning)scanning.classList.add("hidden");
+   if(previewState)previewState.classList.add("hidden");
+   if(empty)empty.classList.remove("hidden");
    message.textContent="Телефон анықталмады. Телефонды толық кадрға түсіріп, қайта көріңіз. Анықталған нысандар: "+detection.best;
    message.className="message error";
    return;
@@ -1899,6 +1937,7 @@ async function handlePhoto(a,b,c,d){
 
   preview.src=URL.createObjectURL(file);
   preview.classList.remove("hidden");
+  if(scanning)scanning.classList.add("hidden");
   message.textContent="Телефон анықталды. Фото қабылданды.";
   message.className="message success";
   next.disabled=false;
@@ -1907,6 +1946,9 @@ async function handlePhoto(a,b,c,d){
  } catch(error) {
   console.error("AI фото тексеру қатесі:",error);
   const detail=(error&&(error.message||error.toString()))?String(error.message||error.toString()):"Белгісіз қате";
+  if(scanning)scanning.classList.add("hidden");
+  if(previewState)previewState.classList.add("hidden");
+  if(empty)empty.classList.remove("hidden");
   message.textContent="AI тексеруі орындалмады: "+detail.slice(0,220)+". Қайта түсіріп көріңіз.";
   message.className="message error";
  } finally {
@@ -1996,6 +2038,22 @@ $("browserCameraCapture").addEventListener("click",async()=>{
 });
 $("frontPhoto").closest(".panel").querySelector(".camera-trigger").addEventListener("click",()=>openBrowserCamera("frontPhoto"));
 $("backPhoto").closest(".panel").querySelector(".camera-trigger").addEventListener("click",()=>openBrowserCamera("backPhoto"));
+$("frontUploadCard").addEventListener("click",e=>{if(!e.target.closest(".remove-photo"))openBrowserCamera("frontPhoto");});
+$("backUploadCard").addEventListener("click",e=>{if(!e.target.closest(".remove-photo"))openBrowserCamera("backPhoto");});
+$("frontUploadCard").addEventListener("keydown",e=>{if(e.key==="Enter"||e.key===" "){e.preventDefault();openBrowserCamera("frontPhoto");}});
+$("backUploadCard").addEventListener("keydown",e=>{if(e.key==="Enter"||e.key===" "){e.preventDefault();openBrowserCamera("backPhoto");}});
+function clearUploadedPhoto(inputId,previewId,messageId,nextId,stateId,emptySelector,scanId){
+ const input=$(inputId);input.value="";
+ $(previewId).removeAttribute("src");
+ $(stateId).classList.add("hidden");
+ const empty=input.closest(".panel").querySelector(emptySelector);if(empty)empty.classList.remove("hidden");
+ if(scanId)$(scanId).classList.add("hidden");
+ $(messageId).textContent="Фото жүктелмеген.";
+ $(messageId).className="message";
+ $(nextId).disabled=true;$(nextId).classList.add("hidden");
+}
+$("removeFrontPhoto").addEventListener("click",e=>{e.stopPropagation();clearUploadedPhoto("frontPhoto","frontPreview","frontMessage","next3","frontPreviewState",".upload-empty-state","frontScanning");});
+$("removeBackPhoto").addEventListener("click",e=>{e.stopPropagation();clearUploadedPhoto("backPhoto","backPreview","backMessage","next4","backPreviewState",".upload-empty-state","backScanning");});
 window.addEventListener("pagehide",stopBrowserCamera);
 $("frontPhoto").addEventListener("change",()=>handlePhoto("frontPhoto","frontPreview","frontMessage","next3"));
 $("next3").addEventListener("click",()=>{if($("frontPhoto").files[0])showStep(4);});
