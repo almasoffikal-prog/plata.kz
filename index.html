@@ -914,7 +914,7 @@ body:has(#mainMenu:not(.hidden)){background:#f2f2f7;padding:0;color:#000}
 <!-- Нұсқаулықтың түпнұсқасы: phonecheck.html толық беті -->
 <iframe
  id="phonecheck-tutorial-frame"
- src="./phonecheck.html"
+ class="hidden"
  title="Сайтты пайдалану нұсқаулығы"
  allow="fullscreen"
 ></iframe>
@@ -2642,11 +2642,20 @@ function initFullscreenControls(){
     return Boolean(document.fullscreenElement || document.webkitFullscreenElement || document.msFullscreenElement);
   }
 
+  let wasFullscreen=false;
   function sync(){
     const active=isIOS ? isStandalone : isFullscreen();
     prompt.classList.toggle("hidden",active);
     prompt.setAttribute("aria-hidden",active?"true":"false");
     document.body.classList.toggle("fullscreen-active",active);
+
+    // Нұсқаулық тек толық экранға нақты кірген сәтте ашылады.
+    if(active && !wasFullscreen){
+      window.dispatchEvent(new Event("phonecheck:fullscreen-entered"));
+    }else if(!active && wasFullscreen){
+      window.dispatchEvent(new Event("phonecheck:fullscreen-exited"));
+    }
+    wasFullscreen=active;
   }
 
   async function enter(){
@@ -2728,17 +2737,21 @@ document.addEventListener("DOMContentLoaded",initFullscreenControls,{once:true})
 (function(){
  const frame=document.getElementById("phonecheck-tutorial-frame");
  if(!frame)return;
- const KEY="plata_phonecheck_tutorial_completed_v1";
- let observer=null, closed=false;
- function closeTutorial(){
-  if(closed)return;
-  closed=true;
-  if(observer)observer.disconnect();
+
+ let observer=null;
+ let runNumber=0;
+
+ function hideTutorial(){
+  if(observer){observer.disconnect();observer=null;}
   frame.classList.add("hidden");
   frame.setAttribute("aria-hidden","true");
   document.body.style.overflow="";
-  try{localStorage.setItem(KEY,"1");}catch(e){}
  }
+
+ function closeTutorial(){
+  hideTutorial();
+ }
+
  function watchSource(){
   try{
    const doc=frame.contentDocument;
@@ -2747,6 +2760,8 @@ document.addEventListener("DOMContentLoaded",initFullscreenControls,{once:true})
    const guide=doc.getElementById("auto-guide-overlay");
    const blocker=doc.getElementById("demo-blocker");
    if(!intro||!guide||!blocker)return;
+
+   if(observer)observer.disconnect();
    observer=new MutationObserver(()=>{
     const introClosed=intro.classList.contains("hidden");
     const guideClosed=guide.classList.contains("hidden");
@@ -2754,16 +2769,28 @@ document.addEventListener("DOMContentLoaded",initFullscreenControls,{once:true})
     if(introClosed&&guideClosed&&!demoRunning)closeTutorial();
    });
    [intro,guide,blocker].forEach(el=>observer.observe(el,{attributes:true,attributeFilter:["class"]}));
-   if(intro.classList.contains("hidden")&&guide.classList.contains("hidden")&&blocker.classList.contains("hidden"))closeTutorial();
+
+   if(intro.classList.contains("hidden")&&guide.classList.contains("hidden")&&blocker.classList.contains("hidden")){
+    closeTutorial();
+   }
   }catch(e){
-   // Same-origin iframe is required to observe the original tutorial controls.
+   console.warn("Нұсқаулықты бақылау мүмкін болмады:",e);
   }
  }
- try{
-  if(localStorage.getItem(KEY)==="1"){frame.classList.add("hidden");return;}
- }catch(e){}
- document.body.style.overflow="hidden";
- frame.addEventListener("load",watchSource,{once:true});
+
+ function showTutorial(){
+  if(observer){observer.disconnect();observer=null;}
+  frame.classList.remove("hidden");
+  frame.setAttribute("aria-hidden","false");
+  document.body.style.overflow="hidden";
+
+  // Әр толық экранға кірген сайын нұсқаулық таза күйден қайта басталады.
+  frame.addEventListener("load",watchSource,{once:true});
+  frame.src="./phonecheck.html?session="+(++runNumber);
+ }
+
+ window.addEventListener("phonecheck:fullscreen-entered",showTutorial);
+ window.addEventListener("phonecheck:fullscreen-exited",hideTutorial);
 })();
 </script>
 
