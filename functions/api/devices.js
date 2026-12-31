@@ -28,8 +28,8 @@ export async function onRequestGet({ request, env }) {
   let data;
   try { data = await upstream.json(); } catch { return json({ error: "API жауабы оқылмады." }, 502); }
 
-  const items = Array.isArray(data) ? data : (Array.isArray(data.results) ? data.results : []);
-  const results = items.slice(0, 8).map((d) => {
+  const items = Array.isArray(data) ? data : (Array.isArray(data.devices) ? data.devices : (Array.isArray(data.results) ? data.results : []));
+  const results = items.filter((d) => d && (!d.device_type || d.device_type === "phone")).slice(0, 8).map((d) => {
     let image = "";
     const b64 = d.main_image_b64 || d.image_b64 || "";
     if (typeof b64 === "string" && b64.length > 20) {
