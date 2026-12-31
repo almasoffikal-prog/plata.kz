@@ -13,20 +13,29 @@
             overflow: hidden;
             touch-action: pan-y;
         }
+        /* iOS-style navigation: the new page glides over the stationary home page. */
         .screen {
-            transition: transform 0.55s cubic-bezier(0.22, 0.61, 0.36, 1);
+            transition: transform 560ms cubic-bezier(0.32, 0.72, 0, 1);
             will-change: transform;
             backface-visibility: hidden;
+            -webkit-backface-visibility: hidden;
         }
-        /* Басты бет артта қалады, сеанс беті оның үстінен сырғып кіреді. */
         #screen-home {
             z-index: 10;
-            transform: translateX(0);
+            transform: translate3d(0, 0, 0);
         }
         #screen-session {
             z-index: 20;
             transform: translate3d(100%, 0, 0);
-            box-shadow: -18px 0 36px rgba(0,0,0,.22);
+            box-shadow: -22px 0 42px rgba(0,0,0,.24);
+            -webkit-transform: translate3d(100%, 0, 0);
+        }
+        #screen-session.is-interacting {
+            transition: none !important;
+            box-shadow: -28px 0 48px rgba(0,0,0,.30);
+        }
+        @media (prefers-reduced-motion: reduce) {
+            .screen { transition-duration: 1ms; }
         }
         .swipe-hint {
             animation: pulse-right 2s infinite;
@@ -322,8 +331,8 @@
             // 3. «Плата бағасы» (1-қадам) бөліміне кіру
             demoTimers.push(setTimeout(() => {
                 if (btnPlata) btnPlata.classList.remove('bg-zinc-800');
-                screenSession.style.transition = 'transform 0.55s cubic-bezier(0.25, 0.8, 0.25, 1)';
-                screenSession.style.transform = 'translateX(0)';
+                screenSession.style.transition = 'transform 560ms cubic-bezier(0.32, 0.72, 0, 1)';
+                screenSession.style.transform = 'translate3d(0, 0, 0)';
                 currentScreen = 'session';
             }, 750));
 
@@ -333,8 +342,8 @@
             }, 1450));
 
             demoTimers.push(setTimeout(() => {
-                screenSession.style.transition = 'transform 1.2s cubic-bezier(0.32, 0.72, 0, 1)';
-                screenSession.style.transform = 'translateX(100%)';
+                screenSession.style.transition = 'transform 560ms cubic-bezier(0.32, 0.72, 0, 1)';
+                screenSession.style.transform = 'translate3d(100%, 0, 0)';
                 currentScreen = 'home';
             }, 1900));
 
@@ -375,7 +384,7 @@
             stepIndicator.textContent = '1 / 5';
             progressBar.style.width = '20%';
 
-            screenSession.style.transition = 'transform 0.55s cubic-bezier(0.22, 0.61, 0.36, 1)';
+            screenSession.style.transition = 'transform 560ms cubic-bezier(0.32, 0.72, 0, 1)';
             requestAnimationFrame(() => {
                 screenSession.style.transform = 'translate3d(0, 0, 0)';
             });
@@ -437,46 +446,63 @@
         function goHomeAnimated() {
             currentScreen = 'home';
             isSessionStarted = false;
-            screenSession.style.transition = 'transform 0.55s cubic-bezier(0.22, 0.61, 0.36, 1)';
+            screenSession.classList.remove('is-interacting');
+            screenSession.style.transition = 'transform 560ms cubic-bezier(0.32, 0.72, 0, 1)';
             screenSession.style.transform = 'translate3d(100%, 0, 0)';
         }
 
-        // СВАЙП (ОҢҒА ЖЫЛЖЫТУ) ЛОГИКАСЫ (Mouse + Touch)
+        // iOS-style interactive swipe: the session follows the finger and settles smoothly.
         let startX = 0;
         let currentX = 0;
+        let lastX = 0;
+        let lastMoveTime = 0;
+        let swipeVelocity = 0;
         let isDragging = false;
 
         function onDragStart(clientX) {
             if (isDemoPlaying || currentScreen !== 'session') return;
             startX = clientX;
+            lastX = clientX;
+            currentX = 0;
+            lastMoveTime = performance.now();
+            swipeVelocity = 0;
             isDragging = true;
+            screenSession.classList.add('is-interacting');
             screenSession.style.transition = 'none';
         }
 
         function onDragMove(clientX) {
             if (!isDragging) return;
-            currentX = clientX - startX;
-            // Тек оңға қарай жылжытуға рұқсат береміз
-            if (currentX > 0) {
-                screenSession.style.transform = `translateX(${currentX}px)`;
-                const opacity = Math.min(currentX / 120, 1);
-                swipeBadge.style.opacity = opacity;
-            }
+            const now = performance.now();
+            const elapsed = Math.max(1, now - lastMoveTime);
+            swipeVelocity = (clientX - lastX) / elapsed;
+            lastX = clientX;
+            lastMoveTime = now;
+
+            currentX = Math.max(0, clientX - startX);
+            screenSession.style.transform = `translate3d(${currentX}px, 0, 0)`;
+            swipeBadge.style.opacity = Math.min(currentX / 120, 1);
         }
 
         function onDragEnd() {
             if (!isDragging) return;
             isDragging = false;
-            screenSession.style.transition = 'transform 0.35s cubic-bezier(0.25, 0.8, 0.25, 1)';
+            screenSession.classList.remove('is-interacting');
+            screenSession.style.transition = 'transform 520ms cubic-bezier(0.32, 0.72, 0, 1)';
             swipeBadge.style.opacity = '0';
 
-            // Егер экран ортасынан оңға 100px-тен артық жылжытылса
-            if (currentX > 100) {
+            const pageWidth = screenSession.getBoundingClientRect().width || window.innerWidth;
+            const passedDistance = currentX > Math.max(90, pageWidth * 0.22);
+            const quickSwipe = currentX > 36 && swipeVelocity > 0.45;
+
+            if (passedDistance || quickSwipe) {
                 triggerBackOrModal();
             } else {
-                screenSession.style.transform = 'translateX(0)';
+                // If the gesture is too short, the page glides back into place.
+                screenSession.style.transform = 'translate3d(0, 0, 0)';
             }
             currentX = 0;
+            swipeVelocity = 0;
         }
 
         // Touch оқиғалары (Телефон үшін)
