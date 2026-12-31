@@ -369,21 +369,31 @@
             }, 3200));
         }
 
-        // Нұсқаулық беті ашылған сайын демонстрация автоматты түрде көрсетіледі.
+        // Әр кіргенде алдымен толық экран күйін күтеміз. Толық экранға өткеннен кейін ғана анимация басталады.
+        let guideStartedForThisVisit = false;
+
+        function startGuideAfterFullscreen() {
+            if (guideStartedForThisVisit || isDemoPlaying) return;
+            guideStartedForThisVisit = true;
+            introOverlay.classList.add('hidden');
+            replayBackDemo();
+        }
+
         window.addEventListener('DOMContentLoaded', () => {
             screenSession.style.transition = 'none';
             applyIOSDepth(1);
             currentScreen = 'home';
-            setTimeout(() => {
-                introOverlay.classList.add('hidden');
-                replayBackDemo();
-            }, 450);
+
+            // Егер бет толық экран режимінде ашылса, нұсқаулықты бірден бастау.
+            if (document.fullscreenElement) {
+                setTimeout(startGuideAfterFullscreen, 150);
+            }
         });
 
-        // Браузер толық экран режиміне өткен сайын нұсқаулық анимациясын қайта көрсету.
+        // Пайдаланушы сайтты толық экранға ауыстырған сәтте ғана нұсқаулықты бастау.
         document.addEventListener('fullscreenchange', () => {
-            if (document.fullscreenElement && !isDemoPlaying) {
-                replayBackDemo();
+            if (document.fullscreenElement) {
+                startGuideAfterFullscreen();
             }
         });
 
