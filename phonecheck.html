@@ -311,6 +311,7 @@
 
         // 1) Алдымен Плата бағасы бөліміне кіреді -> 2) Оңға сырғып басты бетке қайтады
         function replayBackDemo() {
+            if (isDemoPlaying) return;
             demoTimers.forEach(t => clearTimeout(t));
             demoTimers = [];
             autoGuideOverlay.classList.add('hidden');
@@ -368,11 +369,22 @@
             }, 3200));
         }
 
-        // Бет жүктелгенде: басты бет ашық тұрады, алдында «Артқа қайту үшін не жасайсыз?» терезесі көрсетіледі
+        // Нұсқаулық беті ашылған сайын демонстрация автоматты түрде көрсетіледі.
         window.addEventListener('DOMContentLoaded', () => {
             screenSession.style.transition = 'none';
             applyIOSDepth(1);
             currentScreen = 'home';
+            setTimeout(() => {
+                introOverlay.classList.add('hidden');
+                replayBackDemo();
+            }, 450);
+        });
+
+        // Браузер толық экран режиміне өткен сайын нұсқаулық анимациясын қайта көрсету.
+        document.addEventListener('fullscreenchange', () => {
+            if (document.fullscreenElement && !isDemoPlaying) {
+                replayBackDemo();
+            }
         });
 
         function showToast(text) {
