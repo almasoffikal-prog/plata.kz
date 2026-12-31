@@ -996,10 +996,10 @@ body:has(#mainMenu:not(.hidden)){background:#f2f2f7;padding:0;color:#000}
     <input
       id="modelInput"
       type="text"
-      list="phoneModels"
       placeholder="Мысалы: iPhone 13"
       autocomplete="off"
     >
+    <div id="modelSearchResults" class="model-search-results hidden" aria-label="Телефон модельдері"></div>
 
     <datalist id="phoneModels">
 
@@ -1998,6 +1998,79 @@ function validateModel() {
   $("modelInput").addEventListener(eventName, validateModel);
 });
 
+// MobileAPI: тек телефон суреті мен модель атауын көрсетеміз.
+let modelSearchTimer = null;
+let modelSearchController = null;
+const modelSearchResults = $("modelSearchResults");
+
+function hideModelSearchResults() {
+  if (!modelSearchResults) return;
+  modelSearchResults.classList.add("hidden");
+  modelSearchResults.replaceChildren();
+}
+
+function renderModelSearchResults(devices) {
+  if (!modelSearchResults) return;
+  modelSearchResults.replaceChildren();
+  devices.forEach(device => {
+    if (!device.name || !device.image) return;
+    const button = document.createElement("button");
+    button.type = "button";
+    button.className = "model-search-item";
+    const image = document.createElement("img");
+    image.src = device.image;
+    image.alt = "";
+    image.loading = "lazy";
+    const name = document.createElement("span");
+    name.textContent = device.name;
+    button.append(image, name);
+    button.addEventListener("click", () => {
+      $("modelInput").value = device.name;
+      selectedModel = device.name;
+      hideModelSearchResults();
+      validateModel();
+      formWasReset = false;
+      saveFormLocal();
+    });
+    modelSearchResults.appendChild(button);
+  });
+  modelSearchResults.classList.toggle("hidden", modelSearchResults.children.length === 0);
+}
+
+$("modelInput").addEventListener("input", () => {
+  clearTimeout(modelSearchTimer);
+  if (modelSearchController) modelSearchController.abort();
+  const query = $("modelInput").value.trim();
+  if (query.length < 2) {
+    hideModelSearchResults();
+    return;
+  }
+  modelSearchTimer = setTimeout(async () => {
+    modelSearchController = new AbortController();
+    try {
+      const response = await fetch("/api/devices?name=" + encodeURIComponent(query), {
+        signal: modelSearchController.signal,
+        headers: { "Accept": "application/json" }
+      });
+      if (!response.ok) return hideModelSearchResults();
+      const data = await response.json();
+      if ($("modelInput").value.trim() !== query) return;
+      renderModelSearchResults(Array.isArray(data.results) ? data.results : []);
+    } catch (error) {
+      if (error.name !== "AbortError") hideModelSearchResults();
+    }
+  }, 350);
+});
+
+$("modelInput").addEventListener("keydown", event => {
+  if (event.key === "Escape") hideModelSearchResults();
+});
+document.addEventListener("click", event => {
+  if (!event.target.closest("#modelInput") && !event.target.closest("#modelSearchResults")) {
+    hideModelSearchResults();
+  }
+});
+
 // Бастапқы мәнді де тексереміз.
 validateModel();
 
@@ -2510,7 +2583,15 @@ $("saleYes").addEventListener("click",async()=>{
  const popup=window.open("about:blank","_blank");
  if(popup){
   popup.document.open();
-  popup.document.write(`<!doctype html><html lang="kk"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Өтінім дайындалып жатыр</title><style>*{box-sizing:border-box}body{margin:0;min-height:100vh;display:grid;place-items:center;background:#101010;color:#fff;font-family:Arial,sans-serif;padding:22px}.card{width:min(100%,380px);text-align:center;padding:32px 24px;background:#1b1b1b;border:1px solid #333;border-radius:22px}.spin{width:48px;height:48px;margin:0 auto 22px;border:4px solid #454545;border-top-color:#fff;border-radius:50%;animation:spin .8s linear infinite}@keyframes spin{to{transform:rotate(360deg)}}h2{font-size:21px;margin:0 0 12px}p{font-size:14px;line-height:1.6;color:#bbb;margin:0}</style><div class="card"><div class="spin"></div><h2>Өтініміңіз қабылданып жатыр…</h2><p>Телефон мәліметтері мен фотолар сақталуда. Дайын болғанда WhatsApp ашылады.</p></div></html>`);
+  popup.document.write(`<!doctype html><html lang="kk"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Өтінім дайындалып жатыр</title><style>*{box-sizing:border-box}body{margin:0;min-height:100vh;display:grid;place-items:center;background:#101010;color:#fff;font-family:Arial,sans-serif;padding:22px}.card{width:min(100%,380px);text-align:center;padding:32px 24px;background:#1b1b1b;border:1px solid #333;border-radius:22px}.spin{width:48px;height:48px;margin:0 auto 22px;border:4px solid #454545;border-top-color:#fff;border-radius:50%;animation:spin .8s linear infinite}@keyframes spin{to{transform:rotate(360deg)}}h2{font-size:21px;margin:0 0 12px}p{font-size:14px;line-height:1.6;color:#bbb;margin:0}
+/* MobileAPI model suggestions: photo + model name only */
+.model-search-results{margin-top:8px;display:flex;flex-direction:column;gap:7px;max-height:330px;overflow-y:auto;border-radius:13px}
+.model-search-results.hidden{display:none}
+.model-search-item{width:100%;min-height:76px;display:flex;align-items:center;gap:14px;padding:9px 12px;border:1px solid #303030;border-radius:12px;background:#151515;color:#fff;text-align:left;cursor:pointer}
+.model-search-item img{width:56px;height:56px;object-fit:contain;flex:0 0 56px;border-radius:8px;background:#080808}
+.model-search-item span{font-size:15px;font-weight:600;line-height:1.3}
+.model-search-item:active{background:#252525}
+</style><div class="card"><div class="spin"></div><h2>Өтініміңіз қабылданып жатыр…</h2><p>Телефон мәліметтері мен фотолар сақталуда. Дайын болғанда WhatsApp ашылады.</p></div></html>`);
   popup.document.close();
  }else{
   $("linkWait").classList.remove("hidden");
