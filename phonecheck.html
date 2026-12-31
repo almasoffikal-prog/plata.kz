@@ -13,9 +13,9 @@
             overflow: hidden;
             touch-action: pan-y;
         }
-        /* iOS-style navigation: the new page glides over the stationary home page. */
+        /* iOS UINavigationController-style Push / Pop transition. */
         .screen {
-            transition: transform 560ms cubic-bezier(0.32, 0.72, 0, 1);
+            transition: transform 520ms cubic-bezier(0.32, 0.72, 0, 1);
             will-change: transform;
             backface-visibility: hidden;
             -webkit-backface-visibility: hidden;
@@ -23,19 +23,31 @@
         #screen-home {
             z-index: 10;
             transform: translate3d(0, 0, 0);
+            --home-dim: 0;
+        }
+        #screen-home::after {
+            content: "";
+            position: absolute;
+            inset: 0;
+            z-index: 1;
+            pointer-events: none;
+            background: #000;
+            opacity: var(--home-dim, 0);
+            transition: opacity 520ms cubic-bezier(0.32, 0.72, 0, 1);
         }
         #screen-session {
             z-index: 20;
             transform: translate3d(100%, 0, 0);
-            box-shadow: -22px 0 42px rgba(0,0,0,.24);
+            border-radius: clamp(28px, 9vw, 44px) 0 0 clamp(28px, 9vw, 44px);
+            box-shadow: -28px 0 72px rgba(0,0,0,.68), -8px 0 24px rgba(0,0,0,.42);
             -webkit-transform: translate3d(100%, 0, 0);
         }
-        #screen-session.is-interacting {
+        #screen-session.is-interacting,
+        #screen-home.is-interacting {
             transition: none !important;
-            box-shadow: -28px 0 48px rgba(0,0,0,.30);
         }
         @media (prefers-reduced-motion: reduce) {
-            .screen { transition-duration: 1ms; }
+            .screen, #screen-home::after { transition-duration: 1ms; }
         }
         .swipe-hint {
             animation: pulse-right 2s infinite;
@@ -359,7 +371,7 @@
         // Бет жүктелгенде: басты бет ашық тұрады, алдында «Артқа қайту үшін не жасайсыз?» терезесі көрсетіледі
         window.addEventListener('DOMContentLoaded', () => {
             screenSession.style.transition = 'none';
-            screenSession.style.transform = 'translateX(100%)';
+            applyIOSDepth(1);
             currentScreen = 'home';
         });
 
@@ -384,10 +396,7 @@
             stepIndicator.textContent = '1 / 5';
             progressBar.style.width = '20%';
 
-            screenSession.style.transition = 'transform 560ms cubic-bezier(0.32, 0.72, 0, 1)';
-            requestAnimationFrame(() => {
-                screenSession.style.transform = 'translate3d(0, 0, 0)';
-            });
+            requestAnimationFrame(() => animateIOSDepth(0));
         }
 
         function checkStep1() {
@@ -447,17 +456,37 @@
             currentScreen = 'home';
             isSessionStarted = false;
             screenSession.classList.remove('is-interacting');
-            screenSession.style.transition = 'transform 560ms cubic-bezier(0.32, 0.72, 0, 1)';
-            screenSession.style.transform = 'translate3d(100%, 0, 0)';
+            screenHome.classList.remove('is-interacting');
+            animateIOSDepth(1);
         }
 
-        // iOS-style interactive swipe: the session follows the finger and settles smoothly.
+        // iOS Push/Pop depth: foreground page slides; home page shifts and dims underneath.
+        const screenHome = document.getElementById('screen-home');
+        const IOS_PARALLAX = 30;
+        const IOS_MAX_DIM = 0.62;
         let startX = 0;
         let currentX = 0;
         let lastX = 0;
         let lastMoveTime = 0;
         let swipeVelocity = 0;
         let isDragging = false;
+
+        function applyIOSDepth(progress) {
+            const t = Math.max(0, Math.min(1, progress));
+            const width = screenSession.getBoundingClientRect().width || window.innerWidth;
+            screenSession.style.transform = `translate3d(${(t * width).toFixed(2)}px, 0, 0)`;
+            screenHome.style.transform = `translate3d(${(-IOS_PARALLAX * (1 - t)).toFixed(2)}%, 0, 0)`;
+            screenHome.style.setProperty('--home-dim', (IOS_MAX_DIM * (1 - t)).toFixed(3));
+        }
+
+        function animateIOSDepth(targetProgress) {
+            screenSession.classList.remove('is-interacting');
+            screenHome.classList.remove('is-interacting');
+            screenSession.style.transition = 'transform 520ms cubic-bezier(0.32, 0.72, 0, 1)';
+            screenHome.style.transition = 'transform 520ms cubic-bezier(0.32, 0.72, 0, 1)';
+            screenHome.style.setProperty('transition', 'transform 520ms cubic-bezier(0.32, 0.72, 0, 1), opacity 520ms cubic-bezier(0.32, 0.72, 0, 1)');
+            applyIOSDepth(targetProgress);
+        }
 
         function onDragStart(clientX) {
             if (isDemoPlaying || currentScreen !== 'session') return;
@@ -468,7 +497,7 @@
             swipeVelocity = 0;
             isDragging = true;
             screenSession.classList.add('is-interacting');
-            screenSession.style.transition = 'none';
+            screenHome.classList.add('is-interacting');
         }
 
         function onDragMove(clientX) {
@@ -479,8 +508,9 @@
             lastX = clientX;
             lastMoveTime = now;
 
+            const width = screenSession.getBoundingClientRect().width || window.innerWidth;
             currentX = Math.max(0, clientX - startX);
-            screenSession.style.transform = `translate3d(${currentX}px, 0, 0)`;
+            applyIOSDepth(currentX / width);
             swipeBadge.style.opacity = Math.min(currentX / 120, 1);
         }
 
@@ -488,18 +518,17 @@
             if (!isDragging) return;
             isDragging = false;
             screenSession.classList.remove('is-interacting');
-            screenSession.style.transition = 'transform 520ms cubic-bezier(0.32, 0.72, 0, 1)';
+            screenHome.classList.remove('is-interacting');
             swipeBadge.style.opacity = '0';
 
             const pageWidth = screenSession.getBoundingClientRect().width || window.innerWidth;
-            const passedDistance = currentX > Math.max(90, pageWidth * 0.22);
-            const quickSwipe = currentX > 36 && swipeVelocity > 0.45;
+            const passedDistance = currentX > Math.max(90, pageWidth * 0.30);
+            const quickSwipe = currentX > 32 && swipeVelocity > 0.45;
 
             if (passedDistance || quickSwipe) {
                 triggerBackOrModal();
             } else {
-                // If the gesture is too short, the page glides back into place.
-                screenSession.style.transform = 'translate3d(0, 0, 0)';
+                animateIOSDepth(0);
             }
             currentX = 0;
             swipeVelocity = 0;
