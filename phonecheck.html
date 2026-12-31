@@ -14,8 +14,19 @@
             touch-action: pan-y;
         }
         .screen {
-            transition: transform 0.35s cubic-bezier(0.25, 0.8, 0.25, 1), opacity 0.35s ease;
-            will-change: transform, opacity;
+            transition: transform 0.55s cubic-bezier(0.22, 0.61, 0.36, 1);
+            will-change: transform;
+            backface-visibility: hidden;
+        }
+        /* Басты бет артта қалады, сеанс беті оның үстінен сырғып кіреді. */
+        #screen-home {
+            z-index: 10;
+            transform: translateX(0);
+        }
+        #screen-session {
+            z-index: 20;
+            transform: translate3d(100%, 0, 0);
+            box-shadow: -18px 0 36px rgba(0,0,0,.22);
         }
         .swipe-hint {
             animation: pulse-right 2s infinite;
@@ -364,7 +375,10 @@
             stepIndicator.textContent = '1 / 5';
             progressBar.style.width = '20%';
 
-            screenSession.style.transform = 'translateX(0)';
+            screenSession.style.transition = 'transform 0.55s cubic-bezier(0.22, 0.61, 0.36, 1)';
+            requestAnimationFrame(() => {
+                screenSession.style.transform = 'translate3d(0, 0, 0)';
+            });
         }
 
         function checkStep1() {
@@ -423,7 +437,8 @@
         function goHomeAnimated() {
             currentScreen = 'home';
             isSessionStarted = false;
-            screenSession.style.transform = 'translateX(100%)';
+            screenSession.style.transition = 'transform 0.55s cubic-bezier(0.22, 0.61, 0.36, 1)';
+            screenSession.style.transform = 'translate3d(100%, 0, 0)';
         }
 
         // СВАЙП (ОҢҒА ЖЫЛЖЫТУ) ЛОГИКАСЫ (Mouse + Touch)
