@@ -6,7 +6,7 @@ function json(data, status = 200) {
 }
 
 export async function onRequestGet({ request, env }) {
-  if (!env.MOBILEAPI_KEY) return json({ error: "MOBILEAPI_KEY Cloudflare Secret орнатылмаған." }, 503);
+  if (!env.MobileAPI) return json({ error: "MOBILEAPI_KEY Cloudflare Secret орнатылмаған." }, 503);
 
   const url = new URL(request.url);
   const name = (url.searchParams.get("name") || "").trim().slice(0, 80);
@@ -15,7 +15,7 @@ export async function onRequestGet({ request, env }) {
   let upstream;
   try {
     upstream = await fetch("https://api.mobileapi.dev/devices/search/?name=" + encodeURIComponent(name) + "&limit=8", {
-      headers: { "Authorization": "Token " + env.MOBILEAPI_KEY, "Accept": "application/json" }
+      headers: { "Authorization": "Token " + env.MobileAPI, "Accept": "application/json" }
     });
   } catch {
     return json({ error: "Телефондар базасына қосылу мүмкін болмады." }, 502);
