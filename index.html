@@ -907,17 +907,6 @@ body:has(#mainMenu:not(.hidden)){background:#f2f2f7;padding:0;color:#000}
 }
 #phonecheck-tutorial-frame.hidden{display:none!important}
 
-/* Ықшам дауыстық көмекші */
-#voiceAssistantWidget{position:fixed;right:14px;bottom:14px;z-index:9500;width:min(310px,calc(100vw - 28px));font-family:inherit}
-#voiceAssistantWidget .va-card{display:flex;align-items:center;gap:10px;padding:10px 12px;border:1px solid #3b3b3b;border-radius:17px;background:rgba(27,27,30,.96);box-shadow:0 10px 34px #0009;backdrop-filter:blur(18px)}
-#voiceAssistantWidget .va-dot{width:10px;height:10px;flex:0 0 10px;border-radius:50%;background:#777}
-#voiceAssistantWidget[data-state="listening"] .va-dot{background:#30d158;box-shadow:0 0 12px #30d158}
-#voiceAssistantWidget .va-copy{min-width:0;flex:1}
-#voiceAssistantWidget .va-title{font-size:12px;font-weight:700;color:#fff}
-#voiceAssistantStatus{font-size:11px;line-height:1.3;color:#aaa;margin-top:2px;overflow-wrap:anywhere}
-#voiceAssistantWidget button{width:auto;max-width:none;margin:0;padding:9px 12px;border-radius:12px;background:#0a84ff;color:#fff;font-size:12px;white-space:nowrap}
-@media(max-width:520px){#voiceAssistantWidget{right:10px;bottom:10px;width:min(290px,calc(100vw - 20px))}}
-
 </style>
 </head>
 
@@ -2886,116 +2875,8 @@ document.addEventListener("DOMContentLoaded",initFullscreenControls,{once:true})
  window.addEventListener("phonecheck:fullscreen-exited",hideTutorial);
 })();
 
-/* Дауыстық көмекші: аудио бірінен кейін бірі ойнатылады, қабаттаспайды. */
-(()=>{
- const widget=document.getElementById("voiceAssistantWidget");
- if(!widget)return;
- const status=document.getElementById("voiceAssistantStatus");
- const button=document.getElementById("voiceAssistantStart");
- const askAudio=document.getElementById("voiceAskAudio");
- const clarifyAudio=document.getElementById("voiceClarifyAudio");
- const Recognition=window.SpeechRecognition||window.webkitSpeechRecognition;
- let recognition=null, busy=false, listening=false, stoppedByUser=false;
- const setStatus=(state,message)=>{
-  widget.dataset.state=state;
-  status.textContent=message;
- };
- const stopRecognition=()=>{
-  listening=false;
-  if(recognition){try{recognition.abort()}catch(e){} recognition=null;}
- };
- const playThenListen=async(audio, message)=>{
-  if(busy||stoppedByUser)return;
-  busy=true;stopRecognition();
-  askAudio.pause();clarifyAudio.pause();
-  askAudio.currentTime=0;clarifyAudio.currentTime=0;
-  setStatus("speaking",message);
-  try{
-   await new Promise((resolve,reject)=>{
-    audio.onended=resolve;
-    audio.onerror=()=>reject(new Error("Аудионы жүктеу мүмкін болмады"));
-    const p=audio.play();
-    if(p&&p.catch)p.catch(reject);
-   });
-  }catch(error){
-   setStatus("idle","Аудио ашылмады. Интернетті тексеріңіз.");
-   busy=false;button.disabled=false;button.textContent="Қайта бастау";return;
-  }
-  busy=false;
-  startListening();
- };
- const startListening=()=>{
-  if(stoppedByUser)return;
-  if(!Recognition){
-   setStatus("idle","Дауысты тану бұл браузерде қолжетімсіз. Chrome қолданып көріңіз.");
-   button.disabled=false;button.textContent="Қайта бастау";return;
-  }
-  try{
-   recognition=new Recognition();
-   recognition.lang="kk-KZ";
-   recognition.continuous=false;
-   recognition.interimResults=false;
-   recognition.maxAlternatives=3;
-   recognition.onstart=()=>{
-    listening=true;setStatus("listening","Тыңдап тұрмын… Сұрағыңызды айтыңыз.");
-    button.textContent="Тыңдап тұрмын";
-   };
-   recognition.onresult=(event)=>{
-    const transcript=Array.from(event.results).map(x=>x[0].transcript).join(" ").trim();
-    const meaningful=transcript.replace(/[.,!?]/g,"").trim().length>=4;
-    if(!meaningful){
-     playThenListen(clarifyAudio,"Сұрақ түсініксіз болды. Нақтылап сұраңыз…");
-     return;
-    }
-    stoppedByUser=true;stopRecognition();
-    setStatus("idle","Естілді: "+transcript);
-    button.disabled=false;button.textContent="Қайта сұрау";
-   };
-   recognition.onerror=(event)=>{
-    listening=false;
-    if(event.error==="not-allowed"||event.error==="service-not-allowed"){
-     setStatus("idle","Микрофонға рұқсат беріңіз.");
-     button.disabled=false;button.textContent="Қайталау";
-    }else if(event.error!=="aborted"&&event.error!=="no-speech"){
-     playThenListen(clarifyAudio,"Дауысты түсінбедім…");
-    }
-   };
-   recognition.onend=()=>{
-    listening=false;recognition=null;
-    if(!stoppedByUser&&!busy){
-     playThenListen(clarifyAudio,"Сұрақ естілмеді. Қайта тыңдаймын…");
-    }
-   };
-   recognition.start();
-  }catch(error){
-   listening=false;busy=false;
-   setStatus("idle","Микрофон іске қосылмады. Қайта басыңыз.");
-   button.disabled=false;button.textContent="Қайта бастау";
-  }
- };
- button.addEventListener("click",()=>{
-  if(busy||listening){stoppedByUser=true;stopRecognition();askAudio.pause();clarifyAudio.pause();busy=false;setStatus("idle","Тыңдау тоқтатылды.");button.disabled=false;button.textContent="Микрофон";return;}
-  stoppedByUser=false;button.disabled=true;button.textContent="Дайындалуда…";
-  setStatus("speaking","Сұрағыңызды қойыңыз деген аудио ойнатылуда…");
-  playThenListen(askAudio,"Сұрағыңызды қойыңыз…");
- });
-})();
-
 </script>
 
-
-<div id="voiceAssistantWidget" data-state="idle" aria-live="polite">
- <div class="va-card">
-  <span class="va-dot" aria-hidden="true"></span>
-  <div class="va-copy">
-   <div class="va-title">Дауыстық көмекші</div>
-   <div id="voiceAssistantStatus">Сұрақ қою үшін микрофонды басыңыз</div>
-  </div>
-  <button type="button" id="voiceAssistantStart">Микрофон</button>
- </div>
- <audio id="voiceAskAudio" preload="none" playsinline src="https://raw.githubusercontent.com/almasoffikal-prog/tel-info/main/%D0%A1%D2%B1%D1%80%D0%B0%D2%93%D1%8B%D2%A3%D1%8B%D0%B7%D0%B4%D1%8B%20%D2%9B%D0%BE%D0%B9%D1%8B%D2%A3%D1%8B%D0%B7..mp3"></audio>
- <audio id="voiceClarifyAudio" preload="none" playsinline src="https://raw.githubusercontent.com/almasoffikal-prog/tel-info/main/%D0%A1%D2%B1%D1%80%D0%B0%D2%93%D1%8B%D2%A3%D1%8B%D0%B7%D0%B4%D1%8B%20%D0%BD%D0%B0%D2%9B%D1%82%D1%8B%20%D2%9B%D0%BE%D0%B9%D1%8B%D2%A3%D1%8B%D0%B7%2C%20%D0%BC%D0%B5%D0%BD%20%D1%81%D1%96%D0%B7%D0%B4%D1%96%20%D1%82%D2%AF%D1%81%D1%96%D0%BD%D0%B1%D0%B5%D0%B4%D1%96%D0%BC..mp3"></audio>
-</div>
 
 </body>
 </html>
